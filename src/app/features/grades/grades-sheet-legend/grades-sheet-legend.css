@@ -1,0 +1,80 @@
+/* ================================
+   Grade sheet: the legend under the table
+   Moved out of grades-sheet.css without changes.
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+/* ---------- Legend ---------- */
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-2) var(--sp-4);
+
+  padding: var(--sp-3) 20px;
+
+  border-block-start: 1px solid var(--border);
+
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+}
+
+:host > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+}
+
+:host mat-icon {
+  width: 14px;
+  height: 14px;
+
+  font-size: 14px;
+}
+
+.swatch {
+  box-sizing: border-box;
+
+  width: 14px;
+  height: 14px;
+
+  border: 2px solid;
+  border-radius: var(--sp-1);
+}
+
+.swatch.is-changed {
+  border-color: var(--chg);
+
+  background: var(--chg-bg);
+}
+
+.swatch.is-invalid {
+  border-color: var(--bad);
+
+  background: var(--bad-bg);
+}
+
+/* "No mark yet" in the legend: the same colour as an empty mark */
+.missing {
+  color: var(--faint);
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  :host {
+    padding-inline: var(--sp-4);
+  }
+
+  /* No keyboard on the phone */
+  .legend-keys {
+    display: none;
+  }
+
+}

@@ -1,0 +1,33 @@
+@if (editable()) {
+  <span>
+    <i class="swatch is-changed" aria-hidden="true"></i>
+    {{ 'GRADES.SHEET.LEGEND.CHANGED' | translate }}
+  </span>
+
+  <span>
+    <i class="swatch is-invalid" aria-hidden="true"></i>
+    {{ 'GRADES.SHEET.LEGEND.INVALID' | translate }}
+  </span>
+}
+
+<span>
+  <mat-icon aria-hidden="true">push_pin</mat-icon>
+  {{ 'GRADES.SHEET.LEGEND.FIXED' | translate }}
+</span>
+
+<span>
+  <span class="missing" aria-hidden="true">—</span>
+  {{ 'GRADES.SHEET.LEGEND.MISSING' | translate }}
+</span>
+
+<span>
+  <mat-icon aria-hidden="true">history</mat-icon>
+  {{ historyLegendKey() | translate }}
+</span>
+
+@if (editable()) {
+  <span class="legend-keys">
+    <mat-icon aria-hidden="true">keyboard</mat-icon>
+    {{ 'GRADES.SHEET.LEGEND.KEYS' | translate }}
+  </span>
+}

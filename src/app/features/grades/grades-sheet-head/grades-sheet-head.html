@@ -1,0 +1,54 @@
+<div class="sheet-title">
+
+  <!-- The sheet's card is labelled by this id (aria-labelledby) -->
+  <h2 id="grades-sheet-title">{{ heading() }}</h2>
+
+  <p>
+    @if (termName()) {
+      <span>{{ termName() }}</span>
+    }
+
+    @if (teacherName()) {
+      <span class="sep" aria-hidden="true">·</span>
+      <span>{{ 'GRADES.SELECTOR.TEACHER' | translate: { name: teacherName() } }}</span>
+    }
+
+    @if (passingMark()) {
+      <span class="sep" aria-hidden="true">·</span>
+      <span>{{ 'GRADES.SHEET.PASSING_MARK' | translate: { mark: passingMark() } }}</span>
+    }
+
+    @if (planBadge(); as badge) {
+      <span class="plan-badge" [class]="badge.cssClass">
+        <mat-icon aria-hidden="true">{{ badge.icon }}</mat-icon>
+        {{ badge.labelKey | translate }}
+      </span>
+    }
+  </p>
+
+</div>
+
+<!-- From the saved results (they change after "Save sheet") -->
+<dl class="sheet-counters">
+
+  <div class="counter">
+    <dt>{{ 'GRADES.SHEET.COUNTERS.STUDENTS' | translate }}</dt>
+    <dd class="tabular">{{ counts().total }}</dd>
+  </div>
+
+  <div class="counter">
+    <dt>{{ 'GRADES.SHEET.COUNTERS.PASSED' | translate }}</dt>
+    <dd class="tabular">{{ counts().passed }}</dd>
+  </div>
+
+  <div class="counter">
+    <dt>{{ 'GRADES.SHEET.COUNTERS.FAILED' | translate }}</dt>
+    <dd class="tabular" [class.is-bad]="counts().failed > 0">{{ counts().failed }}</dd>
+  </div>
+
+  <div class="counter">
+    <dt>{{ 'GRADES.SHEET.COUNTERS.INCOMPLETE' | translate }}</dt>
+    <dd class="tabular">{{ counts().incomplete }}</dd>
+  </div>
+
+</dl>
