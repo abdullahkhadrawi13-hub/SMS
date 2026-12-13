@@ -110,7 +110,8 @@ const NAME_PARTS: { part: NamePart; labelKey: string }[] = [
 //     (.fd, .fd-head, .fd-body… and .field, .field-box…)
 //   - closing with unsaved changes asks "Discard changes?" first
 //     (backdrop click, Esc, ✕ and Cancel, and the browser's Back:
-//     students-page calls confirmDiscard() when ?form / ?edit leaves the URL)
+//     shared/utils/form-in-url.ts calls confirmDiscard() when ?form / ?edit
+//     leaves the URL)
 //   - a refresh or closing the tab with unsaved changes: the browser asks
 //     first (its own "Leave site?" message, see onBeforeUnload)
 //   - saving with errors: every field is marked, the first wrong field
