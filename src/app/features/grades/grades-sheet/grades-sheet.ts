@@ -41,10 +41,14 @@ import {
   MarkChange,
   SheetColumn,
   SheetColumnGroup,
+  SheetNote,
   SheetRow,
 } from '../grades';
 import { GradeHistory } from '../grade-history/grade-history';
 import { GradeHistorySheet } from '../grade-history-sheet/grade-history-sheet';
+import { GradesSheetHead } from '../grades-sheet-head/grades-sheet-head';
+import { GradesSheetNotes } from '../grades-sheet-notes/grades-sheet-notes';
+import { GradesSheetLegend } from '../grades-sheet-legend/grades-sheet-legend';
 import { StateCard } from '../../../shared/components/state-card/state-card';
 import { MenuBackClose } from '../../../shared/directives/menu-back-close';
 
@@ -57,16 +61,6 @@ export type GradesViewer = 'admin' | 'assistant' | 'teacher';
 // - no-assignments: the teacher has no subjects in the current term
 export type GradesEmptyState = 'select' | 'no-assignments';
 
-// One note above the table.
-// closed = the term's grades are closed (grey, with a bold title line).
-interface SheetNote {
-  tone: 'info' | 'warn' | 'closed';
-  icon: string;
-  key: string;
-  titleKey?: string;
-  params?: Record<string, string>;
-}
-
 // The short reason written under a cell that cannot be saved.
 interface CellError {
   key: string;
@@ -77,12 +71,11 @@ interface CellError {
 // bottom sheet instead of a menu.
 const NARROW_SCREEN = '(max-width: 719.98px)';
 
-// A touch screen (no hover): the history button always shows,
-// and the legend says "tap" instead of "point at".
-const TOUCH_SCREEN = '(hover: none)';
-
 
 // The grade sheet: title, counters, notes and the marks table.
+// The head, the notes and the legend are child components
+// (grades-sheet-head, grades-sheet-notes, grades-sheet-legend):
+// this component works out what they show and passes it to them.
 //
 // Columns: one group per plan component (its name and weight on top, the
 // groups take two neutral shades in turn), one column per assessment under
@@ -114,6 +107,9 @@ const TOUCH_SCREEN = '(hover: none)';
     TranslatePipe,
     GradeHistory,
     StateCard,
+    GradesSheetHead,
+    GradesSheetNotes,
+    GradesSheetLegend,
   ],
   templateUrl: './grades-sheet.html',
   styleUrl: './grades-sheet.css',
@@ -136,16 +132,6 @@ export class GradesSheet {
       .observe(NARROW_SCREEN)
       .pipe(map(state => state.matches)),
     { initialValue: false }
-  );
-
-  // The legend line about the history button.
-  readonly historyLegendKey = toSignal(
-    this.breakpointObserver
-      .observe(TOUCH_SCREEN)
-      .pipe(map(state => state.matches
-        ? 'GRADES.SHEET.LEGEND.HISTORY_TOUCH'
-        : 'GRADES.SHEET.LEGEND.HISTORY')),
-    { initialValue: 'GRADES.SHEET.LEGEND.HISTORY' }
   );
 
 

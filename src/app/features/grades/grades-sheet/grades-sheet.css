@@ -1,7 +1,8 @@
 /* ================================
    Grades Sheet (the marks of one subject in one section)
-   One card: the head (title, one line, counters), the notes, the marks
-   table and the legend.
+   One card: the head, the notes, the marks table and the legend.
+   The head, the notes and the legend are child components with their
+   own CSS (grades-sheet-head, grades-sheet-notes, grades-sheet-legend).
    Spec: "كشف العلامات". Colours and sizes from src/tokens.css only.
    Logical properties only.
    The history menu and bottom sheet open outside this component:
@@ -21,210 +22,6 @@
   background: var(--surface);
 
   overflow: hidden;
-}
-
-
-/* ---------- Head ---------- */
-
-.sheet-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: var(--sp-3) var(--sp-6);
-
-  padding: var(--sp-4) 20px;
-
-  border-block-end: 1px solid var(--border);
-}
-
-.sheet-title {
-  min-width: 0;
-}
-
-.sheet-title h2 {
-  margin: 0;
-
-  color: var(--text);
-
-  font-size: var(--fs-16);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-/* Term · teacher · passing mark, then the plan's state */
-.sheet-title p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-
-  gap: 2px 6px;
-
-  margin: var(--sp-1) 0 0;
-
-  color: var(--muted);
-
-  font-size: var(--fs-13);
-}
-
-.sheet-title .sep {
-  color: var(--faint);
-}
-
-/* Label 13px, number 16px/700 (the same counters as the attendance sheet) */
-.sheet-counters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-
-  gap: var(--sp-2) var(--sp-6);
-
-  margin: 0;
-}
-
-.counter {
-  display: flex;
-  align-items: baseline;
-
-  gap: 6px;
-}
-
-.counter dt {
-  color: var(--muted);
-
-  font-size: var(--fs-13);
-}
-
-.counter dd {
-  margin: 0;
-
-  color: var(--text);
-
-  font-size: var(--fs-16);
-  font-weight: 700;
-}
-
-.counter dd.is-bad {
-  color: var(--bad-ink);
-}
-
-
-/* ---------- Plan state badge (next to the passing mark) ----------
-   24px, 6px corners, 12px/600. The result badge of each student is
-   shared with the student's grade cards: styles.css ("Result badge"). */
-
-.plan-badge {
-  display: inline-flex;
-  align-items: center;
-
-  gap: var(--sp-1);
-
-  height: 24px;
-
-  margin-inline-start: 6px;
-  padding-inline: var(--sp-2);
-
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-
-  background: var(--raised);
-  color: var(--muted);
-
-  font-size: var(--fs-12);
-  font-weight: 600;
-
-  white-space: nowrap;
-}
-
-.plan-badge mat-icon {
-  width: 14px;
-  height: 14px;
-
-  font-size: 14px;
-}
-
-.plan-badge.ok {
-  border-color: var(--ok-line);
-
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-}
-
-.plan-badge.warn {
-  border-color: var(--warn-line);
-
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-}
-
-
-/* ---------- Notes ----------
-   10px × 14px, 8px corners, 18px icon, 13px text. */
-
-.notes {
-  display: flex;
-  flex-direction: column;
-
-  gap: var(--sp-2);
-
-  padding: var(--sp-3) 20px;
-
-  border-block-end: 1px solid var(--border);
-}
-
-.note {
-  display: flex;
-  align-items: flex-start;
-
-  gap: var(--sp-2);
-
-  margin: 0;
-  padding: 10px 14px;
-
-  border: 1px solid transparent;
-  border-radius: var(--r-control);
-
-  font-size: var(--fs-13);
-  line-height: 1.6;
-}
-
-.note mat-icon {
-  flex-shrink: 0;
-
-  width: 18px;
-  height: 18px;
-  margin-block-start: 1px;
-
-  font-size: 18px;
-}
-
-.note.info {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-
-.note.warn {
-  border-color: var(--warn-line);
-
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-}
-
-/* The term's grades are closed: grey, with a bold first line */
-.note.closed {
-  border-color: var(--border);
-
-  background: var(--raised);
-  color: var(--muted);
-}
-
-.note-title {
-  display: block;
-
-  color: var(--text);
-
-  font-weight: 600;
 }
 
 
@@ -615,61 +412,6 @@
 }
 
 
-/* ---------- Legend ---------- */
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-
-  gap: var(--sp-2) var(--sp-4);
-
-  padding: var(--sp-3) 20px;
-
-  border-block-start: 1px solid var(--border);
-
-  color: var(--muted);
-
-  font-size: var(--fs-12);
-}
-
-.legend > span {
-  display: inline-flex;
-  align-items: center;
-
-  gap: 6px;
-}
-
-.legend mat-icon {
-  width: 14px;
-  height: 14px;
-
-  font-size: 14px;
-}
-
-.swatch {
-  box-sizing: border-box;
-
-  width: 14px;
-  height: 14px;
-
-  border: 2px solid;
-  border-radius: var(--sp-1);
-}
-
-.swatch.is-changed {
-  border-color: var(--chg);
-
-  background: var(--chg-bg);
-}
-
-.swatch.is-invalid {
-  border-color: var(--bad);
-
-  background: var(--bad-bg);
-}
-
-
 /* ---------- No students in the section ---------- */
 
 .no-students {
@@ -719,16 +461,6 @@
 
 @media (max-width: 719.98px) {
 
-  .sheet-head,
-  .notes,
-  .legend {
-    padding-inline: var(--sp-4);
-  }
-
-  .sheet-counters {
-    gap: var(--sp-1) var(--sp-4);
-  }
-
   .grades-table .student-col {
     width: 148px;
     min-width: 148px;
@@ -774,11 +506,6 @@
     position: absolute;
     inset-block: -10px;
     inset-inline: 0 -20px;
-  }
-
-  /* No keyboard on the phone */
-  .legend .legend-keys {
-    display: none;
   }
 
 }

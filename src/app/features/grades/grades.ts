@@ -96,6 +96,17 @@ export interface GradesSheetCounts {
 }
 
 
+// One note above the sheet (app-grades-sheet-notes).
+// closed = the term's grades are closed (grey, with a bold title line).
+export interface SheetNote {
+  tone: 'info' | 'warn' | 'closed';
+  icon: string;
+  key: string;
+  titleKey?: string;
+  params?: Record<string, string>;
+}
+
+
 // The changes on the screen (save bar).
 export interface GradesDraftStats {
   changes: number;

@@ -1,0 +1,11 @@
+@for (note of notes(); track note.key) {
+  <p class="note" [class]="note.tone">
+    <mat-icon aria-hidden="true">{{ note.icon }}</mat-icon>
+    <span>
+      @if (note.titleKey) {
+        <strong class="note-title">{{ note.titleKey | translate }}</strong>
+      }
+      {{ note.key | translate: note.params }}
+    </span>
+  </p>
+}
