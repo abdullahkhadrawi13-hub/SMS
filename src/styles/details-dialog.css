@@ -1,0 +1,133 @@
+/* ==========================================================
+   Details dialog
+   A person's details in a dialog: header, label / value list, footer.
+   Part of the global styles (src/styles.css imports it).
+   Colours and sizes come from src/tokens.css.
+   ========================================================== */
+
+/* ---------- Details dialog ----------
+   A read-only dialog about one person (teacher details, parent details).
+   It uses the form dialog layout above (.fd, .fd-head, .fd-body, .fd-foot)
+   and adds the avatar header and the label / value list. (Moved here from
+   teacher-details.css on 11 Nov 2026, when the parent details took it.)
+
+   <header class="fd-head dd-head">
+     <span class="data-avatar dd-avatar" data-tone="1…6">مع</span>
+     <div class="fd-head-text">
+       <h2 mat-dialog-title class="dd-title"><span>Name</span> <app-status-badge /></h2>
+       <p class="fd-head-sub">Teacher number T-260001</p>
+     </div>
+     <button mat-icon-button>✕</button>
+   </header>
+
+   <div class="fd-body">
+     <section class="fd-section">
+       <div class="fd-section-head"><h3>…</h3></div>
+       <dl class="dd-list">
+         <div class="dd-item"><dt>Label</dt><dd>Value</dd></div>
+       </dl>
+     </section>
+   </div>
+
+   <footer class="fd-foot dd-foot"><button mat-stroked-button>Close</button></footer> */
+
+/* Header: avatar, name + account badge, one line under them */
+.dd-head {
+  align-items: center;
+}
+
+.dd-avatar {
+  width: 40px;
+  height: 40px;
+
+  font-size: var(--fs-14);
+}
+
+/* The name and the badge on one line; the badge goes under on a narrow screen.
+   (Two classes, to win over the shared title rule of .fd-head.) */
+.dd-head .dd-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-1) 10px;
+}
+
+.dd-head .fd-head-sub {
+  margin-block-start: 2px;
+}
+
+/* Label / value list: two columns; a rule above every item and between
+   the columns (the same as the "Details" tab of the student page). */
+.dd-list {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  margin: 0;
+}
+
+.dd-item {
+  min-width: 0;
+
+  padding-block: var(--sp-3);
+
+  border-block-start: 1px solid var(--rule);
+}
+
+.dd-item:nth-child(odd) {
+  padding-inline-end: var(--sp-6);
+}
+
+.dd-item:nth-child(even) {
+  padding-inline-start: var(--sp-6);
+
+  border-inline-start: 1px solid var(--rule);
+}
+
+.dd-item dt {
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.dd-item dd {
+  display: flex;
+  align-items: center;
+
+  min-height: 24px;
+
+  margin: 2px 0 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-14);
+
+  overflow-wrap: anywhere;
+}
+
+.dd-missing {
+  color: var(--faint);
+}
+
+/* Footer: "Close" at the end */
+.dd-foot {
+  justify-content: flex-end;
+}
+
+/* Phone (under 720px): one column */
+@media (max-width: 719.98px) {
+
+  .dd-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dd-item:nth-child(odd),
+  .dd-item:nth-child(even) {
+    padding-inline: 0;
+
+    border-inline-start: 0;
+  }
+
+}
