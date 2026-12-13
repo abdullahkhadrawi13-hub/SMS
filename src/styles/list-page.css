@@ -1,0 +1,441 @@
+/* ==========================================================
+   List page
+   The search row and the filters above a list, the open list of a
+   <select> and the number of results.
+   Part of the global styles (src/styles.css imports it).
+   Colours and sizes come from src/tokens.css.
+   ========================================================== */
+
+/* ---------- List page ----------
+   A page that lists people (students, teachers, parents; moved here from
+   the students files on 11 Nov 2026): the page header, then the search row on
+   the page background, the number of results under it, then the table card.
+
+   <app-…-header />
+   <div class="list-area">
+     <div>
+       <div class="list-toolbar">
+         <div class="list-search-row">
+           <app-search-field … />
+           <button class="list-filter-toggle">…</button>     phone only
+         </div>
+         <app-…-filter />     its host has class "list-filters",
+                              and each list inside it is <select class="filter-select">
+       </div>
+       <div role="status" aria-live="polite">
+         <p class="list-results">
+           <span>3 teachers match the search</span>
+           <span aria-hidden="true">·</span>
+           <button class="list-clear-filters">Clear filters</button>
+         </p>
+       </div>
+     </div>
+     <app-…-table />     see "Data table" below
+   </div>
+
+   No gap above .list-area: the page header already keeps 24px under
+   itself (16px on the phone). */
+
+/* The search row and the table card: 16px apart. */
+.list-area {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--sp-4);
+
+  min-width: 0;
+}
+
+/* Search row: search, then the filters */
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-2);
+}
+
+.list-search-row {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-2);
+
+  min-width: 0;
+}
+
+/* The filter lists, next to the search (no dialog) */
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-2);
+
+  min-width: 0;
+}
+
+/* No browser arrow (it looked different in every browser): the same
+   expand_more as the forms' select (.field-chevron), 8px from the end.
+   A <select> cannot hold an icon, so the arrow is a background image
+   (--select-arrow in tokens.css); its side follows the language. */
+.filter-select {
+  height: var(--h-control);
+  min-width: 150px;
+
+  box-sizing: border-box;
+  padding-inline: 10px 36px;
+
+  appearance: none;
+
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+
+  background-color: var(--surface);
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+  background-position: calc(100% - 8px) 50%;
+  color: var(--text);
+
+  font-family: var(--font);
+  font-size: var(--fs-14);
+
+  cursor: pointer;
+
+  transition: border-color var(--dur), background-color var(--dur), color var(--dur);
+}
+
+[dir="rtl"] .filter-select {
+  background-position: 8px 50%;
+}
+
+/* A list with a longer text ("Section: choose a class first") */
+.filter-select.is-wide {
+  min-width: 180px;
+}
+
+.filter-select:hover:not(:disabled) {
+  background-color: var(--hover);
+}
+
+.filter-select:focus {
+  outline: none;
+
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* A filter that is on: blue border, light blue fill, dark blue text. */
+.filter-select.is-active,
+.filter-select.is-active:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  background-image: var(--select-arrow-on);
+  color: var(--accent-ink);
+
+  font-weight: 600;
+}
+
+/* Disabled (section before a class): readable, and its text says why. */
+.filter-select:disabled {
+  border-color: var(--border);
+  background-color: var(--raised);
+  color: var(--faint);
+
+  cursor: not-allowed;
+}
+
+/* The options open in the browser's own list: keep them plain. */
+.filter-select option {
+  background: var(--surface);
+  color: var(--text);
+
+  font-weight: 400;
+}
+
+/* ---------- The open list of a <select> (computer only) ----------
+   The browser's own list is drawn outside the page: it does not grow
+   with the page zoom, and it takes neither Cairo nor our colours.
+   With appearance: base-select the list is part of the page, like the
+   user menu (Chrome / Edge 135+, Safari 27). A browser without it
+   (Firefox for now) keeps its own list, as before.
+
+   Phones keep their own list too (bottom sheet / wheel): only a mouse
+   or a trackpad (pointer: fine) gets this one.
+
+   Both kinds of select take it: .field-box.is-select > select (forms)
+   and .filter-select (list filters). Their own arrow stays (the chevron
+   icon / the background image), so the browser's ::picker-icon goes.
+
+   ::picker(select) rules stay on their own: in a browser that does not
+   know it, a selector list with it would drop the whole rule. */
+@media (pointer: fine) {
+  @supports (appearance: base-select) {
+
+    /* base-select makes the select a flex box: centre its text in the
+       36px (it would sit at the top otherwise).
+       A text longer than the field no longer stops at its edge by itself:
+       cut it where the arrow starts (the content box), as the browser's
+       select did. (Without overflow-clip-margin it is cut at the edge.) */
+    .field-box.is-select > select,
+    .filter-select {
+      appearance: base-select;
+
+      align-items: center;
+      padding-block: 0;
+
+      white-space: nowrap;
+
+      overflow: hidden;
+      overflow: clip;
+      overflow-clip-margin: content-box;
+    }
+
+    .field-box.is-select > select::picker-icon,
+    .filter-select::picker-icon {
+      display: none;
+    }
+
+    /* While its list is open the field keeps its focus look (the focus
+       moves into the list, so :focus / :focus-within alone would drop it). */
+    .filter-select:open {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .field-box.is-select:has(> select:open) {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* The list: under the field (above it when there is no room below),
+       at least as wide as the field, 8 options before it scrolls. */
+    .field-box.is-select > select::picker(select),
+    .filter-select::picker(select) {
+      appearance: base-select;
+
+      box-sizing: border-box;
+      max-block-size: calc(8 * 36px + 2 * var(--sp-1) + 2px);
+      margin-block: var(--sp-1);
+      padding: var(--sp-1);
+
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+
+      background: var(--overlay);
+      box-shadow: var(--shadow-pop);
+      color: var(--text);
+
+      font: 400 var(--fs-14) / 1.6 var(--font);
+
+      overflow-y: auto;
+    }
+
+    /* The field's box is 1px wider than the select on each side
+       (its border): the list lines up with the box, not the select. */
+    .field-box.is-select > select::picker(select) {
+      min-inline-size: calc(anchor-size(self-inline) + 2px);
+      margin-inline: -1px;
+    }
+
+    /* One option: 36px, with the check mark at the end (so the texts of
+       all the options stay in one column). */
+    .field-box.is-select > select option,
+    .filter-select option {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+
+      min-block-size: 36px;
+      padding-inline: 10px;
+
+      border-radius: var(--r-pill);
+
+      background: none;
+      color: var(--text);
+
+      font-weight: 400;
+      white-space: nowrap;
+
+      cursor: pointer;
+    }
+
+    .field-box.is-select > select option:hover,
+    .filter-select option:hover {
+      background: var(--overlay-hover);
+    }
+
+    .field-box.is-select > select option:focus-visible,
+    .filter-select option:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+
+      background: var(--overlay-hover);
+    }
+
+    /* The chosen one: bold, with a check mark (not colour alone) */
+    .field-box.is-select > select option:checked,
+    .filter-select option:checked {
+      font-weight: 600;
+    }
+
+    .field-box.is-select > select option::checkmark,
+    .filter-select option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+
+      width: 18px;
+      height: 18px;
+
+      content: "";
+      background: var(--accent);
+      mask: var(--check-mark) center / 18px 18px no-repeat;
+    }
+
+    /* A disabled option is the hint at the top of a form list
+       ("اختر الصف"): grey, and never marked as chosen. */
+    .field-box.is-select > select option:disabled,
+    .filter-select option:disabled {
+      color: var(--faint);
+      font-weight: 400;
+
+      cursor: default;
+    }
+
+    .field-box.is-select > select option:disabled::checkmark,
+    .filter-select option:disabled::checkmark {
+      visibility: hidden;
+    }
+  }
+}
+
+/* The number of results (after a search or a filter) */
+.list-results {
+  margin: var(--sp-2) 0 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-2);
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Clear filters": a text link (spec: الأزرار → رابط نصي). */
+.list-clear-filters {
+  padding: 0;
+  border: 0;
+
+  background: none;
+  color: var(--accent-ink);
+
+  font-family: var(--font);
+  font-size: var(--fs-13);
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.list-clear-filters:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Phone */
+@media (max-width: 719.98px) {
+
+  .list-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .list-search-row app-search-field {
+    flex: 1;
+  }
+
+  /* One list per line, 44px */
+  .list-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-select,
+  .filter-select.is-wide {
+    width: 100%;
+    min-width: 0;
+    height: var(--h-touch);
+  }
+
+  /* "Clear filters": 44px high to touch, without moving the line. */
+  .list-clear-filters {
+    min-height: var(--h-touch);
+  }
+
+  .list-results {
+    margin-block-start: 0;
+  }
+
+  /* "Filter" button: secondary look, blue when open or a filter is on. */
+  .list-filter-toggle {
+    height: var(--h-touch);
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding-inline: var(--sp-3);
+
+    border: 1px solid var(--control);
+    border-radius: var(--r-control);
+
+    background: var(--surface);
+    color: var(--text);
+
+    font-family: var(--font);
+    font-size: var(--fs-14);
+    font-weight: 600;
+
+    cursor: pointer;
+  }
+
+  .list-filter-toggle.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .list-filter-toggle mat-icon {
+    width: 18px;
+    height: 18px;
+
+    font-size: 18px;
+  }
+
+  .list-filter-count {
+    min-width: 20px;
+    height: 20px;
+
+    box-sizing: border-box;
+    padding-inline: 6px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+
+    background: var(--accent);
+    color: var(--on-primary);
+
+    font-size: var(--fs-12);
+    font-weight: 700;
+  }
+
+}

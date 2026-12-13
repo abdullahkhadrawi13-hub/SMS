@@ -1,0 +1,452 @@
+/* ==========================================================
+   Form fields
+   The shared field look (label above a plain input / select),
+   the date field and the two-choice switch.
+   Part of the global styles (src/styles.css imports it).
+   Colours and sizes come from src/tokens.css.
+   ========================================================== */
+
+/* ---------- Form fields ----------
+   One look for form fields, used instead of mat-form-field
+   (decided 8 Nov 2026; used by the student, teacher and parent forms).
+   Plain <input> and
+   <select> inside a box; the label above, the help or the error below.
+
+   <div class="field">
+     <label class="field-label" for="x">Label</label>
+     <div class="field-box" [class.is-invalid]="…">
+       <input id="x" formControlName="x" />
+       <button type="button" class="field-action">…</button>   optional
+     </div>
+     <div class="field-help">One short line</div>   or   .field-error
+   </div>
+
+   Variants of .field-box:
+     .is-invalid    red border (the error line goes under it)
+     .is-readonly   grey, for a value that cannot change (lock icon:
+                    <mat-icon class="field-icon">lock</mat-icon> before it)
+     .is-select     a <select>, with <mat-icon class="field-chevron">
+     .is-date       a date from the calendar (see "A date picked…" below)
+   A disabled input or select greys its box by itself. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--muted);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  height: var(--h-control);
+  box-sizing: border-box;
+
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+  background: var(--surface);
+
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+
+.field-box > input,
+.field-box > select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding-inline: 10px;
+
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: none;
+
+  color: var(--text);
+  font: 400 var(--fs-14) / 1.6 var(--font);
+  text-align: start;
+}
+
+.field-box > input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+.field-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field-box.is-invalid {
+  border-color: var(--bad);
+}
+
+.field-box:has(> :disabled),
+.field-box.is-readonly {
+  border-color: var(--border);
+  background: var(--raised);
+  box-shadow: none;
+}
+
+.field-box > :disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+/* select: no browser arrow, our chevron at the end instead.
+   The chevron and the spinner are flex items after the select, pulled
+   over its end with a negative margin. (No inset-inline-end on the icon:
+   .material-icons is direction: ltr, so it would land on the wrong side
+   in Arabic. Their own margins are equal on both sides for the same reason.) */
+.field-box.is-select > select {
+  appearance: none;
+  margin-inline-end: -36px;
+  padding-inline-end: 36px;
+  cursor: pointer;
+}
+
+.field-box .field-chevron,
+.field-box .field-spinner {
+  position: relative;
+  flex: none;
+  margin: 0 var(--sp-2);
+  pointer-events: none;
+}
+
+.field-box .field-chevron {
+  width: 20px;
+  height: 20px;
+
+  color: var(--faint);
+  font-size: 20px;
+}
+
+.field-box .field-spinner {
+  margin: 0 10px;
+}
+
+/* An icon at the start of the box (lock on a read-only value) */
+.field-box:has(> .field-icon) {
+  padding-inline-start: 10px;
+}
+
+.field-box .field-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+
+  color: var(--faint);
+  font-size: 18px;
+}
+
+.field-box .field-icon + input {
+  padding-inline-start: var(--sp-2);
+}
+
+/* A small text button inside the box, at the end ("Generate") */
+.field-action {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--sp-1);
+
+  height: 28px;
+  margin-inline-end: var(--sp-1);
+  padding: 0 var(--sp-2);
+
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  cursor: pointer;
+
+  color: var(--accent-ink);
+  font: 600 var(--fs-13) / 1 var(--font);
+
+  transition: background-color var(--dur);
+}
+
+.field-action:hover {
+  background: var(--accent-soft);
+}
+
+.field-action .mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+/* A date picked from the calendar (mat-datepicker, without mat-form-field).
+   The text cannot be typed: a click anywhere in the box opens the calendar.
+   Used by the attendance page (record tab and the day bar).
+
+   <div class="field-box is-date">
+     <input readonly [matDatepicker]="picker" (click)="picker.open()" />
+     <button type="button" class="field-date-button" (click)="picker.open()">
+       <mat-icon aria-hidden="true">calendar_today</mat-icon>
+     </button>
+     <mat-datepicker #picker />
+   </div> */
+.field-box.is-date > input {
+  cursor: pointer;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.field-box.is-date > input:disabled {
+  cursor: not-allowed;
+}
+
+.field-date-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+
+  width: 34px;
+  height: 100%;
+  padding: 0;
+
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+
+  color: var(--faint);
+
+  transition: color var(--dur);
+}
+
+.field-date-button:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.field-date-button:disabled {
+  cursor: not-allowed;
+}
+
+.field-date-button .mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+/* The school's weekly days off in the calendar (attendance page,
+   [dateClass] → 'is-day-off', 22 Nov 2026): a grey day, still pickable.
+   Here, not in a component file: the calendar opens in the overlay.
+   The selected day keeps the navy circle, today keeps its ring. */
+.mat-calendar-body-cell.is-day-off > .mat-calendar-body-cell-content:not(.mat-calendar-body-selected) {
+  background: var(--ground);
+  color: var(--faint);
+}
+
+.mat-calendar-body-cell.is-day-off:not(.mat-calendar-body-disabled):hover
+  > .mat-calendar-body-cell-content:not(.mat-calendar-body-selected) {
+  background: var(--track);
+}
+
+.field-help {
+  color: var(--faint);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+}
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
+
+  color: var(--bad-ink);
+  font-size: var(--fs-13);
+  line-height: 1.4;
+}
+
+.field-error .mat-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-block-start: 1px;
+
+  font-size: 16px;
+}
+
+/* Phone: 44px for touch */
+@media (max-width: 719.98px) {
+  .field-box {
+    height: var(--h-touch);
+  }
+
+  .field-action {
+    position: relative;
+
+    height: 36px;
+    min-width: 36px;
+  }
+
+  /* The touch area is 44px; the button itself does not grow */
+  .field-action::after {
+    content: '';
+
+    position: absolute;
+    inset: -4px;
+  }
+}
+
+/* A number field: no browser up / down arrows (they crowd the 36px box). */
+.field-box > input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.field-box > input[type='number']::-webkit-outer-spin-button,
+.field-box > input[type='number']::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Text at the end of the box ("out of 100", "%") */
+.field-suffix {
+  flex: none;
+
+  padding-inline-end: 10px;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+
+  white-space: nowrap;
+}
+
+/* ---------- Two-choice switch ----------
+   Two real radio buttons drawn as one 36px control (44px on the phone),
+   for a choice with no right or wrong (a plan component: fixed / open;
+   added 13 Nov 2026). The chosen half is light blue. Attendance has its
+   own green / red switch (record-sheet.css).
+
+   <div class="choice-switch" role="radiogroup" aria-labelledby="…">
+     <label class="choice-option">
+       <input type="radio" formControlName="isOpen" [value]="false" />
+       <span class="choice-face"><mat-icon>push_pin</mat-icon> Fixed</span>
+     </label>
+     <label class="choice-option">…</label>
+   </div> */
+.choice-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  height: var(--h-control);
+  box-sizing: border-box;
+
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+
+  background: var(--surface);
+
+  overflow: hidden;
+}
+
+.choice-option {
+  position: relative;
+
+  display: flex;
+
+  min-width: 0;
+
+  cursor: pointer;
+}
+
+.choice-option + .choice-option {
+  border-inline-start: 1px solid var(--control);
+}
+
+/* Hidden, but still reached by the keyboard and screen readers */
+.choice-option input {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+  margin: 0;
+
+  opacity: 0;
+
+  cursor: pointer;
+}
+
+.choice-face {
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  color: var(--muted);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+
+  transition: background-color var(--dur), color var(--dur);
+}
+
+.choice-face .mat-icon {
+  width: 16px;
+  height: 16px;
+
+  font-size: 16px;
+}
+
+.choice-option:hover .choice-face {
+  background: var(--hover);
+}
+
+.choice-option input:checked + .choice-face {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* Keyboard focus: the ring sits inside the half that has the focus */
+.choice-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+
+  border-radius: var(--r-pill);
+}
+
+/* Disabled (the type of a component cannot change after it is added):
+   still readable, the chosen half stays marked. */
+.choice-switch:has(input:disabled) {
+  border-color: var(--border);
+
+  background: var(--raised);
+}
+
+.choice-option:has(input:disabled),
+.choice-option input:disabled {
+  cursor: not-allowed;
+}
+
+.choice-option:has(input:disabled):hover .choice-face {
+  background: none;
+}
+
+.choice-option input:disabled:not(:checked) + .choice-face {
+  color: var(--faint);
+}
+
+@media (max-width: 719.98px) {
+  .choice-switch {
+    height: var(--h-touch);
+  }
+}

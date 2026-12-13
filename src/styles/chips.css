@@ -1,0 +1,76 @@
+/* ==========================================================
+   Chips
+   The relationship chip (father / mother / guardian) and the tone dot.
+   Part of the global styles (src/styles.css imports it).
+   Colours and sizes come from src/tokens.css.
+   ========================================================== */
+
+/* ---------- Relationship chip ----------
+   How a parent is related to a child: father blue, mother pink,
+   guardian gold. The number is ParentRelationship (0, 1, 2).
+   Used by the parents section and the "Parents" tab of the student page.
+
+   <span class="relationship-chip relationship-0">أب</span>
+
+   .relationship-0 / -1 / -2 alone give only the two colours
+   (an avatar in the colour of the relationship). */
+.relationship-chip {
+  display: inline-flex;
+  align-items: center;
+
+  height: 24px;
+
+  padding-inline: 10px;
+
+  border-radius: var(--r-pill);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.relationship-0 { background: var(--avatar-3-bg); color: var(--avatar-3-ink); }
+.relationship-1 { background: var(--avatar-4-bg); color: var(--avatar-4-ink); }
+.relationship-2 { background: var(--avatar-5-bg); color: var(--avatar-5-ink); }
+
+/* A light box in the colour of the relationship (a parent's phone in the
+   absentees tab): <div class="relationship-box relationship-box-0">.
+   The chip inside it turns white, so it stays readable on the tint. */
+.relationship-box-0 { background: var(--rel-0-soft); border-color: var(--rel-0-line); }
+.relationship-box-1 { background: var(--rel-1-soft); border-color: var(--rel-1-line); }
+.relationship-box-2 { background: var(--rel-2-soft); border-color: var(--rel-2-line); }
+
+.relationship-box .relationship-chip {
+  background: var(--surface);
+}
+
+/* ---------- Tone dot ----------
+   An 8px dot in the colour of a status badge, for counts and filters
+   where a full badge would be too much (the rollover's filters, class
+   counts and totals; added 15 Nov 2026). Same tones as app-status-badge.
+
+   <span class="tone-dot" data-tone="ok" aria-hidden="true"></span>
+   <span class="tone-dot" data-tone="bad" data-outlined aria-hidden="true"></span> */
+.tone-dot {
+  display: inline-block;
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  box-sizing: border-box;
+  border-radius: 50%;
+
+  background: var(--control);
+}
+
+.tone-dot[data-tone='ok']      { background: var(--ok-ink); }
+.tone-dot[data-tone='bad']     { background: var(--bad); }
+.tone-dot[data-tone='warn']    { background: var(--chg); }
+.tone-dot[data-tone='gold']    { background: var(--mark); }
+.tone-dot[data-tone='neutral'] { background: var(--control); }
+
+.tone-dot[data-tone='bad'][data-outlined] {
+  border: 2px solid var(--bad);
+  background: var(--surface);
+}

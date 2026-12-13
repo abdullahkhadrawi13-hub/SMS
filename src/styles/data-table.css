@@ -1,0 +1,394 @@
+/* ==========================================================
+   Data table
+   The table card, its rows, the paginator, and one item per
+   person on the phone.
+   Part of the global styles (src/styles.css imports it).
+   Colours and sizes come from src/tokens.css.
+   ========================================================== */
+
+/* ---------- Data table ----------
+   The table card of a list page (students, teachers, parents; moved here
+   from students-table.css on 11 Nov 2026), and the two-line list it becomes
+   on the phone. Spec: "البطاقات" + "الجداول" + "الهاتف".
+
+   <div class="data-card" [class.is-refreshing]="…">
+     <div class="data-card-body">
+       <mat-progress-bar class="data-refresh" />          while reloading
+
+       <div class="data-table"><table mat-table>…</table></div>      computer
+       <ul class="data-items">                                        phone
+         <li class="data-item">
+           <span class="data-avatar" data-tone="1…6">سح</span>
+           <div class="data-item-text">
+             <div class="data-item-line1"><a class="data-link">Name</a> badges</div>
+             <span class="data-item-line2">number · …</span>
+           </div>
+           <button mat-icon-button class="data-actions">⋮</button>
+         </li>
+       </ul>
+
+       <mat-paginator />
+     </div>
+   </div>
+
+   In a table cell: <div class="data-person"> avatar + <a class="data-link">,
+   class="data-muted" for a grey cell, class="data-isolate" for English
+   inside the Arabic page, and the column named "actions" for the ⋮ button. */
+.data-card {
+  width: 100%;
+
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+/* Everything inside the card. The refresh bar sits on its top edge. */
+.data-card-body {
+  position: relative;
+}
+
+.data-card .data-table,
+.data-card .data-items {
+  transition: opacity var(--dur) ease;
+}
+
+/* Refreshing (reload while rows are shown):
+   a thin bar on the top edge; absolute, so the card height never changes. */
+.data-card .data-refresh {
+  position: absolute;
+
+  inset-block-start: 0;
+  inset-inline: 0;
+
+  z-index: 2;
+}
+
+/* Old rows fade a little and cannot be clicked until the new page arrives. */
+.data-card.is-refreshing .data-table,
+.data-card.is-refreshing .data-items {
+  opacity: 0.55;
+
+  pointer-events: none;
+}
+
+/* Table */
+.data-card .data-table {
+  width: 100%;
+
+  overflow-x: auto;
+}
+
+.data-card .data-table table {
+  width: 100%;
+  min-width: 960px;
+
+  --mat-table-background-color: var(--surface);
+  --mat-table-header-headline-color: var(--faint);
+  --mat-table-row-item-label-text-color: var(--text);
+  --mat-table-row-item-outline-color: var(--rule);
+  --mat-table-header-container-height: 40px;
+  --mat-table-row-item-container-height: var(--row);
+}
+
+/* Header: 40px, 12px/600, no background, a line under it. */
+.data-card .data-table th {
+  height: 40px;
+
+  padding-inline: var(--sp-4);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+
+  color: var(--faint);
+
+  background: transparent;
+
+  border-bottom: 1px solid var(--border);
+
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* Rows: 52px, a light line between them, no zebra. */
+.data-card .data-table td {
+  height: var(--row);
+
+  padding-inline: var(--sp-4);
+
+  font-size: var(--fs-14);
+
+  color: var(--text);
+
+  white-space: nowrap;
+}
+
+.data-card .data-table tr.mat-mdc-row {
+  transition: background-color var(--dur);
+}
+
+.data-card .data-table tr.mat-mdc-row:hover {
+  background: var(--hover);
+}
+
+.data-card .data-muted {
+  color: var(--muted);
+}
+
+/* English inside the Arabic page (username) */
+.data-isolate {
+  unicode-bidi: isolate;
+}
+
+/* Person: avatar + name */
+.data-person {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 240px;
+}
+
+/* 32px, the first letters of the first and the family name,
+   one light colour per person (--avatar-1 ... --avatar-6). */
+.data-avatar {
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.data-avatar[data-tone='1'] { background: var(--avatar-1-bg); color: var(--avatar-1-ink); }
+.data-avatar[data-tone='2'] { background: var(--avatar-2-bg); color: var(--avatar-2-ink); }
+.data-avatar[data-tone='3'] { background: var(--avatar-3-bg); color: var(--avatar-3-ink); }
+.data-avatar[data-tone='4'] { background: var(--avatar-4-bg); color: var(--avatar-4-ink); }
+.data-avatar[data-tone='5'] { background: var(--avatar-5-bg); color: var(--avatar-5-ink); }
+.data-avatar[data-tone='6'] { background: var(--avatar-6-bg); color: var(--avatar-6-ink); }
+
+/* The name: 14px/600. An <a> to the person's page (students),
+   or a <button> that opens the details dialog (teachers, parents). */
+.data-link {
+  overflow: hidden;
+
+  color: var(--text);
+
+  font-weight: 600;
+
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.data-link {
+  padding: 0;
+  border: 0;
+
+  background: none;
+
+  font-family: var(--font);
+  font-size: var(--fs-14);
+
+  text-align: start;
+
+  cursor: pointer;
+}
+
+.data-link:hover {
+  color: var(--accent-ink);
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Actions: one ⋮ button at the end of the row */
+.data-card .data-table td.mat-column-actions,
+.data-card .data-table th.mat-column-actions {
+  width: 52px;
+
+  padding-inline: var(--sp-2);
+
+  text-align: center;
+}
+
+.data-card .data-actions {
+  color: var(--muted);
+}
+
+/* Paginator: "1–10 من 531" first, then rows per page and arrows */
+.data-card mat-paginator {
+  border-top: 1px solid var(--rule);
+
+  --mat-paginator-container-background-color: var(--surface);
+  --mat-paginator-container-text-color: var(--muted);
+  --mat-paginator-container-text-size: var(--fs-13);
+  --mat-paginator-container-size: var(--row);
+  --mat-paginator-form-field-container-height: var(--h-control);
+  --mat-paginator-form-field-container-vertical-padding: 0px;
+  --mat-paginator-select-trigger-text-size: var(--fs-13);
+
+  /* "Items per page" looks like the other fields (.field-box):
+     8px corners, a --control border, blue when focused */
+  --mat-form-field-outlined-container-shape: var(--r-control);
+  --mat-form-field-outlined-outline-color: var(--control);
+  --mat-form-field-outlined-hover-outline-color: var(--control);
+  --mat-form-field-outlined-focus-outline-color: var(--accent);
+  --mat-form-field-outlined-focus-outline-width: 1px;
+}
+
+/* 36px high (it was 38px: the line height of the text pushed it) */
+.data-card .mat-mdc-paginator-page-size-select .mat-mdc-form-field-infix {
+  min-height: var(--h-control);
+
+  display: flex;
+  align-items: center;
+}
+
+/* The expand_more arrow of the fields instead of Material's ▼ */
+.data-card .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow {
+  width: 20px;
+  height: 20px;
+
+  background: var(--select-arrow) center / 20px 20px no-repeat;
+}
+
+.data-card .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow svg {
+  display: none;
+}
+
+/* Focused: a blue border and the light blue ring of .field-box,
+   instead of a second ring drawn around the text inside the box */
+.data-card .mat-mdc-paginator-page-size-select.mat-focused .mat-mdc-text-field-wrapper {
+  border-radius: var(--r-control);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.data-card .mat-mdc-paginator-page-size-select .mat-mdc-select:focus-visible {
+  outline: none;
+}
+
+.data-card .mat-mdc-paginator-container {
+  justify-content: flex-start;
+
+  padding-inline: 20px var(--sp-2);
+}
+
+/* The range label leaves its group so it can go first. */
+.data-card .mat-mdc-paginator-range-actions {
+  display: contents;
+}
+
+.data-card .mat-mdc-paginator-range-label {
+  order: -1;
+
+  margin: 0;
+  margin-inline-end: auto;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone: one item per person, two lines */
+.data-items {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.data-item {
+  min-height: 68px;
+
+  box-sizing: border-box;
+  padding-block: 10px;
+  padding-inline: var(--sp-3) var(--sp-1);
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  border-bottom: 1px solid var(--rule);
+}
+
+.data-item-text {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+/* Line 1: the name, then a badge only when it needs attention. */
+.data-item-line1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 6px;
+}
+
+/* Line 2: the number · … */
+.data-item-line2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 6px;
+
+  font-size: var(--fs-13);
+
+  color: var(--muted);
+}
+
+.data-item .data-actions {
+  flex-shrink: 0;
+}
+
+/* The name is the item's link (the person's page or details): on the
+   phone its touch area covers the whole item (at least 68px high),
+   like the class cards, so the look does not change. The ⋮ button
+   stays above it. (The ::after is placed on .data-item, so the name's
+   overflow: hidden does not cut it.) */
+@media (max-width: 719.98px) {
+
+  .data-item {
+    position: relative;
+  }
+
+  .data-item .data-link::after {
+    content: '';
+
+    position: absolute;
+    inset: 0;
+  }
+
+  .data-item .data-actions {
+    position: relative;
+    z-index: 1;
+  }
+
+}
+
+@media (max-width: 719.98px) {
+
+  .data-card .mat-mdc-paginator-container {
+    padding-inline: var(--sp-3) var(--sp-1);
+  }
+
+}
