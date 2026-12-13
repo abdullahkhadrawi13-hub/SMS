@@ -7,17 +7,15 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { PageEvent } from '@angular/material/paginator';
 
-import { Location } from '@angular/common';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
-import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-
-import { ActivatedRoute, NavigationEnd, ParamMap, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { Subject, Subscription, debounceTime, filter, take } from 'rxjs';
+import { Subject, Subscription, debounceTime } from 'rxjs';
 
 import { PHONE_QUERY } from '../../../layouts/dashboard-layout/dashboard-layout';
 
@@ -26,7 +24,6 @@ import { PagedResult } from '../../../core/models/paged-result';
 
 import { ApiMessageService } from '../../../core/services/api-message';
 import { Permissions } from '../../../core/services/permissions';
-import { ownHistoryDialogId } from '../../../core/services/dialog-history';
 import { ActionResult } from '../../../shared/services/action-result';
 
 import { Student } from '../../../core/models/student';
@@ -40,13 +37,11 @@ import {
 } from '../students-filter/students-filter';
 
 import { pluralKey } from '../../../shared/utils/plural';
+import { listUrlState } from '../../../shared/utils/list-url-state';
+import { formInUrl } from '../../../shared/utils/form-in-url';
 
 // How long the search waits after the last key before reloading the list.
 const SEARCH_DEBOUNCE_MS = 400;
-
-
-// The history state key of the step that opened the add / edit form.
-const FORM_STEP = 'studentForm';
 
 import { StudentsHeader } from '../students-header/students-header';
 import { SearchField } from '../../../shared/components/search-field/search-field';
@@ -111,23 +106,25 @@ export class StudentsPage {
   readonly totalCount =
     signal(0);
 
-  readonly pageNumber =
-    signal(1);
+  // The search, the filters and the page, kept in the URL
+  // (shared/utils/list-url-state.ts).
+  readonly list = listUrlState({
+    classId: 'id',
+    sectionId: 'id',
+    isActive: 'boolean'
+  });
 
-  readonly pageSize =
-    signal(10);
+  readonly pageNumber = this.list.pageNumber;
 
-  readonly search =
-    signal('');
+  readonly pageSize = this.list.pageSize;
 
-  readonly statusFilter =
-    signal<boolean | undefined>(undefined);
+  readonly search = this.list.search;
 
-  readonly classFilter =
-    signal<number | undefined>(undefined);
+  readonly classFilter = this.list.filters.classId;
 
-  readonly sectionFilter =
-    signal<number | undefined>(undefined);
+  readonly sectionFilter = this.list.filters.sectionId;
+
+  readonly statusFilter = this.list.filters.isActive;
 
   readonly isLoading =
     signal(false);
@@ -174,11 +171,7 @@ export class StudentsPage {
   readonly filtersOpen = signal(false);
 
   // How many filters are on (the number on the phone's "Filter" button).
-  readonly activeFilterCount = computed(() =>
-    (this.classFilter() !== undefined ? 1 : 0) +
-    (this.sectionFilter() !== undefined ? 1 : 0) +
-    (this.statusFilter() !== undefined ? 1 : 0)
-  );
+  readonly activeFilterCount = this.list.activeFilterCount;
 
 
   // ===== Search while typing =====
@@ -190,31 +183,39 @@ export class StudentsPage {
   // (Enter, then the 400ms timer for the same text).
   private lastSearch = '';
 
-  // The list part of the URL of the list shown (see listKey()).
-  private listInUrl = '';
-
   // The request in progress: a newer one cancels it,
   // so an old answer never replaces a newer list.
   private loadSubscription?: Subscription;
 
 
-  // ===== Add / edit form (see "Add / edit form in the URL") =====
+  // ===== Add / edit form in the URL =====
+  // /students?form=new   the add form
+  // /students?edit=12    the edit form of student 12
+  // "Back" closes it (after "Discard changes?"), a refresh or a link
+  // opens it again (shared/utils/form-in-url.ts).
 
-  private readonly location = inject(Location);
+  private readonly form = formInUrl({
+    component: StudentsForm,
+    historyId: 'students-form',
+    stepKey: 'studentForm',
+    data: studentId => studentId !== undefined ? { studentId } : undefined,
+    canOpen: () => this.canManage(),
 
-  // The open form, and which one: 'new' or the student id as text.
-  private formDialog?: MatDialogRef<StudentsForm>;
-  private formKey: string | null = null;
-
-  // Forms closed because the URL changed: nothing to fix in the URL after.
-  private readonly closedByUrl = new WeakSet<MatDialogRef<StudentsForm>>();
+    // Saved: reload the list and show the backend message.
+    closed: (result?: StudentFormResult) => {
+      if (result?.success) {
+        this.loadStudents();
+        this.actionResult.show('success', result.message);
+      }
+    }
+  });
 
 
   constructor() {
 
     // Restore the search, filter and page from the URL
     // (e.g. after "Back" from a student's page, or a refresh).
-    this.readStateFromUrl(this.route.snapshot.queryParamMap);
+    this.list.readFromUrl();
 
     this.loadStudents();
 
@@ -244,118 +245,19 @@ export class StudentsPage {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(params => {
-        this.syncListWithUrl(params);
-        this.syncFormWithUrl(params);
+        if (this.list.syncWithUrl(params)) {
+          this.loadStudents();
+        }
+
+        this.form.syncWithUrl(params);
       });
-
-    // Leaving the page (e.g. a second "Back" while "Discard changes?"
-    // is open): the form does not stay open over the next page.
-    this.destroyRef.onDestroy(() => {
-      if (this.formDialog) {
-        this.closedByUrl.add(this.formDialog);
-        this.formDialog.close();
-      }
-    });
-
-  }
-
-
-  // ===== List state in the URL =====
-  // /students?search=..&classId=..&sectionId=..&isActive=..&page=..&pageSize=..
-  // Empty values are left out, so the plain list stays /students.
-  // ?form / ?edit (the open form) are kept as they are: 'merge'.
-
-  private readStateFromUrl(params: ParamMap): void {
-
-    this.search.set(params.get('search') ?? '');
-
-    this.classFilter.set(this.toPositiveNumber(params.get('classId')));
-    this.sectionFilter.set(this.toPositiveNumber(params.get('sectionId')));
-
-    const isActive = params.get('isActive');
-    this.statusFilter.set(
-      isActive === 'true' ? true : isActive === 'false' ? false : undefined
-    );
-
-    this.pageNumber.set(this.toPositiveNumber(params.get('page')) ?? 1);
-    this.pageSize.set(this.toPositiveNumber(params.get('pageSize')) ?? 10);
-
-  }
-
-
-  // The list part of the URL, the same way readStateFromUrl() reads it
-  // (so ?page=1 and no page are the same list).
-  private listKey(params: ParamMap): string {
-
-    return JSON.stringify([
-      (params.get('search') ?? '').trim(),
-      this.toPositiveNumber(params.get('classId')) ?? null,
-      this.toPositiveNumber(params.get('sectionId')) ?? null,
-      ['true', 'false'].includes(params.get('isActive') ?? '') ? params.get('isActive') : null,
-      this.toPositiveNumber(params.get('page')) ?? 1,
-      this.toPositiveNumber(params.get('pageSize')) ?? 10
-    ]);
-
-  }
-
-
-  // "Back" / "Forward" to another page or filter of the list: show it.
-  // (After our own writeStateToUrl() the URL is already the list shown.)
-  private syncListWithUrl(params: ParamMap): void {
-
-    if (this.listKey(params) === this.listInUrl) {
-      return;
-    }
-
-    this.readStateFromUrl(params);
-
-    this.loadStudents();
-
-  }
-
-
-  // addStep: a new step of the browser's Back button (another page,
-  // another filter). Otherwise the current step is replaced (the search
-  // while typing, the first load, a reload after saving).
-  private writeStateToUrl(addStep: boolean): void {
-
-    const urlTree = this.router.createUrlTree([], {
-      relativeTo: this.route,
-      queryParams: {
-        search: this.search().trim() || null,
-        classId: this.classFilter() ?? null,
-        sectionId: this.sectionFilter() ?? null,
-        isActive: this.statusFilter() ?? null,
-        page: this.pageNumber() > 1 ? this.pageNumber() : null,
-        pageSize: this.pageSize() !== 10 ? this.pageSize() : null
-      },
-      queryParamsHandling: 'merge'
-    });
-
-    this.listInUrl = this.listKey(urlTree.queryParamMap);
-
-    // Nothing changed (e.g. the first load): no navigation.
-    if (this.router.serializeUrl(urlTree) === this.router.url) {
-      return;
-    }
-
-    this.router.navigateByUrl(urlTree, { replaceUrl: !addStep });
-
-  }
-
-
-  private toPositiveNumber(value: string | null): number | undefined {
-
-    const number = Number(value);
-
-    return Number.isInteger(number) && number > 0 ? number : undefined;
 
   }
 
 
   loadStudents(addStep = false): void {
 
-    this.writeStateToUrl(addStep);
+    this.list.writeToUrl(addStep);
 
     this.lastSearch = this.search().trim();
 
@@ -365,11 +267,7 @@ export class StudentsPage {
 
     this.errorMessage.set('');
 
-    const hasQuery =
-      !!this.search().trim() ||
-      this.classFilter() !== undefined ||
-      this.sectionFilter() !== undefined ||
-      this.statusFilter() !== undefined;
+    const hasQuery = this.list.hasSearchOrFilter();
 
     this.loadSubscription = this.studentsService
       .getStudents(
@@ -515,21 +413,11 @@ export class StudentsPage {
   }
 
 
-  // ===== Add / edit form in the URL =====
-  // /students?form=new   the add form
-  // /students?edit=12    the edit form of student 12
-  // (the search, filter and page stay in the URL next to them)
-  //
-  // The buttons only put the form in the URL, as a new step in the
-  // browser history; syncFormWithUrl() opens it. So:
-  //   - "Back" takes it out of the URL: the form closes (after
-  //     "Discard changes?" when something was typed) and the list stays
-  //   - a refresh or a direct link opens the form again
-  //   - ✕, Cancel and saving close the form and take the step back out
-
+  // The buttons only put the form in the URL (a new "Back" step);
+  // the form opens from there.
   openAddStudent(): void {
 
-    this.putFormInUrl('new');
+    this.form.openNew();
 
   }
 
@@ -538,186 +426,7 @@ export class StudentsPage {
     studentId: number
   ): void {
 
-    this.putFormInUrl(String(studentId));
-
-  }
-
-
-  // 'new', the edited student's id as text, or null for no form.
-  private formKeyFromUrl(params: ParamMap): string | null {
-
-    if (params.get('form') === 'new') {
-      return 'new';
-    }
-
-    const studentId = this.toPositiveNumber(params.get('edit'));
-
-    return studentId !== undefined ? String(studentId) : null;
-
-  }
-
-
-  // Runs on every change of the query params (and once at the start).
-  private syncFormWithUrl(params: ParamMap): void {
-
-    const key = this.formKeyFromUrl(params);
-
-    if (key === this.formKey) {
-      return;
-    }
-
-    // Only the Admin adds and edits: a link with ?form / ?edit
-    // opened by anyone else just shows the list.
-    if (key !== null && !this.canManage()) {
-      this.takeFormOutOfUrl();
-      return;
-    }
-
-    const openDialog = this.formDialog;
-
-    if (!openDialog) {
-      if (key !== null) {
-        this.openForm(key);
-      }
-      return;
-    }
-
-    // "Back" (or "Forward") changed the form in the URL while it is open.
-    openDialog.componentInstance
-      .confirmDiscard()
-      .subscribe(canClose => {
-
-        if (!canClose) {
-          // "Cancel" on "Discard changes?" (or still saving):
-          // the form stays, so it goes back in the URL too.
-          this.putFormInUrl(this.formKey!);
-          return;
-        }
-
-        this.closedByUrl.add(openDialog);
-        openDialog.close();
-
-        this.formDialog = undefined;
-        this.formKey = null;
-
-        if (key !== null) {
-          this.openForm(key);
-        }
-
-      });
-
-  }
-
-
-  private openForm(key: string): void {
-
-    const studentId = key === 'new' ? undefined : Number(key);
-
-    const dialogRef =
-      this.dialog.open(StudentsForm, {
-
-        width: '880px',
-
-        maxWidth: '95vw',
-
-        maxHeight: '90vh',
-
-        // Shared form panel (styles.css): full screen on the phone
-        panelClass: 'form-dialog',
-
-        // "Back" must not close it by itself: syncFormWithUrl() decides,
-        // so "Discard changes?" can still be asked.
-        closeOnNavigation: false,
-
-        // It handles "Back" itself (in the URL): DialogHistory leaves it.
-        id: ownHistoryDialogId('students-form'),
-
-        data: studentId !== undefined ? { studentId } : undefined
-
-      });
-
-    this.formDialog = dialogRef;
-    this.formKey = key;
-
-
-    dialogRef
-      .afterClosed()
-      .subscribe((result?: StudentFormResult) => {
-
-        // Saved: reload the list and show the backend message, after the
-        // URL is right (a "Back" step closes any dialog open during it).
-        const afterSave = () => {
-          if (result?.success) {
-            this.loadStudents();
-            this.actionResult.show('success', result.message);
-          }
-        };
-
-        // Closed because the URL changed: the URL is already right.
-        if (this.closedByUrl.has(dialogRef)) {
-          this.closedByUrl.delete(dialogRef);
-          afterSave();
-          return;
-        }
-
-        // Closed from the form (✕, Cancel, saved): take it out of the URL.
-        this.formDialog = undefined;
-        this.formKey = null;
-
-        this.takeFormOutOfUrl(afterSave);
-
-      });
-
-  }
-
-
-  // Adds the form to the URL as a new step of the history.
-  private putFormInUrl(key: string): void {
-
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: key === 'new'
-        ? { form: 'new', edit: null }
-        : { form: null, edit: key },
-      queryParamsHandling: 'merge',
-      // Marks this history step as ours: takeFormOutOfUrl() goes back
-      // over it instead of adding another step.
-      state: { [FORM_STEP]: true }
-    });
-
-  }
-
-
-  // done: runs once the URL has no form any more.
-  private takeFormOutOfUrl(done: () => void = () => {}): void {
-
-    // The form was opened by our button (also after a refresh: the browser
-    // keeps the step's state): "Back" over that step, so the next "Back"
-    // does not land on the same list again.
-    const state = this.location.getState() as Record<string, unknown> | null;
-
-    if (state?.[FORM_STEP] === true) {
-      this.router.events
-        .pipe(
-          filter(event => event instanceof NavigationEnd),
-          take(1),
-          takeUntilDestroyed(this.destroyRef)
-        )
-        .subscribe(() => done());
-
-      this.location.back();
-      return;
-    }
-
-    // Opened from a direct link: there is no list step before it.
-    this.router
-      .navigate([], {
-        relativeTo: this.route,
-        queryParams: { form: null, edit: null },
-        queryParamsHandling: 'merge',
-        replaceUrl: true
-      })
-      .then(() => done());
+    this.form.openEdit(studentId);
 
   }
 
