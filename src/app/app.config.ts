@@ -11,9 +11,6 @@ import { Directionality } from '@angular/cdk/bidi';
 
 import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig } from '@angular/material/dialog';
 
-import { MatPaginatorIntl } from '@angular/material/paginator';
-import { PaginatorIntl } from './core/services/paginator-intl';
-
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { AppDirectionality } from './core/services/app-directionality';
@@ -55,10 +52,10 @@ export const appConfig: ApplicationConfig = {
       useClass: AppDirectionality
     },
 
-    {
-      provide: MatPaginatorIntl,
-      useClass: PaginatorIntl
-    },
+    // The paginator labels (MatPaginatorIntl → PaginatorIntl) are provided
+    // in DashboardLayout, not here: importing the paginator here put the
+    // paginator, select, form-field and forms in the first download of
+    // the site (the login page), where no table needs them.
 
     // The browser's Back button closes the open dialog, not the page
     // (core/services/dialog-history.ts). The dialogs do not close on "Back"

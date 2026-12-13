@@ -1,11 +1,9 @@
 import { Routes } from '@angular/router';
 
 
-import { AuthLayout } from './layouts/auth-layout/auth-layout';
-import { Login } from './features/auth/login/login';
-import { ChangePassword } from './features/auth/change-password/change-password';
-
-import { DashboardLayout } from './layouts/dashboard-layout/dashboard-layout';
+// The layouts and the auth pages are loaded on demand (loadComponent),
+// like the sections: the first download of the site holds only what every
+// page needs. (Imported here, they and Material went into main.js.)
 
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
@@ -26,7 +24,9 @@ export const routes: Routes = [
 
   {
     path: '',
-    component: AuthLayout,
+    loadComponent: () =>
+      import('./layouts/auth-layout/auth-layout')
+        .then(m => m.AuthLayout),
 
     // read by core/services/view-transitions.ts: login → dashboard = signin
     data: { layout: 'auth' },
@@ -35,14 +35,18 @@ export const routes: Routes = [
 
       {
         path: 'login',
-        component: Login
+        loadComponent: () =>
+          import('./features/auth/login/login')
+            .then(m => m.Login)
       },
 
       // صفحة أول تسجيل دخول فقط (كلمة مرور مؤقتة)
       // التغيير العادي يكون من الـ Dialog في الـ navbar
       {
         path: 'change-password',
-        component: ChangePassword,
+        loadComponent: () =>
+          import('./features/auth/change-password/change-password')
+            .then(m => m.ChangePassword),
         canActivate: [authGuard, firstLoginGuard]
       }
 
@@ -55,7 +59,9 @@ export const routes: Routes = [
   // roleGuard + data.roles: يوضعان هنا لكل قسم (وليس داخل ملف routes الخاص بالقسم)
   {
     path: '',
-    component: DashboardLayout,
+    loadComponent: () =>
+      import('./layouts/dashboard-layout/dashboard-layout')
+        .then(m => m.DashboardLayout),
     canActivate: [authGuard, mustChangePasswordGuard],
 
     // read by core/services/view-transitions.ts: dashboard → login = signout

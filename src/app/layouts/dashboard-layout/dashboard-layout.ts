@@ -2,6 +2,7 @@ import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatPaginatorIntl } from '@angular/material/paginator';
 import { Navbar } from './navbar/navbar';
 import { Sidebar } from './sidebar/sidebar';
 import { Router, RouterOutlet } from '@angular/router';
@@ -9,6 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { Language } from '../../core/services/language';
 import { AttendanceAccessService } from '../../core/services/attendance-access';
+import { PaginatorIntl } from '../../core/services/paginator-intl';
 
 // The phone layout starts under 720px.
 // The same width is used in the CSS files of the layout, the navbar and
@@ -25,7 +27,16 @@ export const PHONE_QUERY = '(max-width: 719.98px)';
     TranslatePipe
   ],
   templateUrl: './dashboard-layout.html',
-  styleUrl: './dashboard-layout.css'
+  styleUrl: './dashboard-layout.css',
+
+  // The paginator labels of every page inside the layout ("2 من 5").
+  // Here and not in app.config.ts, so the paginator is not in the first
+  // download of the site (every table is inside this layout).
+  // The students, teachers and parents tables provide their own
+  // RangePaginatorIntl ("11–20 من 531").
+  providers: [
+    { provide: MatPaginatorIntl, useClass: PaginatorIntl }
+  ]
 })
 export class DashboardLayout implements OnInit {
 

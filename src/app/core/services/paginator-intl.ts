@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -11,9 +12,13 @@ export class PaginatorIntl extends MatPaginatorIntl {
   constructor() {
     super();
 
-    this.translate.onLangChange.subscribe(() => {
-      this.translateLabels();
-    });
+    // Stops listening when the table (or the layout) that provides it
+    // is destroyed: it is no longer one copy for the whole app.
+    this.translate.onLangChange
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.translateLabels();
+      });
 
     this.translateLabels();
   }
