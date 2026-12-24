@@ -1,0 +1,73 @@
+/* ================================
+   Timetable Page
+   The tab look and the fields are shared (src/styles).
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+.timetable-page {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.term-field {
+  position: relative;
+
+  width: 310px;
+}
+
+/* Over the space under the field, so the page does not move
+   (and the cell being typed in with it) when it appears. */
+.term-field .field-help {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+
+  margin-block-start: 2px;
+}
+
+.timetable-tabs {
+  margin-block-end: var(--sp-6);
+}
+
+
+/* ---------- A line above the tab: the term is read-only ---------- */
+
+.page-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  margin: 0 0 var(--sp-4);
+  padding: 10px 14px;
+
+  border-radius: var(--r-control);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  font-size: var(--fs-13);
+}
+
+.page-note mat-icon {
+  flex: none;
+
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  .term-field {
+    width: 100%;
+  }
+
+  .timetable-tabs {
+    margin-block-end: var(--sp-4);
+  }
+
+}

@@ -1,0 +1,151 @@
+<div class="timetable-page">
+
+  <app-page-header
+    [title]="'TIMETABLE.HEADER.TITLE' | translate"
+    [subtitle]="(canManage() ? 'TIMETABLE.HEADER.SUBTITLE' : 'TIMETABLE.HEADER.SUBTITLE_READ_ONLY') | translate"
+  >
+
+    <!-- Term (the current one by default). Locked while there are
+         unsaved changes: another term would drop them. -->
+    <div actions class="field term-field">
+
+      <label class="field-label" for="timetable-term">
+        {{ 'TIMETABLE.HEADER.TERM' | translate }}
+      </label>
+
+      <div class="field-box is-select">
+        <select
+          id="timetable-term"
+          [disabled]="store.termsLoading() || hasChanges()"
+          [attr.aria-describedby]="hasChanges() ? 'timetable-term-help' : null"
+          (change)="onTermSelect($any($event.target).value)"
+        >
+          @for (term of store.terms(); track term.academicTermId) {
+            <option
+              [value]="term.academicTermId"
+              [selected]="store.termId() === term.academicTermId"
+            >
+              {{ getTermLabel(term) }}
+              @if (term.isCurrent) {
+                {{ 'TIMETABLE.HEADER.CURRENT' | translate }}
+              }
+            </option>
+          }
+        </select>
+
+        <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+
+      @if (hasChanges()) {
+        <div class="field-help" id="timetable-term-help">
+          {{ 'TIMETABLE.HEADER.TERM_LOCKED' | translate }}
+        </div>
+      }
+
+    </div>
+
+  </app-page-header>
+
+
+  <!-- Tabs, in the order the admin fills them -->
+  <nav
+    mat-tab-nav-bar
+    mat-stretch-tabs="false"
+    [disablePagination]="true"
+    class="timetable-tabs"
+    [tabPanel]="tabPanel"
+  >
+
+    <a
+      mat-tab-link
+      [active]="activeTab() === 'periods'"
+      (click)="selectTab('periods')"
+    >
+      <span class="tab-label">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+
+        <span>{{ 'TIMETABLE.TABS.PERIODS' | translate }}</span>
+
+        @if (periodsChanged()) {
+          <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
+          <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
+        }
+      </span>
+    </a>
+
+    <a
+      mat-tab-link
+      [active]="activeTab() === 'days'"
+      (click)="selectTab('days')"
+    >
+      <span class="tab-label">
+        <mat-icon aria-hidden="true">date_range</mat-icon>
+
+        <span>{{ 'TIMETABLE.TABS.DAYS' | translate }}</span>
+
+        @if (daysChanged()) {
+          <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
+          <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
+        }
+      </span>
+    </a>
+
+  </nav>
+
+  <mat-tab-nav-panel #tabPanel>
+
+    @if (store.isLoading()) {
+
+      <app-state-card
+        type="loading"
+        [message]="'TIMETABLE.STATE.LOADING' | translate"
+      />
+
+    } @else if (store.errorMessage()) {
+
+      <app-state-card
+        type="error"
+        [message]="store.errorMessage()"
+        [showRetry]="store.canRetry()"
+        (retry)="store.retry()"
+      />
+
+    } @else if (store.inputs(); as inputs) {
+
+      @if (canManage() && termInactive()) {
+        <p class="page-note">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          {{ 'TIMETABLE.STATE.TERM_INACTIVE' | translate }}
+        </p>
+      }
+
+      <div [hidden]="activeTab() !== 'periods'">
+        <app-period-times-tab
+          [inputs]="inputs"
+          [readOnly]="readOnly()"
+          (next)="goToTab('days')"
+        />
+      </div>
+
+      <div [hidden]="activeTab() !== 'days'">
+        <app-school-days-tab
+          [inputs]="inputs"
+          [readOnly]="readOnly()"
+          (openPeriods)="goToTab('periods')"
+        />
+      </div>
+
+    } @else {
+
+      <app-state-card
+        type="empty"
+        icon="calendar_month"
+        [title]="'TIMETABLE.STATE.NO_TERMS_TITLE' | translate"
+        [message]="'TIMETABLE.STATE.NO_TERMS_MESSAGE' | translate"
+      />
+
+    }
+
+  </mat-tab-nav-panel>
+
+</div>

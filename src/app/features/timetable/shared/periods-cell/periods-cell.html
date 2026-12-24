@@ -1,0 +1,25 @@
+@if (readOnly()) {
+
+  <span class="cell-text" [class.is-empty]="!text()">{{ text() || '—' }}</span>
+
+} @else {
+
+  <input
+    class="cell-input"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    maxlength="2"
+    [class.is-saved]="!isChanged() && (value() > 0 || dash())"
+    [class.is-changed]="isChanged()"
+    [class.is-invalid]="invalid()"
+    [value]="text()"
+    [placeholder]="dash() ? '—' : ''"
+    [disabled]="disabled()"
+    [attr.aria-label]="label()"
+    [attr.aria-invalid]="invalid() || null"
+    [attr.aria-describedby]="invalid() ? errorId() : null"
+    (input)="onInput($event)"
+  />
+
+}

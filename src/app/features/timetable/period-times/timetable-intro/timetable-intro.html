@@ -1,0 +1,24 @@
+<header>
+  <h2>{{ 'TIMETABLE.INTRO.TITLE' | translate }}</h2>
+  <p>{{ 'TIMETABLE.INTRO.DESCRIPTION' | translate }}</p>
+</header>
+
+<ol>
+  @for (step of steps; track step) {
+    <li>
+      <span class="number" aria-hidden="true">{{ $index + 1 }}</span>
+
+      <div>
+        <h3>{{ 'TIMETABLE.INTRO.STEPS.' + step + '.TITLE' | translate }}</h3>
+        <p>{{ 'TIMETABLE.INTRO.STEPS.' + step + '.TEXT' | translate }}</p>
+      </div>
+    </li>
+  }
+</ol>
+
+<footer>
+  <button mat-flat-button type="button" (click)="start.emit()">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    {{ 'TIMETABLE.INTRO.START' | translate }}
+  </button>
+</footer>

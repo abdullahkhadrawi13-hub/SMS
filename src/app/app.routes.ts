@@ -7,6 +7,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
+import { roleMatchGuard } from './core/guards/role-match-guard';
 import { mustChangePasswordGuard } from './core/guards/must-change-password-guard';
 import { firstLoginGuard } from './core/guards/first-login-guard';
 
@@ -171,6 +172,21 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/grades/grades.routes')
             .then(m => m.GRADES_ROUTES)
+      },
+
+
+      // الجدول الدراسي: Admin يدخل ويعدّل، AssistantPrincipal قراءة فقط
+      // (API Reference, section 16)
+      // canMatch: باقي الأدوار تتجاوز هذا المسار وتصل إلى صفحة "قريبًا" (**)
+      {
+        path: 'timetable',
+        loadChildren: () =>
+          import('./features/timetable/timetable.routes')
+            .then(m => m.TIMETABLE_ROUTES),
+        canMatch: [roleMatchGuard],
+        data: {
+          roles: [UserRole.Admin, UserRole.AssistantPrincipal]
+        }
       },
 
 

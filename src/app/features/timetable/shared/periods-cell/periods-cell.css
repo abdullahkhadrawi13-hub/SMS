@@ -1,0 +1,117 @@
+/* ================================
+   Periods cell: 56 × 36px, the number in the middle.
+   The states of a mark in the grade sheet (saved, changed, wrong).
+   Colours and sizes from src/tokens.css only.
+   ================================ */
+
+:host {
+  display: inline-block;
+}
+
+.cell-input,
+.cell-text {
+  box-sizing: border-box;
+
+  width: 56px;
+  height: var(--h-control);
+
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--text);
+}
+
+.cell-text.is-empty {
+  color: var(--faint);
+}
+
+/* Waiting to be filled: white with the field border */
+.cell-input {
+  padding: 0 var(--sp-1);
+
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+  outline: none;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font-family: var(--font);
+
+  text-align: center;
+
+  transition: border-color var(--dur), background-color var(--dur), box-shadow var(--dur);
+}
+
+.cell-input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+.cell-input.is-saved {
+  border-color: var(--border);
+
+  background: var(--raised);
+}
+
+.cell-input.is-saved:hover:not(:disabled) {
+  border-color: var(--control);
+}
+
+.cell-input.is-changed {
+  border: 2px solid var(--chg);
+
+  background: var(--chg-bg);
+}
+
+.cell-input.is-invalid {
+  border: 2px solid var(--bad);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.cell-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.cell-input.is-invalid:focus {
+  border-color: var(--bad);
+}
+
+/* The dash goes away while typing */
+.cell-input:focus::placeholder {
+  color: transparent;
+}
+
+.cell-input:disabled {
+  color: var(--faint);
+
+  cursor: progress;
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  .cell-input {
+    height: var(--h-touch);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .cell-input {
+    transition: none;
+  }
+
+}

@@ -1,0 +1,110 @@
+/* ================================
+   How is the timetable built?
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--surface);
+
+  overflow: hidden;
+}
+
+header {
+  padding: var(--sp-4) 20px;
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h2 {
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+h3 {
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+p {
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+header p {
+  margin-block-start: 2px;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+li {
+  display: flex;
+
+  gap: 14px;
+
+  padding: var(--sp-4) 20px;
+
+  border-block-start: 1px solid var(--rule);
+}
+
+.number {
+  flex: none;
+
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+
+  border: 1px solid var(--control);
+  border-radius: 50%;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+  font-weight: 600;
+  line-height: 1;
+}
+
+footer {
+  padding: var(--sp-3) 20px;
+
+  border-block-start: 1px solid var(--rule);
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  header,
+  li,
+  footer {
+    padding-inline: var(--sp-4);
+  }
+
+  footer button {
+    width: 100%;
+  }
+
+}
