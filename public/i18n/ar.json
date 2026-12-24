@@ -1608,7 +1608,7 @@
       "DELETE_FIXED_COMPONENT_MESSAGE": "سيُحذف «{{name}}» وامتحانه من كل الشعب التي تتبع الخطة.",
       "DELETE_OPEN_COMPONENT_MESSAGE": "سيُحذف «{{name}}» وكل الكويزات التي أضافها المعلمون تحته في كل الشعب.",
       "DELETE_PLAN_TITLE": "حذف الخطة؟",
-      "DELETE_PLAN_MESSAGE": "ستُحذف خطة {{subject}} في {{className}} بكل بنودها."
+      "DELETE_PLAN_MESSAGE": "ستُحذف خطة {{subject}} في {{className}} بكل بنودها، ومعها حصصها الأسبوعية في مدخلات الجدول الدراسي."
     },
     "ERROR": {
       "LOAD_FAILED": "فشل في تحميل البيانات. يرجى المحاولة مرة أخرى."
@@ -2544,6 +2544,7 @@
     "TABS": {
       "PERIODS": "أوقات الحصص",
       "DAYS": "أيام الدوام",
+      "SUBJECTS": "حصص المواد",
       "UNSAVED": "(تغييرات غير محفوظة)"
     },
     "STATE": {
@@ -2656,6 +2657,53 @@
       "OPEN_PERIODS": "إلى أوقات الحصص",
       "NO_CLASSES_TITLE": "لا توجد صفوف فعالة",
       "NO_CLASSES_MESSAGE": "أضف الصفوف وشعبها من قسم الصفوف والشعب أولًا."
+    },
+    "SUBJECT_PERIODS": {
+      "TITLE": "حصص مواد {{class}} في الأسبوع",
+      "DESCRIPTION": "وزّع حصص الأسبوع ({{count}}) على المواد، لكل شعبة.",
+      "DESCRIPTION_READ_ONLY": "حصص الأسبوع: {{count}} لكل شعبة.",
+      "CLASSES": "الصف",
+      "SUBJECT": "المادة",
+      "SECTION": "شعبة {{section}}",
+      "PROGRESS": "{{total}} من {{week}}",
+      "COMPLETE": "مكتمل",
+      "MISSING": "ينقص {{count}}",
+      "OVER": "يزيد {{count}}",
+      "WEEKLY": "العدد",
+      "DOUBLES": "حصتان معًا",
+      "DOUBLES_NOTE": "كم مرة في الأسبوع تأخذ الشعبة حصتين متتاليتين من نفس المادة. كل مرة تُحسب حصتين من العدد. مثال: 6 حصص، وحصتان معًا 1 = مرة حصتان متتاليتان + 4 حصص مفردة.",
+      "WEEKLY_LABEL": "عدد حصص {{subject}} في الأسبوع، شعبة {{section}}",
+      "DOUBLES_LABEL": "حصتان معًا، {{subject}}، شعبة {{section}}",
+      "NO_TEACHER": "بلا معلم",
+      "TEACHER_INACTIVE": "{{teacher}} (حساب غير نشط)",
+      "COPY": "نسخ شعبة {{section}} لباقي الشعب",
+      "SAVE_HINT": "تُحفظ حصص {{class}} بكل شعبه معًا.",
+      "ERRORS": {
+        "TOO_MANY": "أكبر من {{max}}",
+        "DOUBLES": "أكثر من نصف العدد"
+      },
+      "STATUS": {
+        "NO_DAYS": "بلا دوام",
+        "NO_PLANS": "بلا خطط مواد",
+        "NO_SECTIONS": "بلا شعب",
+        "COMPLETE": "مكتمل",
+        "INCOMPLETE": {
+          "ZERO": "مكتمل",
+          "ONE": "شعبة غير مكتملة",
+          "TWO": "شعبتان غير مكتملتين",
+          "FEW": "{{count}} شعب غير مكتملة",
+          "MANY": "{{count}} شعبة غير مكتملة",
+          "OTHER": "{{count}} شعبة غير مكتملة"
+        }
+      },
+      "NO_SECTIONS_TITLE": "لا توجد شعب فعالة في {{class}}",
+      "NO_SECTIONS_MESSAGE": "أضف شعب الصف من قسم الصفوف والشعب أولًا.",
+      "NO_PLANS_TITLE": "لا توجد خطط مواد في {{class}} لهذا الفصل",
+      "NO_PLANS_MESSAGE": "أضفها من قسم المواد الدراسية، ثم حدّد حصصها هنا.",
+      "OPEN_PLANS": "إلى خطط المواد",
+      "NO_DAYS_TITLE": "لم تُحدَّد أيام دوام {{class}}",
+      "NO_DAYS_MESSAGE": "منها يُعرف عدد الحصص المتاحة لكل شعبة في الأسبوع.",
+      "OPEN_DAYS": "إلى أيام الدوام"
     },
     "LEAVE": {
       "TITLE": "تجاهل التغييرات؟",

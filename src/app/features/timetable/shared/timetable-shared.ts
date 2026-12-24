@@ -8,9 +8,10 @@ import { TimetableClass, TimetablePeriod } from '../../../core/models/timetable'
 // The tabs of the Timetable page, in the order the admin fills them.
 // - periods: when each period starts and ends
 // - days:    how many periods each class has on each day
-export type TimetableTab = 'periods' | 'days';
+// - subjects: how the week of a class is shared between its subjects
+export type TimetableTab = 'periods' | 'days' | 'subjects';
 
-export const TIMETABLE_TABS: TimetableTab[] = ['periods', 'days'];
+export const TIMETABLE_TABS: TimetableTab[] = ['periods', 'days', 'subjects'];
 
 
 // The API takes period numbers from 1 to 12.
@@ -150,6 +151,100 @@ export function toClassDaysDraft(classes: readonly TimetableClass[]): ClassDaysD
   }
 
   return draft;
+}
+
+
+// The periods a class has in a week, as saved. Every section of the class
+// must fill exactly this number. A weekly day off does not count.
+export function getWeekPeriods(schoolClass: TimetableClass, weeklyDaysOff: number[]): number {
+  return schoolClass.days
+    .filter(day => !weeklyDaysOff.includes(day.dayOfWeek))
+    .reduce((sum, day) => sum + day.lastPeriod, 0);
+}
+
+
+// =========================
+// Subject periods
+// =========================
+
+// The weekly periods of one subject in one section.
+export interface SubjectPeriods {
+  weekly: number;
+
+  // Times a week with two periods back to back (each one is 2 of weekly).
+  doubles: number;
+}
+
+// Every subject and section of every class → its periods.
+export type SubjectPeriodsDraft = Record<string, SubjectPeriods>;
+
+export function subjectPeriodsKey(subjectPlanId: number, sectionId: number): string {
+  return `${subjectPlanId}-${sectionId}`;
+}
+
+export function toSubjectPeriodsDraft(classes: readonly TimetableClass[]): SubjectPeriodsDraft {
+  const draft: SubjectPeriodsDraft = {};
+
+  for (const subject of classes.flatMap(c => c.subjects)) {
+    for (const section of subject.sections) {
+      draft[subjectPeriodsKey(subject.subjectPlanId, section.sectionId)] = {
+        weekly: section.weeklyPeriods,
+        doubles: section.doubleLessons,
+      };
+    }
+  }
+
+  return draft;
+}
+
+
+// "أحمد محمد علي حسن" → "أحمد حسن": the first and family names, for a small
+// cell. A name of two words stays whole ("عبد الله … أبو زيد").
+const TWO_WORD_NAME = /^(عبد|أبو|ابو|بني|آل|abd|abdul|abdel|abu|bani|al)$/i;
+
+export function getShortName(fullName: string): string {
+
+  const words = fullName.trim().split(/\s+/);
+
+  const firstLength = TWO_WORD_NAME.test(words[0]) ? 2 : 1;
+  const lastLength = TWO_WORD_NAME.test(words.at(-2) ?? '') ? 2 : 1;
+
+  if (words.length <= firstLength + lastLength) {
+    return words.join(' ');
+  }
+
+  return [...words.slice(0, firstLength), ...words.slice(-lastLength)].join(' ');
+}
+
+
+// =========================
+// Input tables
+// =========================
+
+// Enter in a cell goes down to the same field of the next row, as in the
+// grade sheet. A cell can hold more than one field.
+export function focusFieldBelow(event: Event): void {
+
+  const field = event.target;
+
+  if (!(field instanceof HTMLInputElement)) {
+    return;
+  }
+
+  const cell = field.closest('td');
+  const nextRow = cell?.parentElement?.nextElementSibling as HTMLTableRowElement | null;
+
+  if (!cell) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const position = [...cell.querySelectorAll('input')].indexOf(field);
+  const next = nextRow?.cells[cell.cellIndex]?.querySelectorAll('input')[position];
+
+  next?.focus();
+  next?.select();
 }
 
 

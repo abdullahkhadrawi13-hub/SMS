@@ -99,3 +99,20 @@ export interface SaveTimetableClassDaysRequest {
   academicTermId: number;
   days: TimetableClassDay[];
 }
+
+
+// PUT /api/timetable/inputs/requirements
+// One class, all its sections together. A subject with no periods is not
+// sent (the API refuses 0): what is not sent is removed.
+export interface TimetableRequirement {
+  subjectPlanId: number;
+  sectionId: number;
+  weeklyPeriods: number;
+  doubleLessons: number;
+}
+
+export interface SaveTimetableRequirementsRequest {
+  academicTermId: number;
+  classId: number;
+  requirements: TimetableRequirement[];
+}

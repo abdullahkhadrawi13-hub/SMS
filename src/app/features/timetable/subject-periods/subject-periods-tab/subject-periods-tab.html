@@ -1,0 +1,243 @@
+@if (schoolClass(); as current) {
+
+  <app-class-picker
+    [classes]="classOptions()"
+    [selectedId]="current.classId"
+    (classSelect)="classId.set($event)"
+  />
+
+  @switch (classStatus()) {
+
+    @case ('NO_SECTIONS') {
+      <app-state-card
+        type="empty"
+        icon="class"
+        [title]="'TIMETABLE.SUBJECT_PERIODS.NO_SECTIONS_TITLE' | translate: { class: className() }"
+        [message]="readOnly() ? '' : ('TIMETABLE.SUBJECT_PERIODS.NO_SECTIONS_MESSAGE' | translate)"
+      />
+    }
+
+    @case ('NO_PLANS') {
+      <app-state-card
+        type="empty"
+        icon="menu_book"
+        [title]="'TIMETABLE.SUBJECT_PERIODS.NO_PLANS_TITLE' | translate: { class: className() }"
+        [message]="readOnly() ? '' : ('TIMETABLE.SUBJECT_PERIODS.NO_PLANS_MESSAGE' | translate)"
+      >
+        @if (!readOnly()) {
+          <a
+            actions
+            mat-stroked-button
+            routerLink="/subjects"
+            [queryParams]="{ tab: 'plans', termId: inputs().academicTermId, classId: current.classId }"
+          >
+            {{ 'TIMETABLE.SUBJECT_PERIODS.OPEN_PLANS' | translate }}
+          </a>
+        }
+      </app-state-card>
+    }
+
+    @case ('NO_DAYS') {
+      <app-state-card
+        type="empty"
+        icon="date_range"
+        [title]="'TIMETABLE.SUBJECT_PERIODS.NO_DAYS_TITLE' | translate: { class: className() }"
+        [message]="readOnly() ? '' : ('TIMETABLE.SUBJECT_PERIODS.NO_DAYS_MESSAGE' | translate)"
+      >
+        @if (!readOnly()) {
+          <button actions mat-stroked-button type="button" (click)="openDays.emit()">
+            {{ 'TIMETABLE.SUBJECT_PERIODS.OPEN_DAYS' | translate }}
+          </button>
+        }
+      </app-state-card>
+    }
+
+    @default {
+
+      <section class="data-card" aria-labelledby="subject-periods-title">
+
+        <header class="card-head">
+
+          <div>
+            <h2 id="subject-periods-title">
+              {{ 'TIMETABLE.SUBJECT_PERIODS.TITLE' | translate: { class: className() } }}
+            </h2>
+            <p>
+              {{ (readOnly() ? 'TIMETABLE.SUBJECT_PERIODS.DESCRIPTION_READ_ONLY' : 'TIMETABLE.SUBJECT_PERIODS.DESCRIPTION') | translate: { count: week() } }}
+            </p>
+          </div>
+
+          @if (!readOnly() && sections().length > 1) {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!canCopy() || isSaving()"
+              (click)="copyFirstSection()"
+            >
+              <mat-icon aria-hidden="true">content_copy</mat-icon>
+              {{ 'TIMETABLE.SUBJECT_PERIODS.COPY' | translate: { section: sections()[0].name } }}
+            </button>
+          }
+
+        </header>
+
+        <p class="doubles-note">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>
+            <strong>{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES' | translate }}:</strong>
+            {{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_NOTE' | translate }}
+          </span>
+        </p>
+
+        <div class="table-scroll">
+
+          <table class="subjects-table" (keydown.enter)="onEnter($event)">
+
+            <thead>
+              <tr>
+                <th scope="col" class="subject-col">{{ 'TIMETABLE.SUBJECT_PERIODS.SUBJECT' | translate }}</th>
+
+                @for (section of sections(); track section.sectionId) {
+                  <th scope="col">
+
+                    <span class="section-line">
+                      <span class="section-name">
+                        {{ 'TIMETABLE.SUBJECT_PERIODS.SECTION' | translate: { section: section.name } }}
+                      </span>
+
+                      @if (section.difference === 0) {
+                        <span class="is-complete">{{ 'TIMETABLE.SUBJECT_PERIODS.COMPLETE' | translate }}</span>
+                      } @else if (section.difference < 0) {
+                        <span class="is-incomplete">{{ 'TIMETABLE.SUBJECT_PERIODS.MISSING' | translate: { count: -section.difference } }}</span>
+                      } @else {
+                        <span class="is-incomplete">{{ 'TIMETABLE.SUBJECT_PERIODS.OVER' | translate: { count: section.difference } }}</span>
+                      }
+                    </span>
+
+                    <span class="section-total">
+                      {{ 'TIMETABLE.SUBJECT_PERIODS.PROGRESS' | translate: { total: section.total, week: week() } }}
+                    </span>
+
+                    <span class="progress" [class.is-over]="section.difference > 0" aria-hidden="true">
+                      <span [style.inline-size.%]="section.percent"></span>
+                    </span>
+
+                    <span class="fields-line" aria-hidden="true">
+                      <span>{{ 'TIMETABLE.SUBJECT_PERIODS.WEEKLY' | translate }}</span>
+                      <span>{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES' | translate }}</span>
+                    </span>
+
+                  </th>
+                }
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (row of rows(); track row.subjectPlanId) {
+
+                <tr>
+
+                  <th scope="row" class="subject-col">{{ row.name }}</th>
+
+                  @for (cell of row.cells; track cell.key) {
+
+                    <td>
+
+                      <div class="fields">
+                        <app-periods-cell
+                          [value]="cell.value.weekly"
+                          [savedValue]="cell.saved.weekly"
+                          [label]="'TIMETABLE.SUBJECT_PERIODS.WEEKLY_LABEL' | translate: { subject: row.name, section: cell.sectionName }"
+                          [dash]="cell.dash"
+                          [readOnly]="readOnly()"
+                          [disabled]="isSaving()"
+                          [invalid]="cell.error === 'TOO_MANY'"
+                          [errorId]="'subject-error-' + cell.key"
+                          (valueChange)="onCellChange(cell.key, 'weekly', $event)"
+                        />
+
+                        <app-periods-cell
+                          [value]="cell.value.doubles"
+                          [savedValue]="cell.saved.doubles"
+                          [label]="'TIMETABLE.SUBJECT_PERIODS.DOUBLES_LABEL' | translate: { subject: row.name, section: cell.sectionName }"
+                          [dash]="cell.dash"
+                          [readOnly]="readOnly()"
+                          [disabled]="isSaving()"
+                          [invalid]="cell.error === 'DOUBLES'"
+                          [errorId]="'subject-error-' + cell.key"
+                          (valueChange)="onCellChange(cell.key, 'doubles', $event)"
+                        />
+                      </div>
+
+                      @if (cell.error; as error) {
+
+                        <span class="cell-line is-error" [id]="'subject-error-' + cell.key">
+                          {{ 'TIMETABLE.SUBJECT_PERIODS.ERRORS.' + error | translate: { max: maxWeekly } }}
+                        </span>
+
+                      } @else if (cell.teacher; as teacher) {
+
+                        <span
+                          class="cell-line"
+                          [class.is-warning]="!teacher.isActive"
+                          [matTooltip]="teacher.isActive ? teacher.fullName : ('TIMETABLE.SUBJECT_PERIODS.TEACHER_INACTIVE' | translate: { teacher: teacher.fullName })"
+                        >
+                          @if (teacher.isActive) {
+                            {{ teacher.shortName }}
+                          } @else {
+                            {{ 'TIMETABLE.SUBJECT_PERIODS.TEACHER_INACTIVE' | translate: { teacher: teacher.shortName } }}
+                          }
+                        </span>
+
+                      } @else {
+
+                        <span class="cell-line is-warning">{{ 'TIMETABLE.SUBJECT_PERIODS.NO_TEACHER' | translate }}</span>
+
+                      }
+
+                    </td>
+
+                  }
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+
+      @if (changesCount() > 0 || isSaving()) {
+        <app-save-bar
+          [title]="pluralKey('TIMETABLE.SAVE_BAR.CHANGES', changesCount()) | translate: { count: changesCount() }"
+          [hint]="'TIMETABLE.SUBJECT_PERIODS.SAVE_HINT' | translate: { class: className() }"
+          [error]="hasErrors() ? ('TIMETABLE.SAVE_BAR.FIX_FIRST' | translate) : null"
+          [undoLabel]="'TIMETABLE.SAVE_BAR.UNDO' | translate"
+          [saveLabel]="'TIMETABLE.SAVE_BAR.SAVE' | translate"
+          [savingLabel]="'TIMETABLE.SAVE_BAR.SAVING' | translate"
+          [saving]="isSaving()"
+          (undo)="undo()"
+          (save)="save()"
+        />
+      }
+
+    }
+
+  }
+
+} @else {
+
+  <app-state-card
+    type="empty"
+    icon="class"
+    [title]="'TIMETABLE.SCHOOL_DAYS.NO_CLASSES_TITLE' | translate"
+    [message]="'TIMETABLE.SCHOOL_DAYS.NO_CLASSES_MESSAGE' | translate"
+  />
+
+}

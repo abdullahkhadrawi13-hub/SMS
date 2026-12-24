@@ -162,6 +162,13 @@
       (undo)="undo()"
       (save)="save()"
     />
+  } @else {
+    <div class="next-row">
+      <button mat-stroked-button type="button" (click)="next.emit()">
+        {{ 'TIMETABLE.NEXT' | translate: { tab: ('TIMETABLE.TABS.SUBJECTS' | translate) } }}
+        <mat-icon class="flip" iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+      </button>
+    </div>
   }
 
 }

@@ -5,6 +5,7 @@
 // What the Admin enters for each term (API Reference, section 16):
 //   periods:   the period times of the school day
 //   classDays: [ classId, dayOfWeek, lastPeriod ] (0 Sunday … 6 Saturday)
+//   requirements: the weekly periods of a subject in a section
 //
 // Every change made through the mock API is lost when the mock server
 // is restarted.
@@ -12,9 +13,16 @@
 // Things to try:
 // - Term 5 (current): filled. Class 5 has a shorter Thursday, and
 //   class 6 has no days ("—" in every day).
+// - Subject periods: Class 1 has section A full, B missing 1 and C empty.
+//   Class 2 is full. Class 3 has only section A. Class 4 has days but no
+//   subject plans (data/subject-plans.js), and class 6 has neither.
 // - Term 6: nothing entered ("How is the timetable built?").
 // - Terms 1 and 2 are inactive: the page is read-only for the Admin too.
 // - Log in as "assistant": the page is read-only.
+
+const sections = require('./sections');
+const subjectPlans = require('./subject-plans');
+
 
 const PERIODS = [
   ['08:00:00', '08:45:00'],
@@ -36,6 +44,44 @@ const WEEKS = {
   5: [7, 7, 7, 7, 6]
 };
 
+// sectionId → [ subjectId, weeklyPeriods, doubleLessons ]
+// The subject plans of the class are in data/subject-plans.js.
+const REQUIREMENTS = {
+
+  // Class 1: 25 periods a week
+  1: [[1, 6, 1], [2, 5, 0], [3, 5, 0], [4, 3, 0], [5, 3, 0], [6, 1, 0], [7, 1, 0], [8, 1, 0]],
+  2: [[1, 6, 1], [2, 5, 0], [3, 4, 0], [4, 3, 0], [5, 3, 0], [6, 1, 0], [7, 1, 0], [8, 1, 0]],
+
+  // Class 2: 25 periods a week
+  4: [[1, 6, 1], [2, 5, 0], [3, 5, 1], [4, 5, 0], [5, 4, 0]],
+  5: [[1, 6, 1], [2, 5, 0], [3, 5, 1], [4, 5, 0], [5, 4, 0]],
+
+  // Class 3: 30 periods a week
+  7: [[1, 8, 2], [2, 7, 0], [3, 8, 1], [8, 4, 1], [9, 3, 0]]
+};
+
+const TERM = 5;
+
+const requirements = Object.entries(REQUIREMENTS).flatMap(([id, rows]) => {
+
+  const sectionId = Number(id);
+  const { classId } = sections.find(s => s.sectionId === sectionId);
+
+  return rows.map(([subjectId, weeklyPeriods, doubleLessons]) => {
+
+    const plan = subjectPlans.find(p =>
+      p.academicTermId === TERM && p.classId === classId && p.subjectId === subjectId
+    );
+
+    return {
+      subjectPlanId: plan.subjectPlanId,
+      sectionId,
+      weeklyPeriods,
+      doubleLessons
+    };
+  });
+});
+
 const timetableInputs = {
   5: {
     periods: PERIODS.map(([startTime, endTime], index) => ({
@@ -50,7 +96,9 @@ const timetableInputs = {
         dayOfWeek,
         lastPeriod
       }))
-    )
+    ),
+
+    requirements
   }
 };
 

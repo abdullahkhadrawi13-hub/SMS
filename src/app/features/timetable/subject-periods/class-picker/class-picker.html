@@ -1,0 +1,35 @@
+<div class="classes" role="group" [attr.aria-label]="'TIMETABLE.SUBJECT_PERIODS.CLASSES' | translate">
+
+  @for (option of classes(); track option.classId) {
+
+    <button
+      type="button"
+      [attr.aria-pressed]="option.classId === selectedId()"
+      (click)="classSelect.emit(option.classId)"
+    >
+      <span class="name">{{ option.name }}</span>
+
+      @switch (option.status) {
+        @case ('COMPLETE') {
+          <mat-icon aria-hidden="true">check</mat-icon>
+          <span class="visually-hidden">{{ 'TIMETABLE.SUBJECT_PERIODS.STATUS.COMPLETE' | translate }}</span>
+        }
+        @case ('INCOMPLETE') {
+          <span class="status is-incomplete">
+            {{ pluralKey('TIMETABLE.SUBJECT_PERIODS.STATUS.INCOMPLETE', option.incompleteCount) | translate: { count: option.incompleteCount } }}
+          </span>
+        }
+        @default {
+          <span class="status">{{ 'TIMETABLE.SUBJECT_PERIODS.STATUS.' + option.status | translate }}</span>
+        }
+      }
+
+      @if (option.hasChanges) {
+        <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
+        <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
+      }
+    </button>
+
+  }
+
+</div>

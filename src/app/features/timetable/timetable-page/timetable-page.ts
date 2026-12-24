@@ -33,6 +33,7 @@ import { getTermLabel, TermOption } from '../../subjects/shared/subjects-shared'
 
 import { PeriodTimesTab } from '../period-times/period-times-tab/period-times-tab';
 import { SchoolDaysTab } from '../school-days/school-days-tab/school-days-tab';
+import { SubjectPeriodsTab } from '../subject-periods/subject-periods-tab/subject-periods-tab';
 import { TimetableInputsStore } from '../shared/timetable-inputs-store';
 import { TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
 
@@ -42,15 +43,17 @@ import { TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
 // timetable from them (API Reference, section 16):
 //   1. Period times   -> period-times/period-times-tab
 //   2. School days    -> school-days/school-days-tab
-//   (next: subject periods, then generating the drafts)
+//   3. Subject periods -> subject-periods/subject-periods-tab
+//   (next: generating the drafts)
 //
 // The page holds the header (with the term), the tabs and the leave
 // question. The saved inputs are in TimetableInputsStore, and each tab owns
 // its unsaved changes. The tabs stay alive while switching ([hidden], not
 // @if), so those changes are not lost.
 //
-// The open tab and the term are kept in the address:
-//   /timetable?tab=days&termId=5
+// The open tab, the term and the class of the third tab are kept in the
+// address:
+//   /timetable?tab=subjects&termId=5&classId=1
 @Component({
   selector: 'app-timetable-page',
   imports: [
@@ -61,6 +64,7 @@ import { TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
     StateCard,
     PeriodTimesTab,
     SchoolDaysTab,
+    SubjectPeriodsTab,
   ],
   providers: [TimetableInputsStore],
   templateUrl: './timetable-page.html',
@@ -90,15 +94,22 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
   readonly activeTab = signal<TimetableTab>('periods');
 
+  // The class picked in the subject periods tab (null: the tab chooses one).
+  readonly classId = signal<number | null>(null);
+
   private readonly periodTimesTab = viewChild(PeriodTimesTab);
   private readonly schoolDaysTab = viewChild(SchoolDaysTab);
+  private readonly subjectPeriodsTab = viewChild(SubjectPeriodsTab);
 
   // A dot next to the name of a tab that has unsaved changes.
   readonly periodsChanged = computed(() => this.periodTimesTab()?.hasChanges() ?? false);
   readonly daysChanged = computed(() => this.schoolDaysTab()?.hasChanges() ?? false);
+  readonly subjectsChanged = computed(() => this.subjectPeriodsTab()?.hasChanges() ?? false);
 
   // With unsaved changes the term cannot be changed, so nothing is lost.
-  readonly hasChanges = computed(() => this.periodsChanged() || this.daysChanged());
+  readonly hasChanges = computed(
+    () => this.periodsChanged() || this.daysChanged() || this.subjectsChanged()
+  );
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
@@ -113,18 +124,18 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     // Keep the address up to date, once the terms are loaded.
     //   - the first time it only fixes the address the page opened with
     //     (no new step for the browser's "Back")
-    //   - after that, every tab or term the user picks is a new step
+    //   - after that, every tab, term or class the user picks is a new step
     effect(() => {
 
       if (!this.store.isReady()) {
         return;
       }
 
-      this.writeUrl(this.activeTab(), this.store.termId(), !this.wroteUrl);
+      this.writeUrl(this.store.termId(), !this.wroteUrl);
       this.wroteUrl = true;
     });
 
-    // "Back" / "Forward": the tab and term of that step.
+    // "Back" / "Forward": the tab, term and class of that step.
     this.route.queryParamMap
       .pipe(takeUntilDestroyed())
       .subscribe(params => this.syncWithUrl(params));
@@ -135,7 +146,8 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     const params = this.route.snapshot.queryParamMap;
 
     this.activeTab.set(this.readTab(params));
-    this.store.load(this.readTermId(params));
+    this.classId.set(this.readId(params, 'classId'));
+    this.store.load(this.readId(params, 'termId'));
   }
 
 
@@ -164,11 +176,17 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
   // Address
   // =========================
 
-  private writeUrl(tab: TimetableTab, termId: number | null, replaceUrl: boolean): void {
+  private writeUrl(termId: number | null, replaceUrl: boolean): void {
+
+    const tab = this.activeTab();
 
     const urlTree = this.router.createUrlTree([], {
       relativeTo: this.route,
-      queryParams: { tab, termId },
+      queryParams: {
+        tab,
+        termId,
+        classId: tab === 'subjects' ? this.classId() : null,
+      },
     });
 
     // Already the address (e.g. after "Back"): nothing to write.
@@ -185,9 +203,13 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     }
 
     const tab = this.readTab(params);
-    const termId = this.readTermId(params);
+    const termId = this.readId(params, 'termId');
 
     this.activeTab.set(tab);
+
+    if (tab === 'subjects') {
+      this.classId.set(this.readId(params, 'classId'));
+    }
 
     if (termId === this.store.termId()) {
       return;
@@ -198,7 +220,7 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     // Another term would drop the unsaved changes: stay on this one,
     // and put it back in the address.
     if (termId === null || !exists || this.hasChanges()) {
-      this.writeUrl(tab, this.store.termId(), true);
+      this.writeUrl(this.store.termId(), true);
       return;
     }
 
@@ -211,8 +233,8 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     return tab && TIMETABLE_TABS.includes(tab) ? tab : 'periods';
   }
 
-  private readTermId(params: ParamMap): number | null {
-    const id = Number(params.get('termId'));
+  private readId(params: ParamMap, name: 'termId' | 'classId'): number | null {
+    const id = Number(params.get(name));
 
     return Number.isInteger(id) && id > 0 ? id : null;
   }
