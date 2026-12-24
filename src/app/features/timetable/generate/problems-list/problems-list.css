@@ -1,0 +1,90 @@
+/* ================================
+   The problems of the timetable inputs
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  border-block-start: 1px solid var(--rule);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-3);
+
+  min-height: var(--row);
+  box-sizing: border-box;
+  padding: var(--sp-2) 20px;
+}
+
+li + li,
+.more {
+  border-block-start: 1px solid var(--rule);
+}
+
+li > mat-icon {
+  flex: none;
+
+  width: 20px;
+  height: 20px;
+
+  color: var(--bad);
+
+  font-size: 20px;
+}
+
+li > mat-icon.is-warning {
+  color: var(--chg);
+}
+
+.message {
+  flex: 1;
+
+  color: var(--text);
+
+  font-size: var(--fs-14);
+}
+
+li > :is(a, button) {
+  flex: none;
+
+  --mat-button-text-label-text-color: var(--accent-ink);
+}
+
+.more {
+  padding: var(--sp-2) 20px;
+}
+
+
+/* ---------- Phone: the button goes under its message ---------- */
+
+@media (max-width: 719.98px) {
+
+  li {
+    flex-wrap: wrap;
+
+    gap: 0 var(--sp-3);
+
+    padding-inline: var(--sp-4);
+  }
+
+  .message {
+    flex: 1 1 70%;
+  }
+
+  /* Its text starts under the message (the icon and the gap are 32px) */
+  li > :is(a, button) {
+    margin-inline-start: 20px;
+  }
+
+}

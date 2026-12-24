@@ -66,6 +66,13 @@
 
         <span>{{ 'TIMETABLE.TABS.PERIODS' | translate }}</span>
 
+        @if (tabErrors().periods; as count) {
+          <span class="tab-errors" aria-hidden="true">{{ count }}</span>
+          <span class="visually-hidden">
+            {{ pluralKey('TIMETABLE.PROBLEMS', count) | translate: { count } }}
+          </span>
+        }
+
         @if (periodsChanged()) {
           <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
           <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
@@ -82,6 +89,13 @@
         <mat-icon aria-hidden="true">date_range</mat-icon>
 
         <span>{{ 'TIMETABLE.TABS.DAYS' | translate }}</span>
+
+        @if (tabErrors().days; as count) {
+          <span class="tab-errors" aria-hidden="true">{{ count }}</span>
+          <span class="visually-hidden">
+            {{ pluralKey('TIMETABLE.PROBLEMS', count) | translate: { count } }}
+          </span>
+        }
 
         @if (daysChanged()) {
           <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
@@ -100,10 +114,29 @@
 
         <span>{{ 'TIMETABLE.TABS.SUBJECTS' | translate }}</span>
 
+        @if (tabErrors().subjects; as count) {
+          <span class="tab-errors" aria-hidden="true">{{ count }}</span>
+          <span class="visually-hidden">
+            {{ pluralKey('TIMETABLE.PROBLEMS', count) | translate: { count } }}
+          </span>
+        }
+
         @if (subjectsChanged()) {
           <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
           <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
         }
+      </span>
+    </a>
+
+    <a
+      mat-tab-link
+      [active]="activeTab() === 'generate'"
+      (click)="selectTab('generate')"
+    >
+      <span class="tab-label">
+        <mat-icon aria-hidden="true">{{ canManage() ? 'auto_awesome' : 'fact_check' }}</mat-icon>
+
+        <span>{{ generateLabel() | translate }}</span>
       </span>
     </a>
 
@@ -158,7 +191,19 @@
           [inputs]="inputs"
           [readOnly]="readOnly()"
           [(classId)]="classId"
+          [nextLabel]="generateLabel()"
           (openDays)="goToTab('days')"
+          (next)="goToTab('generate')"
+        />
+      </div>
+
+      <div [hidden]="activeTab() !== 'generate'">
+        <app-generate-tab
+          [inputs]="inputs"
+          [canManage]="canManage()"
+          [readOnly]="readOnly()"
+          [hasUnsavedInputs]="hasChanges()"
+          (openTab)="goToTab($event.tab, $event.classId)"
         />
       </div>
 

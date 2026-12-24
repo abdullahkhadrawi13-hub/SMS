@@ -231,6 +231,16 @@
 
   }
 
+  <!-- Not while another class has unsaved changes -->
+  @if (!hasChanges() && !isSaving()) {
+    <div class="next-row">
+      <button mat-stroked-button type="button" (click)="next.emit()">
+        {{ 'TIMETABLE.NEXT' | translate: { tab: (nextLabel() | translate) } }}
+        <mat-icon class="flip" iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+      </button>
+    </div>
+  }
+
 } @else {
 
   <app-state-card

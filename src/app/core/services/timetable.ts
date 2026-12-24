@@ -4,10 +4,15 @@ import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../models/api-response';
 import {
+  CreateTimetableJobRequest,
+  CreateTimetableJobResponse,
   SaveTimetableClassDaysRequest,
   SaveTimetablePeriodsRequest,
   SaveTimetableRequirementsRequest,
   TimetableInputs,
+  TimetableJob,
+  TimetableReadiness,
+  TimetableVersion,
 } from '../models/timetable';
 import { environment } from '../../../environments/environment';
 
@@ -57,5 +62,46 @@ export class TimetableService {
       `${this.apiUrl}/inputs/requirements`,
       body
     );
+  }
+
+
+  // ===== Readiness and drafts =====
+
+  // GET /api/timetable/inputs/readiness?academicTermId=  (Admin, AssistantPrincipal)
+  // What is missing or wrong in the saved inputs.
+  getReadiness(academicTermId: number): Observable<ApiResponse<TimetableReadiness>> {
+    return this.http.get<ApiResponse<TimetableReadiness>>(
+      `${this.apiUrl}/inputs/readiness`,
+      { params: { academicTermId } }
+    );
+  }
+
+  // POST /api/timetable/jobs  (Admin)
+  // Starts a generation. It goes on in the server: ask getJob() until it ends.
+  createJob(body: CreateTimetableJobRequest): Observable<ApiResponse<CreateTimetableJobResponse>> {
+    return this.http.post<ApiResponse<CreateTimetableJobResponse>>(
+      `${this.apiUrl}/jobs`,
+      body
+    );
+  }
+
+  // GET /api/timetable/jobs/{id}  (Admin)
+  getJob(jobId: number): Observable<ApiResponse<TimetableJob>> {
+    return this.http.get<ApiResponse<TimetableJob>>(`${this.apiUrl}/jobs/${jobId}`);
+  }
+
+  // GET /api/timetable/jobs/latest?academicTermId=  (Admin)
+  // The last generation of the term. data is null when there is none.
+  getLatestJob(academicTermId: number): Observable<ApiResponse<TimetableJob | null>> {
+    return this.http.get<ApiResponse<TimetableJob | null>>(
+      `${this.apiUrl}/jobs/latest`,
+      { params: { academicTermId } }
+    );
+  }
+
+  // GET /api/timetable/versions/{id}  (Admin)
+  // One full draft, with the lessons of every section.
+  getVersion(versionId: number): Observable<ApiResponse<TimetableVersion>> {
+    return this.http.get<ApiResponse<TimetableVersion>>(`${this.apiUrl}/versions/${versionId}`);
   }
 }

@@ -2537,7 +2537,7 @@
     "HEADER": {
       "TITLE": "Timetable",
       "SUBTITLE": "Enter the period times, school days and subject periods, then the system places them with no conflicts.",
-      "SUBTITLE_READ_ONLY": "The timetable inputs, view only.",
+      "SUBTITLE_READ_ONLY": "The timetable inputs and their check, view only.",
       "TERM": "Academic term",
       "CURRENT": "(Current)",
       "TERM_LOCKED": "Save or undo your changes to pick another term."
@@ -2546,6 +2546,8 @@
       "PERIODS": "Period times",
       "DAYS": "School days",
       "SUBJECTS": "Subject periods",
+      "GENERATE": "Generate and drafts",
+      "READINESS": "Readiness",
       "UNSAVED": "(unsaved changes)"
     },
     "STATE": {
@@ -2705,6 +2707,75 @@
       "NO_DAYS_TITLE": "The school days of {{class}} are not set",
       "NO_DAYS_MESSAGE": "They give the number of periods each section has in the week.",
       "OPEN_DAYS": "Go to school days"
+    },
+    "PROBLEMS": {
+      "ZERO": "{{count}} problems",
+      "ONE": "1 problem",
+      "TWO": "{{count}} problems",
+      "FEW": "{{count}} problems",
+      "MANY": "{{count}} problems",
+      "OTHER": "{{count}} problems"
+    },
+    "GENERATE": {
+      "CHECKING": "Checking the inputs…",
+      "READY": "The inputs are ready",
+      "NOT_READY": "Not ready: {{problems}}",
+      "NOT_READY_HINT": "Fix them, then generate. Warnings do not stop it.",
+      "NOT_READY_HINT_READ_ONLY": "Warnings do not stop the generation.",
+      "CHECK_FAILED": "The inputs could not be checked",
+      "SUMMARY": "{{sections}}, {{periods}} a week, {{teachers}}.",
+      "PERIODS": {
+        "ZERO": "{{count}} periods",
+        "ONE": "1 period",
+        "TWO": "{{count}} periods",
+        "FEW": "{{count}} periods",
+        "MANY": "{{count}} periods",
+        "OTHER": "{{count}} periods"
+      },
+      "TEACHERS": {
+        "ZERO": "{{count}} teachers",
+        "ONE": "1 teacher",
+        "TWO": "{{count}} teachers",
+        "FEW": "{{count}} teachers",
+        "MANY": "{{count}} teachers",
+        "OTHER": "{{count}} teachers"
+      },
+      "RUNNING_HINT": "You can leave this page and come back. The generation goes on.",
+      "DRAFT_COUNT": "Drafts",
+      "GENERATE": "Generate",
+      "GENERATE_AGAIN": "Generate again",
+      "UNSAVED": "You have unsaved changes. Save them before generating.",
+      "FIX": "Fix",
+      "VIEW": "View",
+      "ASSIGNMENTS": "Teacher assignments",
+      "TEACHERS_PAGE": "Teachers page",
+      "SHOW_ALL": "Show all ({{count}})",
+      "WARNING": "Warning:",
+      "ERROR": "Problem:",
+      "ADVICE": {
+        "NO_TIMETABLE": "Relax the inputs and try again: fewer back-to-back lessons, or move some of a busy teacher's periods to another teacher.",
+        "TIME_RAN_OUT": "Try again, ask for fewer drafts, or use fewer back-to-back lessons.",
+        "TRY_AGAIN": "Generate again."
+      },
+      "NO_DRAFTS_TITLE": "No drafts yet",
+      "NO_DRAFTS_MESSAGE": "After generating, the drafts show here for you to compare.",
+      "LOADING_DRAFTS": "Loading the drafts…",
+      "DRAFTS": {
+        "TITLE": "Drafts",
+        "DESCRIPTION": "None has a conflict. Fewer gaps and repeats are better.",
+        "GENERATED_AT": "Generated {{time}}",
+        "STALE": "The inputs changed after these drafts were made. Generate again to include the changes.",
+        "DRAFT": "Draft",
+        "DRAFT_NUMBER": "Draft {{number}}",
+        "GAPS": "Teacher gaps",
+        "REPEATS": "Same-day repeats",
+        "DIFFERENCE": "Differs from the closest",
+        "LOWEST": "lowest",
+        "OF_CELLS": "of {{total}} cells",
+        "GAPS_HELP": "Free periods between a teacher's lessons, for all teachers over the week.",
+        "REPEATS_HELP": "How often a subject comes back to a section on the same day.",
+        "DIFFERENCE_HELP": "Cells that differ from the closest draft before it."
+      }
     },
     "LEAVE": {
       "TITLE": "Discard the changes?",

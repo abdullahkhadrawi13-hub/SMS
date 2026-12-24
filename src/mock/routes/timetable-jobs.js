@@ -1,0 +1,660 @@
+const crypto = require('crypto');
+
+
+// =====================================================
+// The timetable check and generator of the mock
+// (SMS API Reference - section 16)
+// =====================================================
+//
+// getReadiness() checks the inputs with the problem codes of the API.
+// createJob() makes real drafts with no conflict: a simple search, far from
+// the real generator, but enough for the screens.
+//
+// Kept in memory only: the jobs are lost when the mock server is restarted.
+//
+// ASSUMPTION: only the messages written in the API Reference are the real
+// text. The others are close to it.
+
+
+// How long a job "waits" and then "runs" before its drafts show.
+const WAITING_MS = 2000;
+const RUNNING_MS = 5000;
+
+// null = really generate. A result code shows that ending instead:
+// 2 fewer drafts, 3 no timetable, 4 no time, 5 error, 7 interrupted.
+// (6, the inputs changed: save an input while a job is running.)
+const FORCE_RESULT = null;
+
+
+const DAY_NAMES = [
+  ['الأحد', 'Sunday'], ['الاثنين', 'Monday'], ['الثلاثاء', 'Tuesday'],
+  ['الأربعاء', 'Wednesday'], ['الخميس', 'Thursday'], ['الجمعة', 'Friday'],
+  ['السبت', 'Saturday']
+];
+
+const jobs = [];
+const versions = [];
+
+let nextJobId = 1;
+let nextVersionId = 1;
+
+
+// =====================================================
+// Readiness
+// =====================================================
+
+function getFingerprint(inputs) {
+  return crypto.createHash('sha256').update(JSON.stringify(inputs)).digest('hex');
+}
+
+const sum = values => values.reduce((total, value) => total + value, 0);
+
+// The days of a class that count (not the weekly days off).
+const schoolDays = (inputs, schoolClass) =>
+  schoolClass.days.filter(d => !inputs.weeklyDaysOff.includes(d.dayOfWeek));
+
+
+// Periods next to each other with no break between them: [1, 2, 3], [4, 5].
+// A double lesson must fit inside one group.
+function getRuns(periods, lastPeriod) {
+
+  const runs = [];
+
+  periods.slice(0, lastPeriod).forEach((period, index) => {
+    if (index > 0 && periods[index - 1].endTime === period.startTime) {
+      runs.at(-1).push(period.periodNumber);
+    } else {
+      runs.push([period.periodNumber]);
+    }
+  });
+
+  return runs;
+}
+
+
+function getReadiness(inputs) {
+
+  const problems = [];
+
+  const add = (code, isWarning, [messageAr, messageEn], ids = {}) => problems.push({
+    code,
+    isWarning,
+    messageAr,
+    messageEn,
+    classId: null,
+    sectionId: null,
+    subjectId: null,
+    teacherId: null,
+    dayOfWeek: null,
+    difference: null,
+    ...ids
+  });
+
+  const periodCount = inputs.periods.length;
+
+  if (periodCount === 0) {
+    add('NoPeriods', false, ['لم تُدخل أوقات الحصص.', 'No periods have been entered.']);
+  }
+
+  if (!inputs.classes.some(c => c.days.length > 0 && c.sections.length > 0)) {
+    add('NoClasses', false, [
+      'لا يوجد أي صف له أيام دوام وشعبة نشطة.',
+      'No class has school days and an active section.'
+    ]);
+  }
+
+  const teachers = new Map();
+
+  for (const c of inputs.classes) {
+
+    const { classId, classNameAr, classNameEn } = c;
+
+    if (c.sections.length === 0) {
+      continue;
+    }
+
+    if (c.days.length === 0) {
+      add('ClassNotInTimetable', true, [
+        `${classNameAr}: لا توجد أيام دوام، فلن يدخل الصف في الجدول.`,
+        `${classNameEn}: no school days, so the class is not in the timetable.`
+      ], { classId });
+      continue;
+    }
+
+    for (const { dayOfWeek, lastPeriod } of c.days) {
+
+      const [dayAr, dayEn] = DAY_NAMES[dayOfWeek];
+
+      if (inputs.weeklyDaysOff.includes(dayOfWeek)) {
+        add('ClassDayOnDayOff', false, [
+          `${classNameAr}: له حصص يوم ${dayAr}، وهو يوم عطلة أسبوعية.`,
+          `${classNameEn}: it has lessons on ${dayEn}, a weekly day off.`
+        ], { classId, dayOfWeek });
+      }
+
+      if (periodCount > 0 && lastPeriod > periodCount) {
+        add('LastPeriodTooHigh', false, [
+          `${classNameAr}: آخر حصة يوم ${dayAr} هي ${lastPeriod}، وعدد الحصص ${periodCount}.`,
+          `${classNameEn}: the last period on ${dayEn} is ${lastPeriod}, and there are ${periodCount} periods.`
+        ], { classId, dayOfWeek, difference: lastPeriod - periodCount });
+      }
+    }
+
+    const days = schoolDays(inputs, c);
+    const week = sum(days.map(d => d.lastPeriod));
+
+    const doubleRoom = sum(days.flatMap(d =>
+      getRuns(inputs.periods, d.lastPeriod).map(run => Math.floor(run.length / 2))
+    ));
+
+    for (const section of c.sections) {
+
+      const { sectionId } = section;
+      const nameAr = `${classNameAr} - ${section.sectionAr}`;
+      const nameEn = `${classNameEn} - ${section.sectionEn}`;
+
+      const cells = c.subjects.map(subject => ({
+        subject,
+        cell: subject.sections.find(s => s.sectionId === sectionId)
+      }));
+
+      const total = sum(cells.map(({ cell }) => cell.weeklyPeriods));
+      const difference = Math.abs(total - week);
+
+      if (total < week) {
+        add('SectionBelowPeriods', false, [
+          `${nameAr}: مجموع الحصص الأسبوعية للمواد ${total}، والمتاح ${week}: ينقص ${difference}.`,
+          `${nameEn}: the subjects have ${total} periods a week and the section has ${week}: ${difference} missing.`
+        ], { classId, sectionId, difference });
+      }
+
+      if (total > week) {
+        add('SectionAbovePeriods', false, [
+          `${nameAr}: مجموع الحصص الأسبوعية للمواد ${total}، والمتاح ${week}: يزيد ${difference}.`,
+          `${nameEn}: the subjects have ${total} periods a week and the section has ${week}: ${difference} too many.`
+        ], { classId, sectionId, difference });
+      }
+
+      const doubles = sum(cells.map(({ cell }) => cell.doubleLessons));
+
+      if (doubles > doubleRoom) {
+        add('DoubleLessonsDoNotFit', false, [
+          `${nameAr}: الحصص المزدوجة ${doubles}، والأسبوع يتسع لـ ${doubleRoom}.`,
+          `${nameEn}: ${doubles} double lessons, and the week can hold ${doubleRoom}.`
+        ], { classId, sectionId, difference: doubles - doubleRoom });
+      }
+
+      for (const { subject, cell } of cells) {
+
+        const ids = { classId, sectionId, subjectId: subject.subjectId };
+
+        if (cell.weeklyPeriods > 0 && cell.teacherAssignmentId === null) {
+          add('MissingAssignment', false, [
+            `${nameAr}: مادة ${subject.subjectAr} لها حصص أسبوعية وليس لها معلم.`,
+            `${nameEn}: ${subject.subjectEn} has weekly periods but no teacher.`
+          ], ids);
+        }
+
+        if (cell.weeklyPeriods === 0 && cell.teacherAssignmentId !== null) {
+          add('SubjectWithoutPeriods', true, [
+            `${nameAr}: مادة ${subject.subjectAr} لها معلم ولم تُدخل حصصها الأسبوعية.`,
+            `${nameEn}: ${subject.subjectEn} has a teacher but no weekly periods.`
+          ], ids);
+        }
+
+        if (cell.weeklyPeriods > 0 && cell.teacherId !== null) {
+          const teacher = teachers.get(cell.teacherId) || { cell, periods: 0 };
+
+          teacher.periods += cell.weeklyPeriods;
+          teachers.set(cell.teacherId, teacher);
+        }
+      }
+    }
+  }
+
+  const teacherWeek = (7 - inputs.weeklyDaysOff.length) * periodCount;
+
+  for (const [teacherId, { cell, periods }] of teachers) {
+
+    if (!cell.isTeacherActive) {
+      add('TeacherInactive', false, [
+        `المعلم ${cell.teacherNameAr} له حصص وحسابه غير نشط.`,
+        `${cell.teacherNameEn} has lessons, but the account is inactive.`
+      ], { teacherId });
+    }
+
+    if (periods > teacherWeek) {
+      add('TeacherAbovePeriods', false, [
+        `المعلم ${cell.teacherNameAr}: حصصه ${periods}، والأسبوع فيه ${teacherWeek}.`,
+        `${cell.teacherNameEn} has ${periods} periods, and the week has ${teacherWeek}.`
+      ], { teacherId, difference: periods - teacherWeek });
+    }
+  }
+
+  const errorCount = problems.filter(p => !p.isWarning).length;
+
+  return {
+    isReady: errorCount === 0,
+    inputsFingerprint: getFingerprint(inputs),
+    errorCount,
+    warningCount: problems.length - errorCount,
+    problems
+  };
+}
+
+
+// =====================================================
+// Generator
+// =====================================================
+
+const pickRandom = list => list[Math.floor(Math.random() * list.length)];
+
+
+// Every lesson to place: a double lesson is one unit of 2 periods.
+function getUnits(inputs) {
+
+  const units = [];
+
+  for (const c of inputs.classes) {
+
+    const days = schoolDays(inputs, c).map(d => ({
+      dayOfWeek: d.dayOfWeek,
+      runs: getRuns(inputs.periods, d.lastPeriod)
+    }));
+
+    if (days.length === 0) {
+      continue;
+    }
+
+    // Where a unit of 1 or 2 periods can start.
+    const starts = length => days.flatMap(({ dayOfWeek, runs }) =>
+      runs.flatMap(run => run
+        .slice(0, run.length - length + 1)
+        .map(period => ({ dayOfWeek, period }))
+      )
+    );
+
+    const singleStarts = starts(1);
+    const doubleStarts = starts(2);
+
+    for (const subject of c.subjects) {
+      for (const cell of subject.sections) {
+
+        const base = {
+          sectionId: cell.sectionId,
+          teacherId: cell.teacherId,
+          teacherAssignmentId: cell.teacherAssignmentId,
+          subject,
+          cell
+        };
+
+        for (let i = 0; i < cell.doubleLessons; i++) {
+          units.push({ ...base, length: 2, starts: doubleStarts });
+        }
+
+        for (let i = 0; i < cell.weeklyPeriods - 2 * cell.doubleLessons; i++) {
+          units.push({ ...base, length: 1, starts: singleStarts });
+        }
+      }
+    }
+  }
+
+  return units;
+}
+
+
+// Puts each unit where it removes the fewest others, and puts those back in
+// the queue, until every unit has a place. null: the time ran out.
+function findTimetable(inputs, deadline) {
+
+  const queue = getUnits(inputs).sort((a, b) => b.length - a.length || Math.random() - 0.5);
+
+  // "s1-0-3" (section 1, Sunday, period 3) or "t5-0-3" (teacher 5) → unit
+  const taken = new Map();
+  const places = new Map();
+
+  const keysOf = (unit, { dayOfWeek, period }) => {
+    const keys = [];
+
+    for (let i = 0; i < unit.length; i++) {
+      keys.push(`s${unit.sectionId}-${dayOfWeek}-${period + i}`);
+      keys.push(`t${unit.teacherId}-${dayOfWeek}-${period + i}`);
+    }
+
+    return keys;
+  };
+
+  while (queue.length > 0) {
+
+    if (Date.now() > deadline) {
+      return null;
+    }
+
+    const unit = queue.shift();
+
+    // The same subject twice in a day costs a little.
+    const usedDays = new Set(
+      [...places]
+        .filter(([u]) => u.teacherAssignmentId === unit.teacherAssignmentId)
+        .map(([, place]) => place.dayOfWeek)
+    );
+
+    const scored = unit.starts.map(place => {
+      const blockers = new Set(keysOf(unit, place).map(key => taken.get(key)).filter(Boolean));
+
+      return {
+        place,
+        blockers,
+        cost: sum([...blockers].map(b => b.length * 2))
+          + (usedDays.has(place.dayOfWeek) ? 1 : 0)
+          + Math.random() * 1.5
+      };
+    });
+
+    // Now and then a random place, so the search does not go in circles.
+    const best = Math.random() < 0.03
+      ? pickRandom(scored)
+      : scored.reduce((a, b) => b.cost < a.cost ? b : a);
+
+    for (const blocker of best.blockers) {
+      keysOf(blocker, places.get(blocker)).forEach(key => taken.delete(key));
+      places.delete(blocker);
+      queue.push(blocker);
+    }
+
+    keysOf(unit, best.place).forEach(key => taken.set(key, unit));
+    places.set(unit, best.place);
+  }
+
+  return places;
+}
+
+
+// The lessons of a timetable: one per period (a double lesson is two).
+function toLessons(places) {
+
+  let nextGroup = 1;
+
+  return [...places].flatMap(([unit, { dayOfWeek, period }]) => {
+
+    const doubleGroup = unit.length === 2 ? nextGroup++ : null;
+
+    return Array.from({ length: unit.length }, (_, i) => ({
+      sectionId: unit.sectionId,
+      lesson: {
+        dayOfWeek,
+        periodNumber: period + i,
+        teacherAssignmentId: unit.teacherAssignmentId,
+        subjectId: unit.subject.subjectId,
+        subjectAr: unit.subject.subjectAr,
+        subjectEn: unit.subject.subjectEn,
+        teacherId: unit.teacherId,
+        teacherNameAr: unit.cell.teacherNameAr,
+        teacherNameEn: unit.cell.teacherNameEn,
+        doubleGroup,
+        isLocked: false
+      }
+    }));
+  });
+}
+
+
+// Lists of period numbers, one for each key (a teacher's day...).
+function groupPeriods(lessons, getKey) {
+
+  const groups = new Map();
+
+  for (const item of lessons) {
+    const key = getKey(item);
+    groups.set(key, [...(groups.get(key) || []), item.lesson.periodNumber]);
+  }
+
+  return [...groups.values()].map(periods => periods.sort((a, b) => a - b));
+}
+
+function countTeacherGaps(lessons) {
+  return sum(
+    groupPeriods(lessons, ({ lesson }) => `${lesson.teacherId}-${lesson.dayOfWeek}`)
+      .map(periods => periods.at(-1) - periods[0] + 1 - periods.length)
+  );
+}
+
+// A double lesson is one time, not a repeat.
+function countRepeatedSubjects(lessons) {
+
+  const firstHalves = lessons.filter(({ lesson }, index) =>
+    lesson.doubleGroup === null
+    || lessons.findIndex(l => l.lesson.doubleGroup === lesson.doubleGroup) === index
+  );
+
+  return sum(
+    groupPeriods(firstHalves, ({ sectionId, lesson }) =>
+      `${sectionId}-${lesson.subjectId}-${lesson.dayOfWeek}`
+    ).map(periods => periods.length - 1)
+  );
+}
+
+function countDifferentCells(lessons, otherLessons) {
+
+  const toCell = ({ sectionId, lesson }) =>
+    `${sectionId}-${lesson.dayOfWeek}-${lesson.periodNumber}-${lesson.subjectId}`;
+
+  const others = new Set(otherLessons.map(toCell));
+
+  return lessons.filter(item => !others.has(toCell(item))).length;
+}
+
+
+// Several timetables, then the ones with the fewest gaps and repeats.
+function generateDrafts(inputs, count) {
+
+  const found = [];
+  const deadline = Date.now() + 1500;
+
+  while (found.length < count * 8 && Date.now() < deadline) {
+
+    const places = findTimetable(inputs, deadline);
+
+    if (places) {
+      const lessons = toLessons(places);
+
+      found.push({
+        lessons,
+        teacherGaps: countTeacherGaps(lessons),
+        repeatedSubjects: countRepeatedSubjects(lessons)
+      });
+    }
+  }
+
+  const drafts = found
+    .sort((a, b) =>
+      a.teacherGaps + a.repeatedSubjects - b.teacherGaps - b.repeatedSubjects
+    )
+    .slice(0, count);
+
+  return drafts.map((draft, index) => ({
+    ...draft,
+    differentCells: index === 0
+      ? null
+      : Math.min(...drafts.slice(0, index).map(d => countDifferentCells(draft.lessons, d.lessons)))
+  }));
+}
+
+
+// =====================================================
+// Jobs
+// =====================================================
+
+const MESSAGES = {
+  waiting: ['التوليد في قائمة الانتظار.', 'The generation is waiting in the queue.'],
+  running: ['يجري توليد الجدول.', 'The timetable is being generated.'],
+  1: ['اكتمل التوليد. عدد المسودات: {n}.', 'The generation is complete. Drafts: {n}.'],
+  2: [
+    'اكتمل التوليد بعدد أقل من المسودات: {n}. لا يوجد جدول آخر مختلف، أو انتهى الوقت.',
+    'The generation is complete with fewer drafts: {n}. There is no other different timetable, or the time ran out.'
+  ],
+  3: ['لا يوجد جدول يحقق كل الشروط.', 'No timetable can meet every rule.'],
+  4: ['انتهى الوقت قبل إيجاد أول مسودة، وقد يوجد جدول.', 'The time ran out before the first draft. A timetable may still exist.'],
+  5: ['حدث خطأ أثناء التوليد.', 'An error happened in the generator.'],
+  6: ['تغيّرت المدخلات أثناء التوليد.', 'The inputs changed during the generation.'],
+  7: ['توقف التوليد قبل أن يكتمل.', 'The generation was interrupted.']
+};
+
+
+// The drafts are ready at once, but they show only after the job "ran".
+function createJob(termId, options, getInputs) {
+
+  const running = jobs.find(job => job.termId === termId && !hasEnded(job));
+
+  if (running) {
+    return { alreadyRunning: true, job: toJobDto(running, getInputs) };
+  }
+
+  const inputs = getInputs(termId);
+  const drafts = FORCE_RESULT > 2 ? [] : generateDrafts(inputs, FORCE_RESULT === 2 ? 1 : options);
+
+  const job = {
+    id: nextJobId++,
+    termId,
+    options,
+    createdAt: Date.now(),
+    fingerprint: getFingerprint(inputs),
+    drafts,
+    result: null
+  };
+
+  jobs.push(job);
+
+  return { alreadyRunning: false, job: toJobDto(job, getInputs) };
+}
+
+const hasEnded = job => Date.now() >= job.createdAt + WAITING_MS + RUNNING_MS;
+
+
+// The first look at a job after it ended decides its result.
+function endJob(job, getInputs) {
+
+  if (job.result !== null || !hasEnded(job)) {
+    return;
+  }
+
+  const inputs = getInputs(job.termId);
+
+  if (FORCE_RESULT) {
+    job.result = FORCE_RESULT;
+  } else if (getFingerprint(inputs) !== job.fingerprint) {
+    job.result = 6;
+  } else if (job.drafts.length === 0) {
+    job.result = 4;
+  } else {
+    job.result = job.drafts.length < job.options ? 2 : 1;
+  }
+
+  if (job.result > 2) {
+    return;
+  }
+
+  for (const draft of job.drafts) {
+
+    const sections = inputs.classes.flatMap(c => c.sections.map(s => ({
+      sectionId: s.sectionId,
+      classId: c.classId,
+      classNameAr: c.classNameAr,
+      classNameEn: c.classNameEn,
+      sectionAr: s.sectionAr,
+      sectionEn: s.sectionEn,
+      lessons: draft.lessons
+        .filter(l => l.sectionId === s.sectionId)
+        .map(l => l.lesson)
+        .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.periodNumber - b.periodNumber)
+    }))).filter(s => s.lessons.length > 0);
+
+    versions.push({
+      jobId: job.id,
+      fingerprint: job.fingerprint,
+      dto: {
+        timetableVersionId: nextVersionId++,
+        academicTermId: job.termId,
+        timetableJobId: job.id,
+        status: 1,
+        isStale: false,
+        createdAt: toTime(job.createdAt + WAITING_MS + RUNNING_MS),
+        teacherGaps: draft.teacherGaps,
+        repeatedSubjects: draft.repeatedSubjects,
+        differentCells: draft.differentCells,
+        periods: inputs.periods,
+        sections
+      }
+    });
+  }
+}
+
+const toTime = ms => new Date(ms).toISOString();
+
+
+function toJobDto(job, getInputs) {
+
+  endJob(job, getInputs);
+
+  const isWaiting = Date.now() < job.createdAt + WAITING_MS;
+
+  const jobVersions = versions
+    .filter(v => v.jobId === job.id)
+    .map(({ dto }) => ({
+      timetableVersionId: dto.timetableVersionId,
+      createdAt: dto.createdAt,
+      teacherGaps: dto.teacherGaps,
+      repeatedSubjects: dto.repeatedSubjects,
+      differentCells: dto.differentCells
+    }));
+
+  const [messageAr, messageEn] = MESSAGES[job.result ?? (isWaiting ? 'waiting' : 'running')]
+    .map(text => text.replace('{n}', jobVersions.length));
+
+  let status = isWaiting ? 1 : 2;
+
+  if (job.result !== null) {
+    status = job.result <= 2 ? 3 : 4;
+  }
+
+  return {
+    timetableJobId: job.id,
+    academicTermId: job.termId,
+    status,
+    resultCode: job.result,
+    messageAr,
+    messageEn,
+    optionsRequested: job.options,
+    createdAt: toTime(job.createdAt),
+    startedAt: isWaiting ? null : toTime(job.createdAt + WAITING_MS),
+    finishedAt: job.result === null ? null : toTime(job.createdAt + WAITING_MS + RUNNING_MS),
+    versions: jobVersions
+  };
+}
+
+
+function getJob(id, getInputs) {
+  const job = jobs.find(j => j.id === id);
+
+  return job ? toJobDto(job, getInputs) : null;
+}
+
+function getLatestJob(termId, getInputs) {
+  const job = jobs.findLast(j => j.termId === termId);
+
+  return job ? toJobDto(job, getInputs) : null;
+}
+
+function getVersion(id, getInputs) {
+  const version = versions.find(v => v.dto.timetableVersionId === id);
+
+  return version
+    ? {
+        ...version.dto,
+        isStale: getFingerprint(getInputs(version.dto.academicTermId)) !== version.fingerprint
+      }
+    : null;
+}
+
+
+module.exports = { getReadiness, createJob, getJob, getLatestJob, getVersion };

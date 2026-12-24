@@ -1,0 +1,180 @@
+/* ================================
+   The drafts of the last generation, compared
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: var(--sp-1) var(--sp-4);
+
+  padding: var(--sp-4) 20px;
+}
+
+h2 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+header p {
+  margin: 2px 0 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.time {
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+}
+
+.stale {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin: 0 20px var(--sp-3);
+  padding: 10px 14px;
+
+  border: 1px solid var(--warn-line);
+  border-radius: var(--r-control);
+
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+
+  font-size: var(--fs-13);
+}
+
+.stale mat-icon {
+  flex: none;
+
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+
+/* ---------- Table: 40px header, 52px rows ---------- */
+
+table {
+  width: 100%;
+
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th,
+td {
+  box-sizing: border-box;
+  height: var(--row);
+  padding: var(--sp-2) var(--sp-4);
+
+  border-block-end: 1px solid var(--rule);
+
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+  text-align: start;
+}
+
+:is(th, td):first-child {
+  padding-inline-start: 20px;
+
+  white-space: nowrap;
+}
+
+thead th {
+  height: 40px;
+  padding-block: 0;
+
+  border-block-end-color: var(--border);
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+}
+
+tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+.has-help {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+
+  cursor: help;
+}
+
+small {
+  margin-inline-start: 6px;
+
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+small.is-lowest {
+  color: var(--ok-ink);
+
+  font-weight: 600;
+}
+
+.is-first {
+  color: var(--faint);
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  header {
+    padding-inline: var(--sp-4);
+  }
+
+  .stale {
+    margin-inline: var(--sp-4);
+  }
+
+  th,
+  td {
+    padding-inline: var(--sp-2);
+  }
+
+  :is(th, td):first-child {
+    padding-inline-start: var(--sp-4);
+  }
+
+  thead th {
+    height: 48px;
+
+    line-height: 1.3;
+  }
+
+  .of-cells {
+    display: none;
+  }
+
+}

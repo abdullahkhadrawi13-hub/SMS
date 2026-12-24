@@ -8,6 +8,7 @@ const subjects = require('../data/subjects');
 const teacherAssignments = require('../data/teacher-assignments');
 const teachers = require('../data/teachers');
 const users = require('../data/users');
+const { getReadiness, createJob, getJob, getLatestJob, getVersion } = require('./timetable-jobs');
 
 
 // Delay (in milliseconds) added to every timetable response.
@@ -26,6 +27,9 @@ const ASSISTANT_PRINCIPAL = 1;
 //    PUT /api/timetable/inputs/periods           Admin
 //    PUT /api/timetable/inputs/class-days        Admin
 //    PUT /api/timetable/inputs/requirements      Admin (one class)
+//    GET /api/timetable/inputs/readiness         Admin, AssistantPrincipal
+//    POST /jobs, GET /jobs/{id}, GET /jobs/latest, GET /versions/{id}: Admin
+//    (the check and the generator are in timetable-jobs.js)
 // 2. Every PUT sends the full list; what is not sent is removed.
 //    data is null.
 // 3. A PUT on an inactive term is 400.
@@ -33,7 +37,7 @@ const ASSISTANT_PRINCIPAL = 1;
 // 4. Deleting a subject plan deletes its weekly periods too
 //    (routes/subject-plans.routes.js).
 //
-// Not in the mock yet: readiness, jobs and versions.
+// Not in the mock: locks.
 //
 // ASSUMPTION: the text of the success messages is not the real text.
 
@@ -366,7 +370,7 @@ async function handleTimetable(req, res, url, pathname) {
     return;
   }
 
-  const allowedRoles = req.method === 'GET'
+  const allowedRoles = req.method === 'GET' && pathname.startsWith('/api/timetable/inputs')
     ? [ADMIN, ASSISTANT_PRINCIPAL]
     : [ADMIN];
 
@@ -401,11 +405,63 @@ async function handleTimetable(req, res, url, pathname) {
   }
 
 
+  // GET /api/timetable/inputs/readiness?academicTermId=5
+  // GET /api/timetable/jobs/latest?academicTermId=5
+  if (req.method === 'GET' && ['/api/timetable/inputs/readiness', '/api/timetable/jobs/latest'].includes(pathname)) {
+
+    const termId = Number(url.searchParams.get('academicTermId'));
+
+    if (!termId) {
+      sendValidationError(res, 'academicTermId is required.');
+      return;
+    }
+
+    if (!academicTerms.some(t => t.academicTermId === termId)) {
+      sendError(res, 400, 'الفصل الأكاديمي غير موجود.', 'Academic term not found.');
+      return;
+    }
+
+    if (pathname.endsWith('/readiness')) {
+      sendOk(res, 'تم فحص المدخلات.', 'The inputs were checked.', getReadiness(toInputsDto(termId)));
+    } else {
+      sendOk(res, 'تم جلب آخر توليد.', 'The last generation was retrieved.', getLatestJob(termId, toInputsDto));
+    }
+    return;
+  }
+
+  // GET /api/timetable/jobs/12
+  // GET /api/timetable/versions/31
+  const itemMatch = pathname.match(/^\/api\/timetable\/(jobs|versions)\/(\d+)$/);
+
+  if (req.method === 'GET' && itemMatch) {
+
+    const isJob = itemMatch[1] === 'jobs';
+    const id = Number(itemMatch[2]);
+    const item = isJob ? getJob(id, toInputsDto) : getVersion(id, toInputsDto);
+
+    if (!item) {
+      sendError(
+        res,
+        404,
+        isJob ? 'عملية التوليد غير موجودة.' : 'نسخة الجدول الدراسي غير موجودة.',
+        isJob ? 'Generation not found.' : 'Timetable version not found.'
+      );
+      return;
+    }
+
+    sendOk(res, 'تم بنجاح.', 'Done.', item);
+    return;
+  }
+
+
+  const isJobs = pathname === '/api/timetable/jobs';
   const isPeriods = pathname === '/api/timetable/inputs/periods';
   const isClassDays = pathname === '/api/timetable/inputs/class-days';
   const isRequirements = pathname === '/api/timetable/inputs/requirements';
 
-  if (req.method !== 'PUT' || !(isPeriods || isClassDays || isRequirements)) {
+  const isSave = req.method === 'PUT' && (isPeriods || isClassDays || isRequirements);
+
+  if (!isSave && !(req.method === 'POST' && isJobs)) {
     sendError(res, 404, 'المسار غير موجود.', 'Endpoint not found.');
     return;
   }
@@ -424,6 +480,47 @@ async function handleTimetable(req, res, url, pathname) {
 
   if (!term) {
     sendError(res, 400, 'الفصل الأكاديمي غير موجود.', 'Academic term not found.');
+    return;
+  }
+
+  // POST /api/timetable/jobs
+  if (isJobs) {
+
+    const options = body.options ?? 3;
+
+    if (!isWholeNumber(options, 1, 3)) {
+      sendValidationError(res, 'options must be from 1 to 3.');
+      return;
+    }
+
+    if (!term.isActive) {
+      sendError(
+        res,
+        400,
+        'الفصل الأكاديمي غير نشط، ولا يمكن توليد جدول دراسي له.',
+        'This academic term is inactive, so a timetable cannot be generated for it.'
+      );
+      return;
+    }
+
+    const { errorCount } = getReadiness(toInputsDto(term.academicTermId));
+
+    if (errorCount > 0) {
+      sendError(
+        res,
+        400,
+        `المدخلات غير جاهزة لتوليد الجدول. عدد المشاكل: ${errorCount}. راجع فحص الجاهزية.`,
+        `The inputs are not ready to generate a timetable. Problems: ${errorCount}. Check the readiness.`
+      );
+      return;
+    }
+
+    sendJson(res, 202, {
+      success: true,
+      messageAr: 'بدأ التوليد.',
+      messageEn: 'The generation has started.',
+      data: createJob(term.academicTermId, options, toInputsDto)
+    });
     return;
   }
 
