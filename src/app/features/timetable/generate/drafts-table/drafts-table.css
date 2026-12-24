@@ -115,6 +115,37 @@ tbody tr:last-child > * {
   border-block-end: 0;
 }
 
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover > * {
+  background: var(--hover);
+}
+
+tbody tr.is-selected > * {
+  background: var(--accent-soft);
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 10px;
+
+  cursor: pointer;
+}
+
+input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+
+  accent-color: var(--accent);
+
+  cursor: pointer;
+}
+
 td {
   font-variant-numeric: tabular-nums;
 }

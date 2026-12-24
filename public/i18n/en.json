@@ -2758,7 +2758,7 @@
         "TRY_AGAIN": "Generate again."
       },
       "NO_DRAFTS_TITLE": "No drafts yet",
-      "NO_DRAFTS_MESSAGE": "After generating, the drafts show here for you to compare.",
+      "NO_DRAFTS_MESSAGE": "After generating, compare the drafts here and open any section's or teacher's week.",
       "LOADING_DRAFTS": "Loading the drafts…",
       "DRAFTS": {
         "TITLE": "Drafts",
@@ -2775,6 +2775,27 @@
         "GAPS_HELP": "Free periods between a teacher's lessons, for all teachers over the week.",
         "REPEATS_HELP": "How often a subject comes back to a section on the same day.",
         "DIFFERENCE_HELP": "Cells that differ from the closest draft before it."
+      }
+    },
+    "DRAFT_VIEW": {
+      "LOADING": "Loading the draft…",
+      "SUBTITLE": "Draft {{number}} · {{periods}} a week",
+      "VIEW": "View",
+      "BY_SECTION": "By section",
+      "BY_TEACHER": "By teacher",
+      "SECTION": "Section",
+      "TEACHER": "Teacher",
+      "PERIOD": "Period",
+      "DAYS": "Day",
+      "BACK_TO_BACK": "Back to back",
+      "SUBJECTS": "Subjects",
+      "SECTIONS": "Sections",
+      "HIGHLIGHT_HELP": "Press one to mark its periods in the week.",
+      "EMPTY": {
+        "DAY_ENDED": "Day ended",
+        "DAY_OFF": "Off",
+        "GAP": "Gap",
+        "FREE": "—"
       }
     },
     "LEAVE": {

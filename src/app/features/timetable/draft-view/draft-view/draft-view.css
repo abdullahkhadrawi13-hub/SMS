@@ -1,0 +1,349 @@
+/* ================================
+   The week of a section or a teacher in a draft
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+.is-loading .body {
+  opacity: .5;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--sp-3) var(--sp-4);
+
+  padding: var(--sp-4) 20px;
+}
+
+h2 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+header p {
+  margin: 2px 0 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: var(--sp-3);
+}
+
+.controls .choice-face {
+  padding-inline: 14px;
+
+  white-space: nowrap;
+}
+
+.controls .field-box {
+  width: 250px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+
+  border-block-start: 1px solid var(--rule);
+
+  transition: opacity var(--dur);
+}
+
+
+/* ---------- The week ---------- */
+
+.week {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 620px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: fixed;
+}
+
+th,
+td {
+  box-sizing: border-box;
+  padding: 3px;
+
+  border-block-end: 1px solid var(--rule);
+  border-inline-end: 1px solid var(--rule);
+
+  text-align: center;
+}
+
+:is(th, td):last-child {
+  border-inline-end: 0;
+}
+
+tr:first-child > th:first-child {
+  width: 92px;
+}
+
+tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+thead th {
+  height: 40px;
+
+  border-block-end-color: var(--border);
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+/* 1px: the lesson inside can fill the row */
+tbody td {
+  height: 1px;
+}
+
+tbody th {
+  height: 60px;
+
+  color: var(--faint);
+
+  font-size: var(--fs-11);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.period-number {
+  display: block;
+
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.break > td {
+  height: 26px;
+  padding: 0;
+
+  background: var(--raised);
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+}
+
+.empty {
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+}
+
+.empty.is-gap {
+  color: var(--warn-ink);
+}
+
+
+/* ---------- A lesson ---------- */
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  height: 100%;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+
+  border-radius: var(--r-pill);
+
+  background: var(--raised);
+
+  line-height: 1.4;
+  text-align: start;
+
+  transition: background-color var(--dur), opacity var(--dur);
+}
+
+.lesson > span {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-title {
+  color: var(--text);
+
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.lesson-detail {
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+}
+
+.lesson-double {
+  color: var(--faint);
+
+  font-size: var(--fs-11);
+  font-weight: 600;
+}
+
+.lesson.is-highlighted {
+  background: var(--accent);
+}
+
+.lesson.is-highlighted > span {
+  color: var(--surface);
+}
+
+.lesson.is-dimmed {
+  opacity: .45;
+}
+
+
+/* ---------- The phone list ---------- */
+
+.one-day {
+  display: none;
+}
+
+
+/* ---------- Narrow screens: the list goes under the week ---------- */
+
+@media (max-width: 1099.98px) {
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+
+/* ---------- Phone (under 720px): one day at a time ---------- */
+
+@media (max-width: 719.98px) {
+
+  header {
+    padding-inline: var(--sp-4);
+  }
+
+  .controls,
+  .controls .choice-switch,
+  .controls .field-box {
+    width: 100%;
+  }
+
+  .week {
+    display: none;
+  }
+
+  .one-day {
+    display: block;
+  }
+
+  .day-buttons {
+    display: flex;
+
+    gap: 6px;
+
+    padding: var(--sp-3) var(--sp-4);
+
+    overflow-x: auto;
+  }
+
+  .day-buttons button {
+    flex: 1 0 auto;
+
+    height: var(--h-touch);
+    padding-inline: 10px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-control);
+
+    background: var(--surface);
+    color: var(--muted);
+
+    font: 600 var(--fs-13) / 1 var(--font);
+  }
+
+  .day-buttons button[aria-pressed='true'] {
+    border-color: var(--accent);
+
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .one-day ol {
+    margin: 0;
+    padding: 0 var(--sp-4) var(--sp-3);
+
+    list-style: none;
+  }
+
+  .one-day li {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    align-items: center;
+
+    gap: var(--sp-2);
+
+    margin-block-end: 6px;
+  }
+
+  .one-day li.break {
+    display: block;
+
+    color: var(--faint);
+
+    font-size: var(--fs-12);
+    text-align: center;
+  }
+
+  .day-period {
+    color: var(--faint);
+
+    font-size: var(--fs-12);
+    line-height: 1.35;
+  }
+
+  .day-period .period-number {
+    font-size: var(--fs-13);
+  }
+
+  .one-day .empty {
+    padding-inline-start: 10px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .body,
+  .lesson {
+    transition: none;
+  }
+
+}
