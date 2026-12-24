@@ -22,6 +22,8 @@ const studentGradesRoutes = require('./routes/student-grades.routes');
 
 const rolloverRoutes = require('./routes/rollover.routes');
 
+const timetableRoutes = require('./routes/timetable.routes');
+
 const dashboardRoutes = require('./routes/dashboard.routes');
 
 const PORT =3000;
@@ -220,6 +222,15 @@ if (academicTermsRoutes(req, res)) {
   // =========================
 
   if (rolloverRoutes(req, res)) {
+    return;
+  }
+
+
+  // =========================
+  // Timetable API
+  // =========================
+
+  if (timetableRoutes(req, res)) {
     return;
   }
 

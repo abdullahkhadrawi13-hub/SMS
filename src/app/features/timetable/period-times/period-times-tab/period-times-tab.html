@@ -1,0 +1,200 @@
+@if (rows().length === 0 && !hasChanges()) {
+
+  @if (readOnly()) {
+
+    <app-state-card
+      type="empty"
+      icon="schedule"
+      [title]="'TIMETABLE.PERIOD_TIMES.NONE' | translate"
+    />
+
+  } @else {
+
+    <!-- Nothing entered yet: what the section does, and where to start -->
+    <app-timetable-intro (start)="addPeriod()" />
+
+  }
+
+} @else {
+
+  <div class="layout">
+
+    <section class="data-card" aria-labelledby="period-times-title">
+
+      <header class="card-head">
+        <h2 id="period-times-title">{{ 'TIMETABLE.PERIOD_TIMES.TITLE' | translate }}</h2>
+        <p>{{ 'TIMETABLE.PERIOD_TIMES.DESCRIPTION' | translate }}</p>
+      </header>
+
+      <table class="periods-table">
+
+        <thead>
+          <tr>
+            <th scope="col">{{ 'TIMETABLE.PERIOD_TIMES.PERIOD' | translate }}</th>
+            <th scope="col">{{ 'TIMETABLE.PERIOD_TIMES.START' | translate }}</th>
+            <th scope="col">{{ 'TIMETABLE.PERIOD_TIMES.END' | translate }}</th>
+            <th scope="col" class="length">{{ 'TIMETABLE.PERIOD_TIMES.LENGTH' | translate }}</th>
+
+            @if (!readOnly()) {
+              <th class="action">
+                <span class="visually-hidden">{{ 'TIMETABLE.PERIOD_TIMES.ACTIONS' | translate }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (row of rows(); track row.number; let index = $index, last = $last) {
+
+            <tr>
+
+              <th scope="row">
+                <span class="period-word">{{ 'TIMETABLE.PERIOD_TIMES.PERIOD' | translate }}</span>
+                {{ row.number }}
+              </th>
+
+              <td>
+                @if (readOnly()) {
+                  <bdi dir="ltr">{{ formatTime(row.start) }}</bdi>
+                } @else {
+                  <input
+                    class="time-input"
+                    type="time"
+                    [class.is-changed]="row.startChanged"
+                    [class.is-invalid]="row.error"
+                    [value]="row.start"
+                    [disabled]="isSaving()"
+                    [attr.aria-label]="'TIMETABLE.PERIOD_TIMES.START_OF' | translate: { number: row.number }"
+                    [attr.aria-invalid]="row.error ? true : null"
+                    [attr.aria-describedby]="row.error ? 'period-error-' + row.number : null"
+                    (input)="onTimeChange(index, 'start', $event)"
+                  />
+                }
+
+                @if (row.error; as error) {
+                  <span class="row-error" [id]="'period-error-' + row.number">
+                    {{ 'TIMETABLE.PERIOD_TIMES.ERRORS.' + error | translate: { previous: row.number - 1 } }}
+                  </span>
+                }
+              </td>
+
+              <td>
+                @if (readOnly()) {
+                  <bdi dir="ltr">{{ formatTime(row.end) }}</bdi>
+                } @else {
+                  <input
+                    class="time-input"
+                    type="time"
+                    [class.is-changed]="row.endChanged"
+                    [class.is-invalid]="row.error"
+                    [value]="row.end"
+                    [disabled]="isSaving()"
+                    [attr.aria-label]="'TIMETABLE.PERIOD_TIMES.END_OF' | translate: { number: row.number }"
+                    [attr.aria-invalid]="row.error ? true : null"
+                    [attr.aria-describedby]="row.error ? 'period-error-' + row.number : null"
+                    (input)="onTimeChange(index, 'end', $event)"
+                  />
+                }
+              </td>
+
+              <td class="length">
+                @if (row.minutes > 0) {
+                  {{ pluralKey('TIMETABLE.MINUTES', row.minutes) | translate: { count: row.minutes } }}
+                } @else {
+                  —
+                }
+              </td>
+
+              @if (!readOnly()) {
+                <td class="action">
+                  @if (last && row.number > 1) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      [disabled]="isSaving()"
+                      [attr.aria-label]="'TIMETABLE.PERIOD_TIMES.REMOVE_LAST' | translate: { number: row.number }"
+                      (click)="removeLastPeriod()"
+                    >
+                      <mat-icon aria-hidden="true">delete</mat-icon>
+                    </button>
+                  }
+                </td>
+              }
+
+            </tr>
+
+            <!-- The gap before the next period -->
+            @if (row.breakAfter > 0) {
+              <tr class="break-row">
+                <td [attr.colspan]="readOnly() ? 4 : 5">
+                  <span class="break-label">
+                    <mat-icon aria-hidden="true">coffee</mat-icon>
+                    {{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}
+                    ·
+                    {{ pluralKey('TIMETABLE.MINUTES', row.breakAfter) | translate: { count: row.breakAfter } }}
+                  </span>
+                </td>
+              </tr>
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+      @if (!readOnly()) {
+        <footer class="card-foot">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!canAdd() || isSaving()"
+            (click)="addPeriod()"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+            {{ 'TIMETABLE.PERIOD_TIMES.ADD' | translate }}
+          </button>
+
+          @if (!canAdd()) {
+            <span class="foot-note">
+              {{ 'TIMETABLE.PERIOD_TIMES.MAX' | translate: { count: maxPeriods } }}
+            </span>
+          }
+        </footer>
+      }
+
+    </section>
+
+
+    <app-school-day-preview [periods]="periods()" [valid]="!hasErrors()" />
+
+  </div>
+
+
+  @if (hasChanges() || isSaving()) {
+
+    <app-save-bar
+      [title]="pluralKey('TIMETABLE.SAVE_BAR.CHANGES', changesCount()) | translate: { count: changesCount() }"
+      [hint]="'TIMETABLE.PERIOD_TIMES.SAVE_HINT' | translate"
+      [error]="hasErrors() ? ('TIMETABLE.SAVE_BAR.FIX_FIRST' | translate) : null"
+      [undoLabel]="'TIMETABLE.SAVE_BAR.UNDO' | translate"
+      [saveLabel]="'TIMETABLE.SAVE_BAR.SAVE' | translate"
+      [savingLabel]="'TIMETABLE.SAVE_BAR.SAVING' | translate"
+      [saving]="isSaving()"
+      (undo)="undo()"
+      (save)="save()"
+    />
+
+  } @else {
+
+    <div class="next-row">
+      <button mat-stroked-button type="button" (click)="next.emit()">
+        {{ 'TIMETABLE.NEXT' | translate: { tab: ('TIMETABLE.TABS.DAYS' | translate) } }}
+        <mat-icon class="flip" iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+      </button>
+    </div>
+
+  }
+
+}

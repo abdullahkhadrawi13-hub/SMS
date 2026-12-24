@@ -1,0 +1,39 @@
+<h2>{{ 'TIMETABLE.DAY_PREVIEW.TITLE' | translate }}</h2>
+
+@if (valid()) {
+
+  <dl class="numbers">
+    <div>
+      <dt>{{ 'TIMETABLE.DAY_PREVIEW.HOURS' | translate }}</dt>
+      <dd><bdi dir="ltr">{{ dayRange() }}</bdi></dd>
+    </div>
+
+    <div>
+      <dt>{{ 'TIMETABLE.DAY_PREVIEW.PERIODS' | translate }}</dt>
+      <dd>{{ blocks().length }}</dd>
+    </div>
+  </dl>
+
+  <ol class="day">
+    @for (block of blocks(); track block.number) {
+
+      <li class="period" [style.height.px]="block.height">
+        <span>{{ 'TIMETABLE.DAY_PREVIEW.PERIOD' | translate: { number: block.number } }}</span>
+        <bdi dir="ltr">{{ block.time }}</bdi>
+      </li>
+
+      @if (block.breakAfter > 0) {
+        <li class="break" [style.height.px]="block.breakHeight">
+          <span>{{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}</span>
+          <span>{{ pluralKey('TIMETABLE.MINUTES', block.breakAfter) | translate: { count: block.breakAfter } }}</span>
+        </li>
+      }
+
+    }
+  </ol>
+
+} @else {
+
+  <p class="waiting">{{ 'TIMETABLE.DAY_PREVIEW.INVALID' | translate }}</p>
+
+}

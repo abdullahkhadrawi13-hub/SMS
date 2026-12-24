@@ -2532,5 +2532,136 @@
     "ERROR": {
       "LOAD_FAILED": "Failed to load the terms. Please try again."
     }
+  },
+  "TIMETABLE": {
+    "HEADER": {
+      "TITLE": "Timetable",
+      "SUBTITLE": "Enter the period times, school days and subject periods, then the system places them with no conflicts.",
+      "SUBTITLE_READ_ONLY": "The timetable inputs, view only.",
+      "TERM": "Academic term",
+      "CURRENT": "(Current)",
+      "TERM_LOCKED": "Save or undo your changes to pick another term."
+    },
+    "TABS": {
+      "PERIODS": "Period times",
+      "DAYS": "School days",
+      "UNSAVED": "(unsaved changes)"
+    },
+    "STATE": {
+      "LOADING": "Loading the timetable inputs…",
+      "TERM_INACTIVE": "This term is inactive, so its timetable inputs cannot be changed.",
+      "NO_TERMS_TITLE": "No academic terms",
+      "NO_TERMS_MESSAGE": "Add the year and the term in Settings first, then enter the term's timetable here."
+    },
+    "NEXT": "Next: {{tab}}",
+    "MINUTES": {
+      "ZERO": "{{count}} minutes",
+      "ONE": "1 minute",
+      "TWO": "{{count}} minutes",
+      "FEW": "{{count}} minutes",
+      "MANY": "{{count}} minutes",
+      "OTHER": "{{count}} minutes"
+    },
+    "SECTIONS": {
+      "ZERO": "No sections",
+      "ONE": "1 section",
+      "TWO": "{{count}} sections",
+      "FEW": "{{count}} sections",
+      "MANY": "{{count}} sections",
+      "OTHER": "{{count}} sections"
+    },
+    "SAVE_BAR": {
+      "CHANGES": {
+        "ZERO": "{{count}} unsaved changes",
+        "ONE": "1 unsaved change",
+        "TWO": "{{count}} unsaved changes",
+        "FEW": "{{count}} unsaved changes",
+        "MANY": "{{count}} unsaved changes",
+        "OTHER": "{{count}} unsaved changes"
+      },
+      "FIX_FIRST": "Fix the red cells before saving.",
+      "UNDO": "Undo",
+      "SAVE": "Save",
+      "SAVING": "Saving…"
+    },
+    "INTRO": {
+      "TITLE": "How is the timetable built?",
+      "DESCRIPTION": "You enter the facts and the system places the lessons. You can go back and change any step.",
+      "STEPS": {
+        "PERIODS": {
+          "TITLE": "Period times",
+          "TEXT": "When each period starts and ends."
+        },
+        "DAYS": {
+          "TITLE": "School days",
+          "TEXT": "How many periods each class has each day, such as 6 for Seventh Grade and 7 for Tenth."
+        },
+        "SUBJECTS": {
+          "TITLE": "Subject periods",
+          "TEXT": "How the class's week is shared between its subjects, such as 5 of Mathematics."
+        },
+        "GENERATE": {
+          "TITLE": "Generate",
+          "TEXT": "The system prepares up to 3 proposed timetables for you to compare."
+        }
+      },
+      "START": "Start with the first period"
+    },
+    "PERIOD_TIMES": {
+      "TITLE": "Period times",
+      "DESCRIPTION": "When each period starts and ends. The same for every class and every day.",
+      "PERIOD": "Period",
+      "START": "Start",
+      "END": "End",
+      "LENGTH": "Length",
+      "ACTIONS": "Actions",
+      "START_OF": "Start of period {{number}}",
+      "END_OF": "End of period {{number}}",
+      "BREAK": "Break",
+      "ADD": "Add a period",
+      "REMOVE_LAST": "Delete period {{number}}",
+      "NONE": "No period times entered for this term",
+      "MAX": "{{count}} periods at most.",
+      "SAVE_HINT": "The times apply to every class in this term.",
+      "ERRORS": {
+        "INCOMPLETE": "Enter the start and end times.",
+        "START_AFTER_END": "The start must be before the end.",
+        "OVERLAP": "Starts before period {{previous}} ends."
+      }
+    },
+    "DAY_PREVIEW": {
+      "TITLE": "The school day",
+      "HOURS": "Hours",
+      "PERIODS": "Periods",
+      "PERIOD": "Period {{number}}",
+      "INVALID": "Shown once the times are fixed."
+    },
+    "SCHOOL_DAYS": {
+      "TITLE": "Periods a day for each class",
+      "DESCRIPTION": "Type the number for {{day}}, then copy it to the other days with the arrow beside it.",
+      "DASH_NOTE": "A dash (—) means the class is off that day.",
+      "CLASS": "Class",
+      "TOTAL": "A week",
+      "OFF": "Day off",
+      "NO_DAYS": "Off",
+      "CELL_LABEL": "Periods of {{class}} on {{day}}",
+      "COPY": "Copy to the other days",
+      "COPY_LABEL": "{{class}}: copy {{count}} to the other days of the week",
+      "SAVE_HINT": "The days of every class are saved together.",
+      "ERRORS": {
+        "TOO_MANY": "Above {{max}}",
+        "DAY_OFF": "Day off"
+      },
+      "NO_PERIODS_TITLE": "Enter the period times first",
+      "NO_PERIODS_MESSAGE": "Once they are saved, set how many of them each class has.",
+      "OPEN_PERIODS": "Go to period times",
+      "NO_CLASSES_TITLE": "No active classes",
+      "NO_CLASSES_MESSAGE": "Add the classes and their sections in Classes & Sections first."
+    },
+    "LEAVE": {
+      "TITLE": "Discard the changes?",
+      "MESSAGE": "The changes to the timetable inputs are not saved and will be lost if you leave now.",
+      "CONFIRM": "Discard and leave"
+    }
   }
 }

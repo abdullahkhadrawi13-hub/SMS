@@ -1,0 +1,255 @@
+import {
+  Component,
+  computed,
+  effect,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { map, Observable } from 'rxjs';
+
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTabsModule } from '@angular/material/tabs';
+
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { LeaveConfirmation } from '../../../core/guards/unsaved-changes-guard';
+import { Language } from '../../../core/services/language';
+import { Permissions } from '../../../core/services/permissions';
+import {
+  ConfirmDialog,
+  ConfirmDialogData,
+} from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { StateCard } from '../../../shared/components/state-card/state-card';
+
+import { getTermLabel, TermOption } from '../../subjects/shared/subjects-shared';
+
+import { PeriodTimesTab } from '../period-times/period-times-tab/period-times-tab';
+import { SchoolDaysTab } from '../school-days/school-days-tab/school-days-tab';
+import { TimetableInputsStore } from '../shared/timetable-inputs-store';
+import { TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
+
+
+// The Timetable page (Admin; the Assistant Principal reads only).
+// The admin enters the inputs, tab by tab, and the system builds the
+// timetable from them (API Reference, section 16):
+//   1. Period times   -> period-times/period-times-tab
+//   2. School days    -> school-days/school-days-tab
+//   (next: subject periods, then generating the drafts)
+//
+// The page holds the header (with the term), the tabs and the leave
+// question. The saved inputs are in TimetableInputsStore, and each tab owns
+// its unsaved changes. The tabs stay alive while switching ([hidden], not
+// @if), so those changes are not lost.
+//
+// The open tab and the term are kept in the address:
+//   /timetable?tab=days&termId=5
+@Component({
+  selector: 'app-timetable-page',
+  imports: [
+    MatIconModule,
+    MatTabsModule,
+    TranslatePipe,
+    PageHeader,
+    StateCard,
+    PeriodTimesTab,
+    SchoolDaysTab,
+  ],
+  providers: [TimetableInputsStore],
+  templateUrl: './timetable-page.html',
+  styleUrl: './timetable-page.css',
+})
+export class TimetablePage implements OnInit, LeaveConfirmation {
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  private readonly language = inject(Language);
+  private readonly permissions = inject(Permissions);
+
+  readonly store = inject(TimetableInputsStore);
+
+  // Only the Admin can change the inputs.
+  readonly canManage = this.permissions.canManageTimetable;
+
+  // The API refuses to change the inputs of an inactive term.
+  readonly termInactive = computed(
+    () => this.store.selectedTerm()?.isActive === false
+  );
+
+  readonly readOnly = computed(
+    () => !this.canManage() || this.termInactive()
+  );
+
+  readonly activeTab = signal<TimetableTab>('periods');
+
+  private readonly periodTimesTab = viewChild(PeriodTimesTab);
+  private readonly schoolDaysTab = viewChild(SchoolDaysTab);
+
+  // A dot next to the name of a tab that has unsaved changes.
+  readonly periodsChanged = computed(() => this.periodTimesTab()?.hasChanges() ?? false);
+  readonly daysChanged = computed(() => this.schoolDaysTab()?.hasChanges() ?? false);
+
+  // With unsaved changes the term cannot be changed, so nothing is lost.
+  readonly hasChanges = computed(() => this.periodsChanged() || this.daysChanged());
+
+  private readonly isArabic = computed(
+    () => this.language.currentDirection() === 'rtl'
+  );
+
+  // The address was written once (see the effect in the constructor).
+  private wroteUrl = false;
+
+
+  constructor() {
+
+    // Keep the address up to date, once the terms are loaded.
+    //   - the first time it only fixes the address the page opened with
+    //     (no new step for the browser's "Back")
+    //   - after that, every tab or term the user picks is a new step
+    effect(() => {
+
+      if (!this.store.isReady()) {
+        return;
+      }
+
+      this.writeUrl(this.activeTab(), this.store.termId(), !this.wroteUrl);
+      this.wroteUrl = true;
+    });
+
+    // "Back" / "Forward": the tab and term of that step.
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed())
+      .subscribe(params => this.syncWithUrl(params));
+  }
+
+  ngOnInit(): void {
+
+    const params = this.route.snapshot.queryParamMap;
+
+    this.activeTab.set(this.readTab(params));
+    this.store.load(this.readTermId(params));
+  }
+
+
+  selectTab(tab: TimetableTab): void {
+    this.activeTab.set(tab);
+  }
+
+  // "Next" under a tab: the page starts from its top.
+  goToTab(tab: TimetableTab): void {
+    this.selectTab(tab);
+
+    document.getElementById('main-content')?.scrollTo({ top: 0 });
+  }
+
+
+  onTermSelect(value: string): void {
+    this.store.selectTerm(Number(value));
+  }
+
+  getTermLabel(term: TermOption): string {
+    return getTermLabel(term, this.isArabic());
+  }
+
+
+  // =========================
+  // Address
+  // =========================
+
+  private writeUrl(tab: TimetableTab, termId: number | null, replaceUrl: boolean): void {
+
+    const urlTree = this.router.createUrlTree([], {
+      relativeTo: this.route,
+      queryParams: { tab, termId },
+    });
+
+    // Already the address (e.g. after "Back"): nothing to write.
+    if (this.router.serializeUrl(urlTree) !== this.router.url) {
+      this.router.navigateByUrl(urlTree, { replaceUrl });
+    }
+  }
+
+  private syncWithUrl(params: ParamMap): void {
+
+    // Before the terms are loaded, ngOnInit() reads the address.
+    if (!this.store.isReady()) {
+      return;
+    }
+
+    const tab = this.readTab(params);
+    const termId = this.readTermId(params);
+
+    this.activeTab.set(tab);
+
+    if (termId === this.store.termId()) {
+      return;
+    }
+
+    const exists = this.store.terms().some(t => t.academicTermId === termId);
+
+    // Another term would drop the unsaved changes: stay on this one,
+    // and put it back in the address.
+    if (termId === null || !exists || this.hasChanges()) {
+      this.writeUrl(tab, this.store.termId(), true);
+      return;
+    }
+
+    this.store.selectTerm(termId);
+  }
+
+  private readTab(params: ParamMap): TimetableTab {
+    const tab = params.get('tab') as TimetableTab | null;
+
+    return tab && TIMETABLE_TABS.includes(tab) ? tab : 'periods';
+  }
+
+  private readTermId(params: ParamMap): number | null {
+    const id = Number(params.get('termId'));
+
+    return Number.isInteger(id) && id > 0 ? id : null;
+  }
+
+
+  // =========================
+  // Leaving the page
+  // =========================
+
+  // Called by unsavedChangesGuard before the router leaves the page.
+  canLeave(): boolean | Observable<boolean> {
+
+    if (!this.hasChanges()) {
+      return true;
+    }
+
+    return this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        data: {
+          icon: 'edit_note',
+          titleKey: 'TIMETABLE.LEAVE.TITLE',
+          messageKey: 'TIMETABLE.LEAVE.MESSAGE',
+          confirmKey: 'TIMETABLE.LEAVE.CONFIRM',
+          tone: 'danger',
+        },
+      })
+      .afterClosed()
+      .pipe(map(confirmed => confirmed === true));
+  }
+
+  // Closing or refreshing the tab: the browser asks its own question.
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasChanges()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+}

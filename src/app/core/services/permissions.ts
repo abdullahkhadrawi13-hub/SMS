@@ -145,6 +145,15 @@ export class Permissions {
   );
 
 
+  // ===== Timetable (API Reference, section 16) =====
+
+  // Enter the inputs (period times, school days...): Admin only.
+  // The AssistantPrincipal opens the page read-only.
+  readonly canManageTimetable = computed(
+    () => this.isAdmin()
+  );
+
+
   // ===== Settings =====
 
   // The school information page (Settings → School information):

@@ -1,0 +1,299 @@
+/* ================================
+   School Days Tab (/timetable?tab=days)
+   One row per class, one column per day (all the same width).
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+
+/* ---------- Card ---------- */
+
+.card-head {
+  padding: var(--sp-4) 20px;
+}
+
+.card-head h2 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.card-head p {
+  margin: 2px 0 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+
+/* ---------- Table ---------- */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.days-table {
+  width: 100%;
+
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.days-table th,
+.days-table td {
+  box-sizing: border-box;
+  padding: var(--sp-2);
+
+  text-align: center;
+}
+
+.days-table thead th {
+  height: 40px;
+  padding-block: 0;
+
+  border-block-end: 1px solid var(--border);
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.days-table tbody :is(th, td) {
+  height: var(--row);
+
+  border-block-end: 1px solid var(--rule);
+}
+
+.days-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+
+/* The class stays in sight while the days scroll sideways */
+.days-table .class-col {
+  position: sticky;
+  z-index: 3;
+  inset-inline-start: 0;
+
+  min-width: 170px;
+  padding-inline-start: 20px;
+
+  background: var(--surface);
+
+  text-align: start;
+}
+
+.class-name,
+.class-sections {
+  display: block;
+
+  line-height: 1.4;
+}
+
+.class-name {
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.class-sections {
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+
+/* The arrow sits between two days: at least 28px of space */
+.days-table .day-col {
+  position: relative;
+
+  width: 92px;
+  min-width: 84px;
+}
+
+.day-name {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--sp-1);
+}
+
+.day-name mat-icon {
+  width: 14px;
+  height: 14px;
+
+  font-size: 14px;
+}
+
+.days-table .is-off {
+  background: var(--raised);
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+}
+
+.days-table .total-col {
+  min-width: 92px;
+
+  border-inline-start: 1px solid var(--border);
+}
+
+.days-table tbody .total-col {
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.no-days {
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+.cell-error {
+  display: block;
+
+  margin-block-start: 2px;
+
+  color: var(--bad-ink);
+
+  font-size: var(--fs-11);
+  line-height: 1.3;
+}
+
+
+/* ---------- Copy the first day to the week ---------- */
+
+.copy-button {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-end: -14px;
+
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+  margin-block-start: -14px;
+  padding: 0;
+
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  cursor: pointer;
+
+  transition: background-color var(--dur), color var(--dur), opacity var(--dur);
+}
+
+/* A taller touch area; it does not cover the numbers beside it */
+.copy-button::before {
+  content: '';
+
+  position: absolute;
+  inset-block: -9px;
+  inset-inline: 0;
+}
+
+.copy-button mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.copy-button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.copy-button:disabled {
+  opacity: 0;
+}
+
+/* The week is filled and one day is different on purpose:
+   the arrow waits for the pointer or the keyboard. */
+.copy-button.is-quiet {
+  opacity: 0;
+}
+
+.days-table tr:is(:hover, :focus-within) .copy-button.is-quiet {
+  opacity: 1;
+}
+
+@media (hover: none) {
+
+  .copy-button.is-quiet {
+    opacity: 1;
+  }
+
+}
+
+app-periods-cell {
+  position: relative;
+}
+
+/* Pointing at the arrow shows the number where it would be written */
+.days-table tr:has(.copy-button:is(:hover, :focus-visible)) app-periods-cell[data-copy]::after {
+  content: attr(data-copy);
+
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-control);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+
+  pointer-events: none;
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  .card-head {
+    padding-inline: var(--sp-4);
+  }
+
+  .days-table .class-col {
+    min-width: 112px;
+    max-width: 112px;
+    padding-inline-start: var(--sp-4);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .copy-button {
+    transition: none;
+  }
+
+}

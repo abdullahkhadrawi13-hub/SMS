@@ -1,0 +1,167 @@
+@if (periodCount() === 0) {
+
+  <app-state-card
+    type="empty"
+    icon="schedule"
+    [title]="(readOnly() ? 'TIMETABLE.PERIOD_TIMES.NONE' : 'TIMETABLE.SCHOOL_DAYS.NO_PERIODS_TITLE') | translate"
+    [message]="readOnly() ? '' : ('TIMETABLE.SCHOOL_DAYS.NO_PERIODS_MESSAGE' | translate)"
+  >
+    @if (!readOnly()) {
+      <button actions mat-stroked-button type="button" (click)="openPeriods.emit()">
+        {{ 'TIMETABLE.SCHOOL_DAYS.OPEN_PERIODS' | translate }}
+      </button>
+    }
+  </app-state-card>
+
+} @else if (rows().length === 0) {
+
+  <app-state-card
+    type="empty"
+    icon="class"
+    [title]="'TIMETABLE.SCHOOL_DAYS.NO_CLASSES_TITLE' | translate"
+    [message]="'TIMETABLE.SCHOOL_DAYS.NO_CLASSES_MESSAGE' | translate"
+  />
+
+} @else {
+
+  <section class="data-card" aria-labelledby="school-days-title">
+
+    <header class="card-head">
+      <h2 id="school-days-title">{{ 'TIMETABLE.SCHOOL_DAYS.TITLE' | translate }}</h2>
+      <p>
+        @if (!readOnly() && firstDay() !== null) {
+          {{ 'TIMETABLE.SCHOOL_DAYS.DESCRIPTION' | translate: { day: ('SCHOOL_INFO.DAYS.' + firstDay() | translate) } }}
+        }
+        {{ 'TIMETABLE.SCHOOL_DAYS.DASH_NOTE' | translate }}
+      </p>
+    </header>
+
+    <div class="table-scroll">
+
+      <table class="days-table" (keydown.enter)="onEnter($event)">
+
+        <thead>
+          <tr>
+            <th scope="col" class="class-col">{{ 'TIMETABLE.SCHOOL_DAYS.CLASS' | translate }}</th>
+
+            @for (column of days(); track column.day) {
+              <th scope="col" class="day-col" [class.is-off]="column.isOff">
+                <span class="day-name">
+                  @if (column.isOff) {
+                    <mat-icon aria-hidden="true">lock</mat-icon>
+                  }
+                  {{ 'SCHOOL_INFO.DAYS.' + column.day | translate }}
+                </span>
+              </th>
+            }
+
+            <th scope="col" class="total-col">{{ 'TIMETABLE.SCHOOL_DAYS.TOTAL' | translate }}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (row of rows(); track row.classId) {
+
+            <tr>
+
+              <th scope="row" class="class-col">
+                <span class="class-name">{{ row.name }}</span>
+                <span class="class-sections">
+                  {{ pluralKey('TIMETABLE.SECTIONS', row.sectionCount) | translate: { count: row.sectionCount } }}
+                </span>
+              </th>
+
+              @for (cell of row.cells; track cell.day) {
+
+                @if (cell.isOff) {
+
+                  <td class="day-col is-off">{{ 'TIMETABLE.SCHOOL_DAYS.OFF' | translate }}</td>
+
+                } @else {
+
+                  <td class="day-col">
+
+                    <app-periods-cell
+                      [attr.data-copy]="cell.copyValue"
+                      [value]="cell.value"
+                      [savedValue]="cell.saved"
+                      [label]="'TIMETABLE.SCHOOL_DAYS.CELL_LABEL' | translate: {
+                        class: row.name,
+                        day: ('SCHOOL_INFO.DAYS.' + cell.day | translate)
+                      }"
+                      [dash]="hasNumbers()"
+                      [readOnly]="readOnly()"
+                      [disabled]="isSaving()"
+                      [invalid]="cell.error !== null"
+                      [errorId]="'day-error-' + row.classId + '-' + cell.day"
+                      (valueChange)="onDayChange(row.classId, cell.day, $event)"
+                    />
+
+                    @if (cell.error; as error) {
+                      <span class="cell-error" [id]="'day-error-' + row.classId + '-' + cell.day">
+                        {{ 'TIMETABLE.SCHOOL_DAYS.ERRORS.' + error | translate: { max: periodCount() } }}
+                      </span>
+                    }
+
+                    <!-- Copies the first day to the week. It sits in the space
+                         between two days, so it needs no column of its own. -->
+                    @if (cell.day === firstDay() && row.copy !== 'none') {
+                      <button
+                        type="button"
+                        class="copy-button"
+                        [class.is-quiet]="row.copy === 'quiet'"
+                        [disabled]="isSaving()"
+                        [matTooltip]="'TIMETABLE.SCHOOL_DAYS.COPY' | translate"
+                        matTooltipPosition="above"
+                        [attr.aria-label]="'TIMETABLE.SCHOOL_DAYS.COPY_LABEL' | translate: { class: row.name, count: cell.value }"
+                        (click)="copyFirstDay(row)"
+                      >
+                        <mat-icon class="flip" aria-hidden="true">arrow_forward</mat-icon>
+                      </button>
+                    }
+
+                  </td>
+
+                }
+
+              }
+
+              <td class="total-col">
+                @if (row.total > 0) {
+                  {{ row.total }}
+                } @else if (hasNumbers()) {
+                  <span class="no-days">{{ 'TIMETABLE.SCHOOL_DAYS.NO_DAYS' | translate }}</span>
+                } @else {
+                  <span class="no-days">—</span>
+                }
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+
+  @if (hasChanges() || isSaving()) {
+    <app-save-bar
+      [title]="pluralKey('TIMETABLE.SAVE_BAR.CHANGES', changesCount()) | translate: { count: changesCount() }"
+      [hint]="'TIMETABLE.SCHOOL_DAYS.SAVE_HINT' | translate"
+      [error]="hasErrors() ? ('TIMETABLE.SAVE_BAR.FIX_FIRST' | translate) : null"
+      [undoLabel]="'TIMETABLE.SAVE_BAR.UNDO' | translate"
+      [saveLabel]="'TIMETABLE.SAVE_BAR.SAVE' | translate"
+      [savingLabel]="'TIMETABLE.SAVE_BAR.SAVING' | translate"
+      [saving]="isSaving()"
+      (undo)="undo()"
+      (save)="save()"
+    />
+  }
+
+}

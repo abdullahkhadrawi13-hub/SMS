@@ -1,0 +1,439 @@
+const timetableInputs = require('../data/timetable');
+const academicTerms = require('../data/academic-terms');
+const schoolClasses = require('../data/school-classes');
+const sections = require('../data/sections');
+const schoolSettings = require('../data/school-settings');
+const subjectPlans = require('../data/subject-plans');
+const subjects = require('../data/subjects');
+const teacherAssignments = require('../data/teacher-assignments');
+const teachers = require('../data/teachers');
+const users = require('../data/users');
+
+
+// Delay (in milliseconds) added to every timetable response.
+// 0 = no delay. Try 500 or 2000 to see the loading and saving states.
+const DELAY_MS = 0;
+
+const ADMIN = 0;
+const ASSISTANT_PRINCIPAL = 1;
+
+
+// =====================================================
+// RULES (SMS API Reference - section 16)
+// =====================================================
+//
+// 1. GET /api/timetable/inputs?academicTermId=   Admin, AssistantPrincipal
+//    PUT /api/timetable/inputs/periods           Admin
+//    PUT /api/timetable/inputs/class-days        Admin
+// 2. Every PUT sends the full list; what is not sent is removed.
+//    data is null.
+// 3. A PUT on an inactive term is 400.
+//
+// Not in the mock yet: readiness, requirements, jobs and versions.
+// (weeklyPeriods and doubleLessons are always 0 in GET inputs.)
+//
+// ASSUMPTION: the text of the success messages is not the real text.
+
+
+function sendJson(res, statusCode, body) {
+  res.writeHead(statusCode);
+  res.end(JSON.stringify(body));
+}
+
+function sendOk(res, messageAr, messageEn, data) {
+  sendJson(res, 200, { success: true, messageAr, messageEn, data });
+}
+
+function sendError(res, statusCode, messageAr, messageEn, data = null) {
+  sendJson(res, statusCode, { success: false, messageAr, messageEn, data });
+}
+
+function sendValidationError(res, message) {
+  sendError(
+    res,
+    400,
+    `فشل التحقق: ${message}`,
+    `Validation failed: ${message}`,
+    [message]
+  );
+}
+
+function readBody(req) {
+
+  return new Promise((resolve, reject) => {
+
+    let body = '';
+
+    req.on('data', chunk => {
+      body += chunk;
+    });
+
+    req.on('end', () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
+}
+
+// The user is found by the token sent in the Authorization header.
+function getCurrentUser(req) {
+
+  const header = req.headers.authorization || '';
+
+  const token = header.startsWith('Bearer ')
+    ? header.slice('Bearer '.length)
+    : '';
+
+  return users.find(user => user.token === token) || null;
+}
+
+const isWholeNumber = (value, min, max) =>
+  Number.isInteger(value) && value >= min && value <= max;
+
+
+// The stored inputs of a term (empty until something is saved).
+function getStored(termId) {
+  return timetableInputs[termId] || { periods: [], classDays: [] };
+}
+
+
+// GET inputs: every active class, with every subject plan of the term
+// and every active section.
+function toInputsDto(termId) {
+
+  const stored = getStored(termId);
+
+  const classes = schoolClasses
+    .filter(c => c.isActive)
+    .sort((a, b) => a.level - b.level)
+    .map(c => {
+
+      const classSections = sections.filter(
+        s => s.classId === c.schoolClassId && s.isActive
+      );
+
+      return {
+        classId: c.schoolClassId,
+        classNameAr: c.classNameAr,
+        classNameEn: c.classNameEn,
+
+        days: stored.classDays
+          .filter(d => d.classId === c.schoolClassId)
+          .map(({ dayOfWeek, lastPeriod }) => ({ dayOfWeek, lastPeriod })),
+
+        sections: classSections.map(({ sectionId, sectionAr, sectionEn }) => ({
+          sectionId,
+          sectionAr,
+          sectionEn
+        })),
+
+        subjects: subjectPlans
+          .filter(p => p.academicTermId === termId && p.classId === c.schoolClassId)
+          .map(plan => {
+
+            const subject = subjects.find(s => s.subjectId === plan.subjectId) || {};
+
+            return {
+              subjectPlanId: plan.subjectPlanId,
+              subjectId: plan.subjectId,
+              subjectAr: subject.subjectAr,
+              subjectEn: subject.subjectEn,
+              sections: classSections.map(s => toSubjectSection(plan, s.sectionId))
+            };
+          })
+      };
+    });
+
+  return {
+    academicTermId: termId,
+    weeklyDaysOff: [...schoolSettings.school.weeklyDaysOff],
+    periods: stored.periods,
+    classes
+  };
+}
+
+function toSubjectSection(plan, sectionId) {
+
+  const assignment = teacherAssignments.find(a =>
+    a.isActive &&
+    a.academicTermId === plan.academicTermId &&
+    a.sectionId === sectionId &&
+    a.subjectId === plan.subjectId
+  );
+
+  const teacher = assignment
+    ? teachers.find(t => t.teacherId === assignment.teacherId)
+    : null;
+
+  const fullName = suffix =>
+    ['firstName', 'fatherName', 'grandFatherName', 'familyName']
+      .map(part => teacher[part + suffix])
+      .join(' ');
+
+  return {
+    sectionId,
+    weeklyPeriods: 0,
+    doubleLessons: 0,
+    teacherAssignmentId: assignment ? assignment.teacherAssignmentId : null,
+    teacherId: teacher ? teacher.teacherId : null,
+    teacherNameAr: teacher ? fullName('Ar') : null,
+    teacherNameEn: teacher ? fullName('En') : null,
+    isTeacherActive: teacher ? teacher.isActive : null
+  };
+}
+
+
+// The first thing wrong with the periods: [ar, en], or null.
+function findPeriodsError(periods) {
+
+  if (periods.length === 0) {
+    return ['أدخل حصة واحدة على الأقل.', 'Enter at least one period.'];
+  }
+
+  if (periods.some((p, index) => p.periodNumber !== index + 1)) {
+    return [
+      'أرقام الحصص يجب أن تبدأ من 1 بلا نقص أو تكرار.',
+      'Period numbers must start at 1, with no missing or repeated number.'
+    ];
+  }
+
+  for (const [index, p] of periods.entries()) {
+
+    const n = p.periodNumber;
+
+    if (!p.startTime.endsWith(':00') || !p.endTime.endsWith(':00')) {
+      return [
+        `الحصة ${n}: الوقت بالدقائق فقط، بلا ثوانٍ.`,
+        `Period ${n}: times must be whole minutes, with no seconds.`
+      ];
+    }
+
+    if (p.startTime >= p.endTime) {
+      return [
+        `الحصة ${n}: وقت البداية يجب أن يكون قبل وقت النهاية.`,
+        `Period ${n}: the start time must be before the end time.`
+      ];
+    }
+
+    if (index > 0 && p.startTime < periods[index - 1].endTime) {
+      return [
+        `الحصة ${n} تبدأ قبل نهاية الحصة ${n - 1}.`,
+        `Period ${n} starts before period ${n - 1} ends.`
+      ];
+    }
+  }
+
+  return null;
+}
+
+
+// The first thing wrong with the class days: [ar, en], or null.
+function findClassDaysError(days) {
+
+  const seen = new Set();
+
+  for (const { classId, dayOfWeek } of days) {
+
+    const schoolClass = schoolClasses.find(c => c.schoolClassId === classId);
+
+    if (!schoolClass) {
+      return [`الصف ${classId} غير موجود.`, `School class ${classId} was not found.`];
+    }
+
+    if (!schoolClass.isActive) {
+      return [`الصف ${classId} غير نشط.`, `School class ${classId} is inactive.`];
+    }
+
+    const key = `${classId}-${dayOfWeek}`;
+
+    if (seen.has(key)) {
+      return [
+        `اليوم نفسه مرسل مرتين للصف ${classId}.`,
+        `The same day is sent twice for class ${classId}.`
+      ];
+    }
+
+    seen.add(key);
+  }
+
+  return null;
+}
+
+
+// =====================================================
+// Timetable Routes
+// =====================================================
+
+function timetableRoutes(req, res) {
+
+  const url = new URL(
+    req.url,
+    `http://${req.headers.host || 'localhost:5253'}`
+  );
+
+  const pathname = url.pathname.toLowerCase();
+
+  if (!pathname.startsWith('/api/timetable/')) {
+    return false;
+  }
+
+  setTimeout(() => handleTimetable(req, res, url, pathname), DELAY_MS);
+
+  return true;
+}
+
+
+async function handleTimetable(req, res, url, pathname) {
+
+  const currentUser = getCurrentUser(req);
+
+  if (!currentUser) {
+    sendError(res, 401, 'يجب تسجيل الدخول.', 'You must log in.');
+    return;
+  }
+
+  const allowedRoles = req.method === 'GET'
+    ? [ADMIN, ASSISTANT_PRINCIPAL]
+    : [ADMIN];
+
+  if (!allowedRoles.includes(currentUser.role)) {
+    sendError(res, 403, 'غير مسموح لك بهذه العملية.', 'You are not allowed to do this.');
+    return;
+  }
+
+
+  // GET /api/timetable/inputs?academicTermId=5
+  if (req.method === 'GET' && pathname === '/api/timetable/inputs') {
+
+    const termId = Number(url.searchParams.get('academicTermId'));
+
+    if (!termId) {
+      sendValidationError(res, 'academicTermId is required.');
+      return;
+    }
+
+    if (!academicTerms.some(t => t.academicTermId === termId)) {
+      sendError(res, 400, 'الفصل الأكاديمي غير موجود.', 'Academic term not found.');
+      return;
+    }
+
+    sendOk(
+      res,
+      'تم جلب مدخلات الجدول الدراسي بنجاح.',
+      'Timetable inputs retrieved successfully.',
+      toInputsDto(termId)
+    );
+    return;
+  }
+
+
+  const isPeriods = pathname === '/api/timetable/inputs/periods';
+  const isClassDays = pathname === '/api/timetable/inputs/class-days';
+
+  if (req.method !== 'PUT' || !(isPeriods || isClassDays)) {
+    sendError(res, 404, 'المسار غير موجود.', 'Endpoint not found.');
+    return;
+  }
+
+
+  let body;
+
+  try {
+    body = await readBody(req);
+  } catch {
+    sendError(res, 400, 'الطلب غير صالح.', 'Invalid request body.');
+    return;
+  }
+
+  const term = academicTerms.find(t => t.academicTermId === body.academicTermId);
+
+  if (!term) {
+    sendError(res, 400, 'الفصل الأكاديمي غير موجود.', 'Academic term not found.');
+    return;
+  }
+
+  if (!term.isActive) {
+    sendError(
+      res,
+      400,
+      'الفصل الأكاديمي غير نشط، ولا يمكن تعديل مدخلات الجدول الدراسي فيه.',
+      'This academic term is inactive, so its timetable inputs cannot be changed.'
+    );
+    return;
+  }
+
+
+  // PUT /api/timetable/inputs/periods
+  if (isPeriods) {
+
+    if (!Array.isArray(body.periods)) {
+      sendValidationError(res, 'periods is required.');
+      return;
+    }
+
+    // "08:00" without seconds is not a time for the backend.
+    const isTime = value => /^\d{2}:\d{2}:\d{2}$/.test(value || '');
+
+    if (body.periods.some(p => !isWholeNumber(p.periodNumber, 1, 12))) {
+      sendValidationError(res, 'periodNumber must be from 1 to 12.');
+      return;
+    }
+
+    if (body.periods.some(p => !isTime(p.startTime) || !isTime(p.endTime))) {
+      sendValidationError(res, 'startTime is required.');
+      return;
+    }
+
+    const error = findPeriodsError(body.periods);
+
+    if (error) {
+      sendError(res, 400, error[0], error[1]);
+      return;
+    }
+
+    timetableInputs[term.academicTermId] = {
+      ...getStored(term.academicTermId),
+      periods: body.periods
+    };
+
+    sendOk(res, 'تم حفظ أوقات الحصص بنجاح.', 'The periods were saved successfully.', null);
+    return;
+  }
+
+
+  // PUT /api/timetable/inputs/class-days
+  if (!Array.isArray(body.days)) {
+    sendValidationError(res, 'days is required (send [] for no classes).');
+    return;
+  }
+
+  if (body.days.some(d => !isWholeNumber(d.dayOfWeek, 0, 6))) {
+    sendValidationError(res, 'dayOfWeek must be from 0 (Sunday) to 6 (Saturday).');
+    return;
+  }
+
+  if (body.days.some(d => !isWholeNumber(d.lastPeriod, 1, 12))) {
+    sendValidationError(res, 'lastPeriod must be from 1 to 12.');
+    return;
+  }
+
+  const error = findClassDaysError(body.days);
+
+  if (error) {
+    sendError(res, 400, error[0], error[1]);
+    return;
+  }
+
+  timetableInputs[term.academicTermId] = {
+    ...getStored(term.academicTermId),
+    classDays: body.days
+  };
+
+  sendOk(res, 'تم حفظ أيام الدوام بنجاح.', 'The school days were saved successfully.', null);
+}
+
+
+module.exports = timetableRoutes;
