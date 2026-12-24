@@ -30,6 +30,7 @@ import { PeriodsCell } from '../../shared/periods-cell/periods-cell';
 import { TimetableInputsStore } from '../../shared/timetable-inputs-store';
 import {
   ClassDaysDraft,
+  focusFieldBelow,
   isSame,
   toClassDaysDraft,
   WEEK_DAYS,
@@ -101,6 +102,9 @@ export class SchoolDaysTab {
 
   // "Go to period times": the days need the number of periods.
   readonly openPeriods = output<void>();
+
+  // "Next": open the subject periods tab.
+  readonly next = output<void>();
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
@@ -208,6 +212,9 @@ export class SchoolDaysTab {
 
   readonly pluralKey = pluralKey;
 
+  // Enter goes down to the same day of the next class.
+  readonly onEnter = focusFieldBelow;
+
 
   // =========================
   // Editing
@@ -226,24 +233,6 @@ export class SchoolDaysTab {
 
   private updateWeek(classId: number, change: (week: number[]) => number[]): void {
     this.draft.update(draft => ({ ...draft, [classId]: change(draft[classId]) }));
-  }
-
-  // Enter goes down to the same day of the next class, as in the grade sheet.
-  onEnter(event: Event): void {
-
-    const cell = (event.target as HTMLElement).closest('td');
-
-    if (!cell || !(event.target instanceof HTMLInputElement)) {
-      return;
-    }
-
-    event.preventDefault();
-
-    const nextRow = cell.parentElement?.nextElementSibling as HTMLTableRowElement | null;
-    const field = nextRow?.cells[cell.cellIndex]?.querySelector('input');
-
-    field?.focus();
-    field?.select();
   }
 
 

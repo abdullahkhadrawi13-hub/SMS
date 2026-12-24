@@ -6,6 +6,7 @@ import { ApiResponse } from '../models/api-response';
 import {
   SaveTimetableClassDaysRequest,
   SaveTimetablePeriodsRequest,
+  SaveTimetableRequirementsRequest,
   TimetableInputs,
 } from '../models/timetable';
 import { environment } from '../../../environments/environment';
@@ -44,6 +45,16 @@ export class TimetableService {
   saveClassDays(body: SaveTimetableClassDaysRequest): Observable<ApiResponse<null>> {
     return this.http.put<ApiResponse<null>>(
       `${this.apiUrl}/inputs/class-days`,
+      body
+    );
+  }
+
+  // PUT /api/timetable/inputs/requirements  (Admin)
+  // Sends the weekly periods of one class, all its sections together.
+  // data is null.
+  saveRequirements(body: SaveTimetableRequirementsRequest): Observable<ApiResponse<null>> {
+    return this.http.put<ApiResponse<null>>(
+      `${this.apiUrl}/inputs/requirements`,
       body
     );
   }

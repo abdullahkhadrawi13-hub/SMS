@@ -90,6 +90,23 @@
       </span>
     </a>
 
+    <a
+      mat-tab-link
+      [active]="activeTab() === 'subjects'"
+      (click)="selectTab('subjects')"
+    >
+      <span class="tab-label">
+        <mat-icon aria-hidden="true">playlist_add_check</mat-icon>
+
+        <span>{{ 'TIMETABLE.TABS.SUBJECTS' | translate }}</span>
+
+        @if (subjectsChanged()) {
+          <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
+          <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
+        }
+      </span>
+    </a>
+
   </nav>
 
   <mat-tab-nav-panel #tabPanel>
@@ -132,6 +149,16 @@
           [inputs]="inputs"
           [readOnly]="readOnly()"
           (openPeriods)="goToTab('periods')"
+          (next)="goToTab('subjects')"
+        />
+      </div>
+
+      <div [hidden]="activeTab() !== 'subjects'">
+        <app-subject-periods-tab
+          [inputs]="inputs"
+          [readOnly]="readOnly()"
+          [(classId)]="classId"
+          (openDays)="goToTab('days')"
         />
       </div>
 

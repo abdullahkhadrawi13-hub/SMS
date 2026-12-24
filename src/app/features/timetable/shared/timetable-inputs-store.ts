@@ -4,7 +4,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { forkJoin, Subscription } from 'rxjs';
 
-import { TimetableClassDay, TimetableInputs, TimetablePeriod } from '../../../core/models/timetable';
+import {
+  TimetableClassDay,
+  TimetableInputs,
+  TimetablePeriod,
+  TimetableRequirement,
+} from '../../../core/models/timetable';
 import { AcademicTermsService } from '../../../core/services/academic-terms';
 import { AcademicYearsService } from '../../../core/services/academic-years';
 import { ApiMessageService } from '../../../core/services/api-message';
@@ -24,8 +29,8 @@ export interface TimetableTermOption extends TermOption {
 // the Timetable page (GET /api/timetable/inputs brings all of them at once).
 //
 // It holds only what is saved. Each tab keeps its own unsaved changes, and
-// after a successful save it calls setPeriods() / setClassDays(), so the
-// other tabs see the new inputs without loading the page again.
+// after a successful save it calls setPeriods() / setClassDays() /
+// setRequirements(), so the other tabs see the new inputs without loading the page again.
 //
 // Not providedIn 'root': the Timetable page provides it, so it lives
 // only while the page is open.
@@ -170,6 +175,32 @@ export class TimetableInputsStore {
           .filter(day => day.classId === c.classId)
           .map(({ dayOfWeek, lastPeriod }) => ({ dayOfWeek, lastPeriod })),
       })),
+    });
+  }
+
+
+  // After PUT requirements: a subject that was not sent has no periods.
+  setRequirements(classId: number, requirements: TimetableRequirement[]): void {
+    this.inputs.update(inputs => inputs && {
+      ...inputs,
+      classes: inputs.classes.map(c => c.classId !== classId ? c : {
+        ...c,
+        subjects: c.subjects.map(subject => ({
+          ...subject,
+          sections: subject.sections.map(section => {
+
+            const saved = requirements.find(r =>
+              r.subjectPlanId === subject.subjectPlanId && r.sectionId === section.sectionId
+            );
+
+            return {
+              ...section,
+              weeklyPeriods: saved?.weeklyPeriods ?? 0,
+              doubleLessons: saved?.doubleLessons ?? 0,
+            };
+          }),
+        })),
+      }),
     });
   }
 

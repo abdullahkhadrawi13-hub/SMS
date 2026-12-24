@@ -1,5 +1,6 @@
 const subjectPlans = require('../data/subject-plans');
 const teacherAssignments = require('../data/teacher-assignments');
+const timetableInputs = require('../data/timetable');
 const subjects = require('../data/subjects');
 const schoolClasses = require('../data/school-classes');
 const academicTerms = require('../data/academic-terms');
@@ -682,6 +683,13 @@ async function handlePlans(req, res, url, pathname) {
     }
 
     subjectPlans.splice(subjectPlans.indexOf(plan), 1);
+
+    // Its weekly periods in the timetable inputs go with it (section 16).
+    for (const inputs of Object.values(timetableInputs)) {
+      inputs.requirements = inputs.requirements.filter(
+        r => r.subjectPlanId !== plan.subjectPlanId
+      );
+    }
 
     sendOk(res, 200, 'تم حذف الخطة.', 'Subject plan deleted.', null);
     return;

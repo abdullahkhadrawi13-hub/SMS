@@ -1,0 +1,81 @@
+/* ================================
+   The classes above the subject periods table
+   One line; it scrolls sideways when the classes do not fit.
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  margin-block-end: var(--sp-4);
+}
+
+/* The padding leaves room for the focus ring */
+.classes {
+  display: flex;
+  gap: var(--sp-2);
+
+  margin: -4px;
+  padding: 4px;
+
+  overflow-x: auto;
+
+  scrollbar-width: thin;
+}
+
+button {
+  flex: none;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 10px;
+
+  height: var(--h-touch);
+  padding-inline: 14px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+
+  background: var(--surface);
+  color: var(--muted);
+
+  font: 600 var(--fs-14) / 1 var(--font);
+
+  cursor: pointer;
+
+  transition: background-color var(--dur), border-color var(--dur);
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button[aria-pressed='true'] {
+  border-color: var(--accent);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+mat-icon {
+  width: 18px;
+  height: 18px;
+
+  color: var(--ok-ink);
+
+  font-size: 18px;
+}
+
+.status {
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+.status.is-incomplete {
+  color: var(--bad-ink);
+
+  font-weight: 600;
+}

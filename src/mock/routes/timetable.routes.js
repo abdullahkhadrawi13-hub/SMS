@@ -25,12 +25,15 @@ const ASSISTANT_PRINCIPAL = 1;
 // 1. GET /api/timetable/inputs?academicTermId=   Admin, AssistantPrincipal
 //    PUT /api/timetable/inputs/periods           Admin
 //    PUT /api/timetable/inputs/class-days        Admin
+//    PUT /api/timetable/inputs/requirements      Admin (one class)
 // 2. Every PUT sends the full list; what is not sent is removed.
 //    data is null.
 // 3. A PUT on an inactive term is 400.
 //
-// Not in the mock yet: readiness, requirements, jobs and versions.
-// (weeklyPeriods and doubleLessons are always 0 in GET inputs.)
+// 4. Deleting a subject plan deletes its weekly periods too
+//    (routes/subject-plans.routes.js).
+//
+// Not in the mock yet: readiness, jobs and versions.
 //
 // ASSUMPTION: the text of the success messages is not the real text.
 
@@ -96,7 +99,7 @@ const isWholeNumber = (value, min, max) =>
 
 // The stored inputs of a term (empty until something is saved).
 function getStored(termId) {
-  return timetableInputs[termId] || { periods: [], classDays: [] };
+  return timetableInputs[termId] || { periods: [], classDays: [], requirements: [] };
 }
 
 
@@ -141,7 +144,7 @@ function toInputsDto(termId) {
               subjectId: plan.subjectId,
               subjectAr: subject.subjectAr,
               subjectEn: subject.subjectEn,
-              sections: classSections.map(s => toSubjectSection(plan, s.sectionId))
+              sections: classSections.map(s => toSubjectSection(plan, s.sectionId, stored))
             };
           })
       };
@@ -155,7 +158,11 @@ function toInputsDto(termId) {
   };
 }
 
-function toSubjectSection(plan, sectionId) {
+function toSubjectSection(plan, sectionId, stored) {
+
+  const requirement = stored.requirements.find(r =>
+    r.subjectPlanId === plan.subjectPlanId && r.sectionId === sectionId
+  );
 
   const assignment = teacherAssignments.find(a =>
     a.isActive &&
@@ -175,8 +182,8 @@ function toSubjectSection(plan, sectionId) {
 
   return {
     sectionId,
-    weeklyPeriods: 0,
-    doubleLessons: 0,
+    weeklyPeriods: requirement ? requirement.weeklyPeriods : 0,
+    doubleLessons: requirement ? requirement.doubleLessons : 0,
     teacherAssignmentId: assignment ? assignment.teacherAssignmentId : null,
     teacherId: teacher ? teacher.teacherId : null,
     teacherNameAr: teacher ? fullName('Ar') : null,
@@ -263,6 +270,70 @@ function findClassDaysError(days) {
 }
 
 
+// The first thing wrong with the weekly periods of a class: [ar, en], or null.
+function findRequirementsError(termId, classId, requirements) {
+
+  const schoolClass = schoolClasses.find(c => c.schoolClassId === classId);
+
+  if (!schoolClass) {
+    return ['الصف غير موجود.', 'School class not found.'];
+  }
+
+  if (!schoolClass.isActive) {
+    return ['الصف غير نشط.', 'The school class is inactive.'];
+  }
+
+  const seen = new Set();
+
+  for (const { subjectPlanId, sectionId, weeklyPeriods, doubleLessons } of requirements) {
+
+    if (doubleLessons * 2 > weeklyPeriods) {
+      return [
+        'الحصة المزدوجة تُحسب حصتين، فلا يمكن أن يزيد عددها على نصف الحصص الأسبوعية.',
+        'A double lesson counts as two periods, so double lessons cannot be more than half of the weekly periods.'
+      ];
+    }
+
+    const key = `${subjectPlanId}-${sectionId}`;
+
+    if (seen.has(key)) {
+      return [
+        `المادة نفسها مرسلة مرتين للشعبة ${sectionId}.`,
+        `The same subject is sent twice for section ${sectionId}.`
+      ];
+    }
+
+    seen.add(key);
+
+    const isPlanOfClass = subjectPlans.some(p =>
+      p.subjectPlanId === subjectPlanId && p.academicTermId === termId && p.classId === classId
+    );
+
+    if (!isPlanOfClass) {
+      return [
+        `خطة المادة ${subjectPlanId} لا تتبع هذا الصف في هذا الفصل.`,
+        `Subject plan ${subjectPlanId} does not belong to this class in this term.`
+      ];
+    }
+
+    const section = sections.find(s => s.sectionId === sectionId && s.classId === classId);
+
+    if (!section) {
+      return [
+        `الشعبة ${sectionId} لا تتبع هذا الصف.`,
+        `Section ${sectionId} does not belong to this class.`
+      ];
+    }
+
+    if (!section.isActive) {
+      return [`الشعبة ${sectionId} غير نشطة.`, `Section ${sectionId} is inactive.`];
+    }
+  }
+
+  return null;
+}
+
+
 // =====================================================
 // Timetable Routes
 // =====================================================
@@ -332,8 +403,9 @@ async function handleTimetable(req, res, url, pathname) {
 
   const isPeriods = pathname === '/api/timetable/inputs/periods';
   const isClassDays = pathname === '/api/timetable/inputs/class-days';
+  const isRequirements = pathname === '/api/timetable/inputs/requirements';
 
-  if (req.method !== 'PUT' || !(isPeriods || isClassDays)) {
+  if (req.method !== 'PUT' || !(isPeriods || isClassDays || isRequirements)) {
     sendError(res, 404, 'المسار غير موجود.', 'Endpoint not found.');
     return;
   }
@@ -400,6 +472,55 @@ async function handleTimetable(req, res, url, pathname) {
     };
 
     sendOk(res, 'تم حفظ أوقات الحصص بنجاح.', 'The periods were saved successfully.', null);
+    return;
+  }
+
+
+  // PUT /api/timetable/inputs/requirements
+  if (isRequirements) {
+
+    const { classId, requirements } = body;
+
+    if (!classId) {
+      sendValidationError(res, 'classId is required.');
+      return;
+    }
+
+    if (!Array.isArray(requirements)) {
+      sendValidationError(res, 'requirements is required (send [] to clear the class).');
+      return;
+    }
+
+    if (requirements.some(r => !isWholeNumber(r.weeklyPeriods, 1, 84))) {
+      sendValidationError(res, 'weeklyPeriods must be from 1 to 84.');
+      return;
+    }
+
+    if (requirements.some(r => !isWholeNumber(r.doubleLessons, 0, 42))) {
+      sendValidationError(res, 'doubleLessons must be from 0 to 42.');
+      return;
+    }
+
+    const error = findRequirementsError(term.academicTermId, classId, requirements);
+
+    if (error) {
+      sendError(res, 400, error[0], error[1]);
+      return;
+    }
+
+    const stored = getStored(term.academicTermId);
+
+    // Only this class is replaced.
+    const otherClasses = stored.requirements.filter(r =>
+      subjectPlans.find(p => p.subjectPlanId === r.subjectPlanId)?.classId !== classId
+    );
+
+    timetableInputs[term.academicTermId] = {
+      ...stored,
+      requirements: [...otherClasses, ...requirements]
+    };
+
+    sendOk(res, 'تم حفظ الحصص الأسبوعية بنجاح.', 'The weekly periods were saved successfully.', null);
     return;
   }
 

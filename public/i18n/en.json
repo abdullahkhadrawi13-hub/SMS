@@ -1609,7 +1609,7 @@
       "DELETE_FIXED_COMPONENT_MESSAGE": "\"{{name}}\" and its exam will be deleted from every section that follows the plan.",
       "DELETE_OPEN_COMPONENT_MESSAGE": "\"{{name}}\" and every quiz teachers added under it, in every section, will be deleted.",
       "DELETE_PLAN_TITLE": "Delete the plan?",
-      "DELETE_PLAN_MESSAGE": "The {{subject}} plan for {{className}} and all its components will be deleted."
+      "DELETE_PLAN_MESSAGE": "The {{subject}} plan for {{className}} and all its components will be deleted, along with its weekly periods in the timetable inputs."
     },
     "ERROR": {
       "LOAD_FAILED": "Failed to load the data. Please try again."
@@ -2545,6 +2545,7 @@
     "TABS": {
       "PERIODS": "Period times",
       "DAYS": "School days",
+      "SUBJECTS": "Subject periods",
       "UNSAVED": "(unsaved changes)"
     },
     "STATE": {
@@ -2657,6 +2658,53 @@
       "OPEN_PERIODS": "Go to period times",
       "NO_CLASSES_TITLE": "No active classes",
       "NO_CLASSES_MESSAGE": "Add the classes and their sections in Classes & Sections first."
+    },
+    "SUBJECT_PERIODS": {
+      "TITLE": "Weekly periods of {{class}}",
+      "DESCRIPTION": "Share the week's periods ({{count}}) between the subjects, for each section.",
+      "DESCRIPTION_READ_ONLY": "Periods in the week: {{count}} for each section.",
+      "CLASSES": "Class",
+      "SUBJECT": "Subject",
+      "SECTION": "Section {{section}}",
+      "PROGRESS": "{{total}} of {{week}}",
+      "COMPLETE": "Complete",
+      "MISSING": "{{count}} missing",
+      "OVER": "{{count}} over",
+      "WEEKLY": "Periods",
+      "DOUBLES": "Back to back",
+      "DOUBLES_NOTE": "How many times a week the section has two periods of the subject in a row. Each time counts as two. Example: 6 periods with 1 back to back = one pair + 4 single periods.",
+      "WEEKLY_LABEL": "Weekly periods of {{subject}}, section {{section}}",
+      "DOUBLES_LABEL": "Back to back, {{subject}}, section {{section}}",
+      "NO_TEACHER": "No teacher",
+      "TEACHER_INACTIVE": "{{teacher}} (inactive account)",
+      "COPY": "Copy section {{section}} to the others",
+      "SAVE_HINT": "{{class}} is saved with all its sections.",
+      "ERRORS": {
+        "TOO_MANY": "Above {{max}}",
+        "DOUBLES": "Over half the periods"
+      },
+      "STATUS": {
+        "NO_DAYS": "No days",
+        "NO_PLANS": "No subject plans",
+        "NO_SECTIONS": "No sections",
+        "COMPLETE": "Complete",
+        "INCOMPLETE": {
+          "ZERO": "{{count}} sections to finish",
+          "ONE": "1 section to finish",
+          "TWO": "{{count}} sections to finish",
+          "FEW": "{{count}} sections to finish",
+          "MANY": "{{count}} sections to finish",
+          "OTHER": "{{count}} sections to finish"
+        }
+      },
+      "NO_SECTIONS_TITLE": "No active sections in {{class}}",
+      "NO_SECTIONS_MESSAGE": "Add the class's sections in Classes & Sections first.",
+      "NO_PLANS_TITLE": "No subject plans in {{class}} for this term",
+      "NO_PLANS_MESSAGE": "Add them in Subjects, then set their weekly periods here.",
+      "OPEN_PLANS": "Go to subject plans",
+      "NO_DAYS_TITLE": "The school days of {{class}} are not set",
+      "NO_DAYS_MESSAGE": "They give the number of periods each section has in the week.",
+      "OPEN_DAYS": "Go to school days"
     },
     "LEAVE": {
       "TITLE": "Discard the changes?",
