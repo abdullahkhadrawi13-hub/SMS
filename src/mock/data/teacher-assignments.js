@@ -96,7 +96,17 @@ const rows = [
   // ===== Previous term: Class 1 / Section A (sectionId 1) =====
   [1, PREVIOUS_TERM, 1, 1, 1, true],
   [5, PREVIOUS_TERM, 1, 1, 3, true],
-  [3, PREVIOUS_TERM, 1, 1, 4, true]
+  [3, PREVIOUS_TERM, 1, 1, 4, true],
+
+  // ===== Previous term: Class 1 / Sections B and C (sectionId 2, 3) =====
+  // Every subject has a teacher, so a timetable can be generated for this
+  // term (data/timetable.js).
+  [1, PREVIOUS_TERM, 1, 2, 1, true],
+  [5, PREVIOUS_TERM, 1, 2, 3, true],
+  [3, PREVIOUS_TERM, 1, 2, 4, true],
+  [9, PREVIOUS_TERM, 1, 3, 1, true],
+  [5, PREVIOUS_TERM, 1, 3, 3, true],
+  [12, PREVIOUS_TERM, 1, 3, 4, true]
 ];
 
 const teacherAssignments = rows.map((row, index) => ({

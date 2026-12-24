@@ -8,6 +8,7 @@ import {
   TimetableClassDay,
   TimetableInputs,
   TimetablePeriod,
+  TimetableReadiness,
   TimetableRequirement,
 } from '../../../core/models/timetable';
 import { AcademicTermsService } from '../../../core/services/academic-terms';
@@ -71,6 +72,16 @@ export class TimetableInputsStore {
   readonly canRetry = signal(true);
 
   private inputsRequest?: Subscription;
+
+
+  // ===== Readiness of the saved inputs =====
+
+  // Checked by the backend after the inputs load and after every save.
+  readonly readiness = signal<TimetableReadiness | null>(null);
+  readonly readinessLoading = signal(false);
+  readonly readinessError = signal('');
+
+  private readinessRequest?: Subscription;
 
 
   // Loads the terms, then the inputs of: the term from the URL when it
@@ -163,6 +174,7 @@ export class TimetableInputsStore {
   // After PUT periods: the saved list is exactly what was sent.
   setPeriods(periods: TimetablePeriod[]): void {
     this.inputs.update(inputs => inputs && { ...inputs, periods });
+    this.loadReadiness();
   }
 
   // After PUT class-days: a class that was not sent has no days.
@@ -176,6 +188,7 @@ export class TimetableInputsStore {
           .map(({ dayOfWeek, lastPeriod }) => ({ dayOfWeek, lastPeriod })),
       })),
     });
+    this.loadReadiness();
   }
 
 
@@ -202,6 +215,50 @@ export class TimetableInputsStore {
         })),
       }),
     });
+    this.loadReadiness();
+  }
+
+
+  // GET /api/timetable/inputs/readiness of the chosen term.
+  loadReadiness(): void {
+
+    const termId = this.termId();
+
+    // Only the answer about the last saved inputs matters.
+    this.readinessRequest?.unsubscribe();
+    this.readinessError.set('');
+
+    if (termId === null) {
+      return;
+    }
+
+    this.readinessLoading.set(true);
+
+    this.readinessRequest = this.timetableService
+      .getReadiness(termId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+
+          this.readinessLoading.set(false);
+
+          if (!response.success) {
+            this.readiness.set(null);
+            this.readinessError.set(this.apiMessageService.getMessage(response));
+            return;
+          }
+
+          this.readiness.set(response.data);
+        },
+
+        error: (error: HttpErrorResponse) => {
+          console.error('Failed to check the timetable inputs:', error);
+
+          this.readinessLoading.set(false);
+          this.readiness.set(null);
+          this.readinessError.set(this.apiMessageService.getErrorMessage(error));
+        },
+      });
   }
 
 
@@ -212,7 +269,11 @@ export class TimetableInputsStore {
 
     // A new term cancels the request of the previous one.
     this.inputsRequest?.unsubscribe();
+    this.readinessRequest?.unsubscribe();
     this.inputs.set(null);
+    this.readiness.set(null);
+    this.readinessLoading.set(false);
+    this.readinessError.set('');
     this.errorMessage.set('');
 
     if (termId === null) {
@@ -236,6 +297,7 @@ export class TimetableInputsStore {
           }
 
           this.inputs.set(response.data);
+          this.loadReadiness();
         },
 
         error: (error: HttpErrorResponse) => {

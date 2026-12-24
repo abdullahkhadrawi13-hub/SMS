@@ -134,6 +134,10 @@ export class SubjectPeriodsTab {
   // "Go to school days": the class has no days yet.
   readonly openDays = output<void>();
 
+  // "Next": open the last tab (its name depends on the role).
+  readonly next = output<void>();
+  readonly nextLabel = input.required<string>();
+
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
   );

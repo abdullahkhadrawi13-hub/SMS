@@ -116,3 +116,174 @@ export interface SaveTimetableRequirementsRequest {
   classId: number;
   requirements: TimetableRequirement[];
 }
+
+
+// =========================
+// Readiness
+// =========================
+
+export type TimetableProblemCode =
+  | 'NoPeriods'
+  | 'NoClasses'
+  | 'ClassDayOnDayOff'
+  | 'LastPeriodTooHigh'
+  | 'SectionBelowPeriods'
+  | 'SectionAbovePeriods'
+  | 'MissingAssignment'
+  | 'DoubleLessonsDoNotFit'
+  | 'TeacherInactive'
+  | 'TeacherAbovePeriods'
+  | 'SubjectWithoutPeriods'
+  | 'ClassNotInTimetable';
+
+// One thing to fix (or a warning, which does not stop the generation).
+// The ids are null when they do not matter for the code.
+export interface TimetableProblem {
+  code: TimetableProblemCode;
+  isWarning: boolean;
+  messageAr: string;
+  messageEn: string;
+  classId: number | null;
+  sectionId: number | null;
+  subjectId: number | null;
+  teacherId: number | null;
+  dayOfWeek: number | null;
+  difference: number | null;
+}
+
+
+// GET /api/timetable/inputs/readiness?academicTermId=
+// isReady: no errors (warnings do not count).
+export interface TimetableReadiness {
+  isReady: boolean;
+
+  // Changes when the saved inputs change.
+  inputsFingerprint: string;
+
+  errorCount: number;
+  warningCount: number;
+  problems: TimetableProblem[];
+}
+
+
+// =========================
+// Generating drafts (Admin only)
+// =========================
+
+export enum TimetableJobStatus {
+  Waiting = 1,
+  Running = 2,
+  Completed = 3,
+  Failed = 4,
+}
+
+export enum TimetableJobResult {
+  AllDrafts = 1,
+
+  // Fewer drafts than asked for: no other different timetable, or no time.
+  FewerDrafts = 2,
+
+  NoTimetable = 3,
+  TimeRanOut = 4,
+  GeneratorError = 5,
+  InputsChanged = 6,
+  Interrupted = 7,
+}
+
+
+// A draft in the list of its job. Lower is better for the first two.
+export interface TimetableDraft {
+  timetableVersionId: number;
+  createdAt: string;
+
+  // Free periods between a teacher's lessons, over the week.
+  teacherGaps: number;
+
+  // How often a subject comes back on the same day.
+  repeatedSubjects: number;
+
+  // Cells that differ from the closest earlier draft (null for the first).
+  differentCells: number | null;
+}
+
+
+// The time fields are UTC (read them with shared/utils/date-time.ts).
+export interface TimetableJob {
+  timetableJobId: number;
+  academicTermId: number;
+  status: TimetableJobStatus;
+
+  // null until the job ends.
+  resultCode: TimetableJobResult | null;
+
+  messageAr: string;
+  messageEn: string;
+  optionsRequested: number;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+
+  // Results 5, 6 and 7 can still have drafts that were saved before.
+  versions: TimetableDraft[];
+}
+
+
+// POST /api/timetable/jobs
+export interface CreateTimetableJobRequest {
+  academicTermId: number;
+
+  // 1 to 3 drafts.
+  options: number;
+}
+
+export interface CreateTimetableJobResponse {
+  // true: a generation of this term was running already, and job is that one.
+  alreadyRunning: boolean;
+  job: TimetableJob;
+}
+
+
+// GET /api/timetable/versions/{id}
+export interface TimetableLesson {
+  dayOfWeek: number;
+  periodNumber: number;
+  teacherAssignmentId: number;
+  subjectId: number;
+  subjectAr: string;
+  subjectEn: string;
+  teacherId: number;
+  teacherNameAr: string;
+  teacherNameEn: string;
+
+  // The two halves of a double lesson have the same number.
+  doubleGroup: number | null;
+
+  isLocked: boolean;
+}
+
+export interface TimetableVersionSection {
+  sectionId: number;
+  classId: number;
+  classNameAr: string;
+  classNameEn: string;
+  sectionAr: string;
+  sectionEn: string;
+  lessons: TimetableLesson[];
+}
+
+export interface TimetableVersion {
+  timetableVersionId: number;
+  academicTermId: number;
+  timetableJobId: number;
+  status: number;
+
+  // The inputs changed after the draft was made.
+  isStale: boolean;
+
+  createdAt: string;
+  teacherGaps: number;
+  repeatedSubjects: number;
+  differentCells: number | null;
+  periods: TimetablePeriod[];
+  sections: TimetableVersionSection[];
+}

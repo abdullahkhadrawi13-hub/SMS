@@ -30,6 +30,27 @@
 }
 
 
+/* What stops the generation in a tab */
+.tab-errors {
+  display: grid;
+  place-items: center;
+
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding-inline: 5px;
+
+  border-radius: var(--r-pill);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 1;
+}
+
+
 /* ---------- A line above the tab: the term is read-only ---------- */
 
 .page-note {

@@ -1,4 +1,9 @@
-import { TimetableClass, TimetablePeriod } from '../../../core/models/timetable';
+import {
+  TimetableClass,
+  TimetablePeriod,
+  TimetableProblem,
+  TimetableProblemCode,
+} from '../../../core/models/timetable';
 
 
 // =========================
@@ -9,9 +14,10 @@ import { TimetableClass, TimetablePeriod } from '../../../core/models/timetable'
 // - periods: when each period starts and ends
 // - days:    how many periods each class has on each day
 // - subjects: how the week of a class is shared between its subjects
-export type TimetableTab = 'periods' | 'days' | 'subjects';
+// - generate: the check of the inputs, then the drafts
+export type TimetableTab = 'periods' | 'days' | 'subjects' | 'generate';
 
-export const TIMETABLE_TABS: TimetableTab[] = ['periods', 'days', 'subjects'];
+export const TIMETABLE_TABS: TimetableTab[] = ['periods', 'days', 'subjects', 'generate'];
 
 
 // The API takes period numbers from 1 to 12.
@@ -214,6 +220,37 @@ export function getShortName(fullName: string): string {
   }
 
   return [...words.slice(0, firstLength), ...words.slice(-lastLength)].join(' ');
+}
+
+
+// =========================
+// Problems of the inputs (readiness)
+// =========================
+
+// Where a problem is fixed: a tab of this page, or another section.
+export type ProblemPlace =
+  | Exclude<TimetableTab, 'generate'>
+  | 'assignments'
+  | 'teachers';
+
+const PROBLEM_PLACES: Record<TimetableProblemCode, ProblemPlace> = {
+  NoPeriods: 'periods',
+  NoClasses: 'days',
+  ClassDayOnDayOff: 'days',
+  LastPeriodTooHigh: 'days',
+  ClassNotInTimetable: 'days',
+  SectionBelowPeriods: 'subjects',
+  SectionAbovePeriods: 'subjects',
+  DoubleLessonsDoNotFit: 'subjects',
+  SubjectWithoutPeriods: 'subjects',
+  MissingAssignment: 'assignments',
+  TeacherAbovePeriods: 'assignments',
+  TeacherInactive: 'teachers',
+};
+
+// null: a code this version does not know (its message still shows).
+export function getProblemPlace(problem: TimetableProblem): ProblemPlace | null {
+  return PROBLEM_PLACES[problem.code] ?? null;
 }
 
 

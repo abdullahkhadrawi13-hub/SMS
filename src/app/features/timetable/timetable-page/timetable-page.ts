@@ -1,7 +1,9 @@
 import {
+  afterRenderEffect,
   Component,
   computed,
   effect,
+  ElementRef,
   HostListener,
   inject,
   OnInit,
@@ -28,14 +30,16 @@ import {
 } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { StateCard } from '../../../shared/components/state-card/state-card';
+import { pluralKey } from '../../../shared/utils/plural';
 
 import { getTermLabel, TermOption } from '../../subjects/shared/subjects-shared';
 
+import { GenerateTab } from '../generate/generate-tab/generate-tab';
 import { PeriodTimesTab } from '../period-times/period-times-tab/period-times-tab';
 import { SchoolDaysTab } from '../school-days/school-days-tab/school-days-tab';
 import { SubjectPeriodsTab } from '../subject-periods/subject-periods-tab/subject-periods-tab';
 import { TimetableInputsStore } from '../shared/timetable-inputs-store';
-import { TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
+import { getProblemPlace, TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
 
 
 // The Timetable page (Admin; the Assistant Principal reads only).
@@ -44,7 +48,8 @@ import { TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
 //   1. Period times   -> period-times/period-times-tab
 //   2. School days    -> school-days/school-days-tab
 //   3. Subject periods -> subject-periods/subject-periods-tab
-//   (next: generating the drafts)
+//   4. Generate        -> generate/generate-tab (the Assistant Principal
+//                         sees only the check of the inputs there)
 //
 // The page holds the header (with the term), the tabs and the leave
 // question. The saved inputs are in TimetableInputsStore, and each tab owns
@@ -65,6 +70,7 @@ import { TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
     PeriodTimesTab,
     SchoolDaysTab,
     SubjectPeriodsTab,
+    GenerateTab,
   ],
   providers: [TimetableInputsStore],
   templateUrl: './timetable-page.html',
@@ -75,6 +81,7 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
+  private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly language = inject(Language);
   private readonly permissions = inject(Permissions);
 
@@ -111,9 +118,38 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     () => this.periodsChanged() || this.daysChanged() || this.subjectsChanged()
   );
 
+  // The red number on a tab: what stops the generation and is fixed there.
+  // Not before the first period: everything is still missing then.
+  readonly tabErrors = computed(() => {
+
+    const errors = { periods: 0, days: 0, subjects: 0 };
+
+    if (!this.store.inputs()?.periods.length) {
+      return errors;
+    }
+
+    for (const problem of this.store.readiness()?.problems ?? []) {
+
+      const place = getProblemPlace(problem);
+
+      if (!problem.isWarning && (place === 'periods' || place === 'days' || place === 'subjects')) {
+        errors[place]++;
+      }
+    }
+
+    return errors;
+  });
+
+  // The Assistant Principal cannot generate, so the last tab is the check.
+  readonly generateLabel = computed(
+    () => this.canManage() ? 'TIMETABLE.TABS.GENERATE' : 'TIMETABLE.TABS.READINESS'
+  );
+
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
   );
+
+  readonly pluralKey = pluralKey;
 
   // The address was written once (see the effect in the constructor).
   private wroteUrl = false;
@@ -133,6 +169,18 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
       this.writeUrl(this.store.termId(), !this.wroteUrl);
       this.wroteUrl = true;
+    });
+
+    // On the phone the tabs scroll sideways: the open one stays in sight.
+    // After the render, so the tab is already the active one.
+    // Again when the inputs load: the icons and texts have their width then.
+    afterRenderEffect(() => {
+      this.activeTab();
+      this.store.inputs();
+
+      this.element.nativeElement
+        .querySelector('.timetable-tabs .mdc-tab--active')
+        ?.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
 
     // "Back" / "Forward": the tab, term and class of that step.
@@ -155,8 +203,14 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     this.activeTab.set(tab);
   }
 
-  // "Next" under a tab: the page starts from its top.
-  goToTab(tab: TimetableTab): void {
+  // "Next" under a tab, or "Fix" beside a problem (with its class): the
+  // page starts from its top.
+  goToTab(tab: TimetableTab, classId: number | null = null): void {
+
+    if (classId !== null) {
+      this.classId.set(classId);
+    }
+
     this.selectTab(tab);
 
     document.getElementById('main-content')?.scrollTo({ top: 0 });

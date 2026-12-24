@@ -16,6 +16,8 @@
 // - Subject periods: Class 1 has section A full, B missing 1 and C empty.
 //   Class 2 is full. Class 3 has only section A. Class 4 has days but no
 //   subject plans (data/subject-plans.js), and class 6 has neither.
+// - Generating: term 5 has problems to fix. Term 4 (Second Term 2025/2026)
+//   is ready: generate it, then change an input to see "the inputs changed".
 // - Term 6: nothing entered ("How is the timetable built?").
 // - Terms 1 and 2 are inactive: the page is read-only for the Admin too.
 // - Log in as "assistant": the page is read-only.
@@ -60,37 +62,31 @@ const REQUIREMENTS = {
   7: [[1, 8, 2], [2, 7, 0], [3, 8, 1], [8, 4, 1], [9, 3, 0]]
 };
 
-const TERM = 5;
+const CURRENT_TERM = 5;
+const PREVIOUS_TERM = 4;
 
-const requirements = Object.entries(REQUIREMENTS).flatMap(([id, rows]) => {
+// Term 4: Class 1 only, 25 periods a week, 3 subjects. Everything is ready.
+const PREVIOUS_WEEKS = {
+  1: [5, 5, 5, 5, 5]
+};
 
-  const sectionId = Number(id);
-  const { classId } = sections.find(s => s.sectionId === sectionId);
+const PREVIOUS_REQUIREMENTS = {
+  1: [[1, 10, 2], [3, 8, 1], [4, 7, 1]],
+  2: [[1, 10, 2], [3, 8, 1], [4, 7, 1]],
+  3: [[1, 10, 2], [3, 8, 1], [4, 7, 1]]
+};
 
-  return rows.map(([subjectId, weeklyPeriods, doubleLessons]) => {
 
-    const plan = subjectPlans.find(p =>
-      p.academicTermId === TERM && p.classId === classId && p.subjectId === subjectId
-    );
+function toInputs(termId, weeks, requirements) {
+  return {
 
-    return {
-      subjectPlanId: plan.subjectPlanId,
-      sectionId,
-      weeklyPeriods,
-      doubleLessons
-    };
-  });
-});
-
-const timetableInputs = {
-  5: {
     periods: PERIODS.map(([startTime, endTime], index) => ({
       periodNumber: index + 1,
       startTime,
       endTime
     })),
 
-    classDays: Object.entries(WEEKS).flatMap(([classId, week]) =>
+    classDays: Object.entries(weeks).flatMap(([classId, week]) =>
       week.map((lastPeriod, dayOfWeek) => ({
         classId: Number(classId),
         dayOfWeek,
@@ -98,8 +94,32 @@ const timetableInputs = {
       }))
     ),
 
-    requirements
-  }
+    requirements: Object.entries(requirements).flatMap(([id, rows]) => {
+
+      const sectionId = Number(id);
+      const { classId } = sections.find(s => s.sectionId === sectionId);
+
+      return rows.map(([subjectId, weeklyPeriods, doubleLessons]) => {
+
+        const plan = subjectPlans.find(p =>
+          p.academicTermId === termId && p.classId === classId && p.subjectId === subjectId
+        );
+
+        return {
+          subjectPlanId: plan.subjectPlanId,
+          sectionId,
+          weeklyPeriods,
+          doubleLessons
+        };
+      });
+    })
+  };
+}
+
+
+const timetableInputs = {
+  [CURRENT_TERM]: toInputs(CURRENT_TERM, WEEKS, REQUIREMENTS),
+  [PREVIOUS_TERM]: toInputs(PREVIOUS_TERM, PREVIOUS_WEEKS, PREVIOUS_REQUIREMENTS)
 };
 
 module.exports = timetableInputs;

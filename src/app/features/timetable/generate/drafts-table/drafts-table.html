@@ -1,0 +1,75 @@
+<section class="data-card" aria-labelledby="drafts-title">
+
+  <header>
+    <div>
+      <h2 id="drafts-title">{{ 'TIMETABLE.GENERATE.DRAFTS.TITLE' | translate }}</h2>
+      <p>{{ 'TIMETABLE.GENERATE.DRAFTS.DESCRIPTION' | translate }}</p>
+    </div>
+
+    @if (generatedTime(); as time) {
+      <span class="time">{{ 'TIMETABLE.GENERATE.DRAFTS.GENERATED_AT' | translate: { time } }}</span>
+    }
+  </header>
+
+  @if (isStale()) {
+    <p class="stale" role="status">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      {{ 'TIMETABLE.GENERATE.DRAFTS.STALE' | translate }}
+    </p>
+  }
+
+  <table>
+
+    <thead>
+      <tr>
+        <th scope="col">{{ 'TIMETABLE.GENERATE.DRAFTS.DRAFT' | translate }}</th>
+
+        @for (column of ['GAPS', 'REPEATS', 'DIFFERENCE']; track column) {
+          <th scope="col">
+            <span
+              class="has-help"
+              tabindex="0"
+              [matTooltip]="'TIMETABLE.GENERATE.DRAFTS.' + column + '_HELP' | translate"
+              matTooltipPosition="above"
+            >{{ 'TIMETABLE.GENERATE.DRAFTS.' + column | translate }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track row.timetableVersionId) {
+        <tr>
+          <th scope="row">{{ 'TIMETABLE.GENERATE.DRAFTS.DRAFT_NUMBER' | translate: { number: row.number } }}</th>
+
+          <td>
+            {{ row.teacherGaps }}
+            @if (row.hasLowestGaps) {
+              <small class="is-lowest">{{ 'TIMETABLE.GENERATE.DRAFTS.LOWEST' | translate }}</small>
+            }
+          </td>
+
+          <td>
+            {{ row.repeatedSubjects }}
+            @if (row.hasLowestRepeats) {
+              <small class="is-lowest">{{ 'TIMETABLE.GENERATE.DRAFTS.LOWEST' | translate }}</small>
+            }
+          </td>
+
+          <td>
+            @if (row.differentCells === null) {
+              <span class="is-first">—</span>
+            } @else {
+              {{ row.differentCells }}
+              @if (cellCount(); as total) {
+                <small class="of-cells">{{ 'TIMETABLE.GENERATE.DRAFTS.OF_CELLS' | translate: { total } }}</small>
+              }
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+
+  </table>
+
+</section>

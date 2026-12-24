@@ -1,0 +1,176 @@
+/* ================================
+   Generate Tab (/timetable?tab=generate)
+   The check of the inputs with the generate button, then the drafts.
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+.block {
+  margin-block-start: var(--sp-6);
+}
+
+/* The progress bar sits on its top edge */
+.check-card {
+  position: relative;
+}
+
+.check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-4) var(--sp-6);
+
+  padding: 20px;
+}
+
+.check-status {
+  flex: 1 1 300px;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: var(--sp-3);
+}
+
+.check-status > mat-icon {
+  flex: none;
+
+  color: var(--muted);
+}
+
+.check-status > mat-icon.is-ok {
+  color: var(--ok-ink);
+}
+
+.check-status > mat-icon.is-bad {
+  color: var(--bad);
+}
+
+.check-status h2 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.check-status p {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.check-status button {
+  margin-block-start: var(--sp-3);
+}
+
+.controls {
+  display: flex;
+  align-items: flex-end;
+
+  gap: var(--sp-3);
+}
+
+.controls .field-label {
+  display: block;
+
+  margin-block-end: 6px;
+}
+
+.draft-count {
+  grid-template-columns: repeat(3, 48px);
+}
+
+.unsaved {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-2);
+
+  margin: 0;
+  padding: var(--sp-3) 20px;
+
+  border-block-start: 1px solid var(--rule);
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.unsaved mat-icon,
+.note mat-icon {
+  flex: none;
+
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+
+/* ---------- How the last generation ended ---------- */
+
+.note {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: var(--sp-3) var(--sp-4);
+
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+
+  font-size: var(--fs-13);
+}
+
+.note p {
+  margin: 2px 0 0;
+}
+
+.note[data-tone='bad'] {
+  border-color: var(--bad-line);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.note[data-tone='info'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  .block {
+    margin-block-start: var(--sp-4);
+  }
+
+  .check {
+    padding: var(--sp-4);
+  }
+
+  .controls {
+    width: 100%;
+  }
+
+  .controls > button {
+    flex: 1;
+  }
+
+  .unsaved {
+    padding-inline: var(--sp-4);
+  }
+
+}

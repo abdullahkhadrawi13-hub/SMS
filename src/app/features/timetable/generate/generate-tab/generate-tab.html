@@ -1,0 +1,199 @@
+<!-- ===== The check of the inputs, and generating ===== -->
+<section class="data-card check-card">
+
+  @if (isRunning()) {
+    <mat-progress-bar class="data-refresh" mode="indeterminate" aria-hidden="true" />
+  }
+
+  <div class="check">
+
+    <div class="check-status" role="status">
+
+      @if (isRunning()) {
+
+        <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+        <div>
+          <h2>{{ jobMessage() }}</h2>
+          <p>{{ 'TIMETABLE.GENERATE.RUNNING_HINT' | translate }}</p>
+        </div>
+
+      } @else if (store.readinessError()) {
+
+        <mat-icon class="is-bad" aria-hidden="true">error</mat-icon>
+        <div>
+          <h2>{{ 'TIMETABLE.GENERATE.CHECK_FAILED' | translate }}</h2>
+          <p>{{ store.readinessError() }}</p>
+          <button mat-stroked-button type="button" (click)="store.loadReadiness()">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
+            {{ 'SHARED.STATE_CARD.RETRY' | translate }}
+          </button>
+        </div>
+
+      } @else if (store.readiness(); as readiness) {
+
+        @if (readiness.isReady) {
+
+          <mat-icon class="is-ok" aria-hidden="true">check_circle</mat-icon>
+          <div>
+            <h2>{{ 'TIMETABLE.GENERATE.READY' | translate }}</h2>
+            <p>
+              {{ 'TIMETABLE.GENERATE.SUMMARY' | translate: {
+                sections: (pluralKey('TIMETABLE.SECTIONS', summary().sections) | translate: { count: summary().sections }),
+                periods: (pluralKey('TIMETABLE.GENERATE.PERIODS', summary().periods) | translate: { count: summary().periods }),
+                teachers: (pluralKey('TIMETABLE.GENERATE.TEACHERS', summary().teachers) | translate: { count: summary().teachers })
+              } }}
+            </p>
+          </div>
+
+        } @else {
+
+          <mat-icon class="is-bad" aria-hidden="true">error</mat-icon>
+          <div>
+            <h2>
+              {{ 'TIMETABLE.GENERATE.NOT_READY' | translate: {
+                problems: (pluralKey('TIMETABLE.PROBLEMS', readiness.errorCount) | translate: { count: readiness.errorCount })
+              } }}
+            </h2>
+            <p>
+              {{ (readOnly() ? 'TIMETABLE.GENERATE.NOT_READY_HINT_READ_ONLY' : 'TIMETABLE.GENERATE.NOT_READY_HINT') | translate }}
+            </p>
+          </div>
+
+        }
+
+      } @else {
+
+        <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+        <div>
+          <h2>{{ 'TIMETABLE.GENERATE.CHECKING' | translate }}</h2>
+        </div>
+
+      }
+
+    </div>
+
+    @if (!readOnly()) {
+
+      <div class="controls">
+
+        <div>
+          <span class="field-label" id="draft-count-label">{{ 'TIMETABLE.GENERATE.DRAFT_COUNT' | translate }}</span>
+
+          <div class="choice-switch draft-count" role="radiogroup" aria-labelledby="draft-count-label">
+            @for (count of draftCounts; track count) {
+              <label class="choice-option">
+                <input
+                  type="radio"
+                  name="timetable-draft-count"
+                  [value]="count"
+                  [checked]="draftCount() === count"
+                  [disabled]="isRunning() || isStarting()"
+                  (change)="draftCount.set(count)"
+                />
+                <span class="choice-face">{{ count }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="!canGenerate()"
+          (click)="generate()"
+        >
+          <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+          {{ (drafts().length > 0 ? 'TIMETABLE.GENERATE.GENERATE_AGAIN' : 'TIMETABLE.GENERATE.GENERATE') | translate }}
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+  @if (hasUnsavedInputs()) {
+    <p class="unsaved">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      {{ 'TIMETABLE.GENERATE.UNSAVED' | translate }}
+    </p>
+  }
+
+  @if (!isRunning() && store.readiness(); as readiness) {
+    @if (readiness.problems.length > 0) {
+      <app-problems-list
+        [problems]="readiness.problems"
+        [termId]="inputs().academicTermId"
+        [readOnly]="readOnly()"
+        (openTab)="openTab.emit($event)"
+      />
+    }
+  }
+
+</section>
+
+
+<!-- ===== The last generation (Admin) ===== -->
+@if (canManage()) {
+
+  @if (jobLoading()) {
+
+    <app-state-card
+      class="block"
+      type="loading"
+      [message]="'TIMETABLE.GENERATE.LOADING_DRAFTS' | translate"
+    />
+
+  } @else if (jobError()) {
+
+    <app-state-card
+      class="block"
+      type="error"
+      [message]="jobError()"
+      (retry)="loadLatestJob()"
+    />
+
+  } @else if (!isRunning()) {
+
+    @if (isFailed()) {
+      <div class="note block" data-tone="bad" role="status">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <div>
+          <strong>{{ jobMessage() }}</strong>
+          @if (advice(); as key) {
+            <p>{{ 'TIMETABLE.GENERATE.ADVICE.' + key | translate }}</p>
+          }
+        </div>
+      </div>
+    } @else if (hasFewerDrafts()) {
+      <div class="note block" data-tone="info" role="status">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <div>{{ jobMessage() }}</div>
+      </div>
+    }
+
+    @if (drafts().length > 0) {
+
+      <app-drafts-table
+        class="block"
+        [drafts]="drafts()"
+        [generatedAt]="job()?.finishedAt ?? null"
+        [cellCount]="cellCount()"
+        [isStale]="isStale()"
+      />
+
+    } @else if (!isFailed()) {
+
+      <app-state-card
+        class="block"
+        type="empty"
+        icon="calendar_view_week"
+        [title]="'TIMETABLE.GENERATE.NO_DRAFTS_TITLE' | translate"
+        [message]="'TIMETABLE.GENERATE.NO_DRAFTS_MESSAGE' | translate"
+      />
+
+    }
+
+  }
+
+}
