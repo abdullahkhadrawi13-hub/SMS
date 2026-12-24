@@ -39,8 +39,23 @@
 
     <tbody>
       @for (row of rows(); track row.timetableVersionId) {
-        <tr>
-          <th scope="row">{{ 'TIMETABLE.GENERATE.DRAFTS.DRAFT_NUMBER' | translate: { number: row.number } }}</th>
+        <!-- A click anywhere in the row; the keyboard uses the radio button -->
+        <tr
+          [class.is-selected]="row.timetableVersionId === selectedId()"
+          (click)="draftSelect.emit(row.timetableVersionId)"
+        >
+          <th scope="row">
+            <label>
+              <input
+                type="radio"
+                name="timetable-draft"
+                [value]="row.timetableVersionId"
+                [checked]="row.timetableVersionId === selectedId()"
+                (change)="draftSelect.emit(row.timetableVersionId)"
+              />
+              {{ 'TIMETABLE.GENERATE.DRAFTS.DRAFT_NUMBER' | translate: { number: row.number } }}
+            </label>
+          </th>
 
           <td>
             {{ row.teacherGaps }}

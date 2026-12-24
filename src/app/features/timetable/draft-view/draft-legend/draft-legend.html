@@ -1,0 +1,20 @@
+<h3 id="draft-legend-title">{{ title() }}</h3>
+<p>{{ 'TIMETABLE.DRAFT_VIEW.HIGHLIGHT_HELP' | translate }}</p>
+
+<ul aria-labelledby="draft-legend-title">
+  @for (item of items(); track item.assignmentId) {
+    <li>
+      <button
+        type="button"
+        [attr.aria-pressed]="selectedId() === item.assignmentId"
+        (click)="itemSelect.emit(item.assignmentId)"
+      >
+        <span class="legend-text">
+          <span class="legend-title">{{ item.title }}</span>
+          <span class="legend-detail">{{ item.detail }}</span>
+        </span>
+        <span class="legend-count">{{ item.count }}</span>
+      </button>
+    </li>
+  }
+</ul>

@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   OnInit,
   output,
   signal,
@@ -36,6 +37,7 @@ import { pluralKey } from '../../../../shared/utils/plural';
 
 import { TimetableInputsStore } from '../../shared/timetable-inputs-store';
 import { getWeekPeriods } from '../../shared/timetable-shared';
+import { DraftView } from '../../draft-view/draft-view/draft-view';
 import { DraftsTable } from '../drafts-table/drafts-table';
 import { ProblemsList, ProblemTab } from '../problems-list/problems-list';
 
@@ -58,7 +60,7 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
 // The "Generate and drafts" tab:
 //   1. the check of the saved inputs (readiness), with a link to each problem
 //   2. 1 to 3 drafts: POST jobs, then GET jobs/{id} until the job ends
-//   3. the drafts of the last job, compared
+//   3. the drafts of the last job, compared, and the week of the chosen one
 //
 // The generation runs in the server: the page can be closed, and opening it
 // again finds the job with GET jobs/latest.
@@ -72,6 +74,7 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
     MatProgressBarModule,
     TranslatePipe,
     DraftsTable,
+    DraftView,
     ProblemsList,
     StateCard,
   ],
@@ -145,12 +148,28 @@ export class GenerateTab implements OnInit {
   );
 
 
-  // ===== The first draft in full =====
+  // ===== The chosen draft =====
 
-  // It says if the inputs changed after the drafts were made, and how many
-  // cells the timetable has. All the drafts of a job have the same inputs.
-  private readonly version = signal<TimetableVersion | null>(null);
+  // The first one after a new generation.
+  readonly draftId = linkedSignal<number | null>(
+    () => this.drafts()[0]?.timetableVersionId ?? null
+  );
 
+  readonly draftNumber = computed(
+    () => this.drafts().findIndex(d => d.timetableVersionId === this.draftId()) + 1
+  );
+
+  // The chosen draft in full, with its lessons. While another one loads the
+  // last one stays on the screen, faded.
+  readonly version = signal<TimetableVersion | null>(null);
+  readonly versionLoading = signal(false);
+  readonly versionError = signal('');
+
+  // "Retry" loads the same draft again.
+  private readonly versionReload = signal(0);
+
+  // The inputs changed after the drafts were made: the same for every draft
+  // of a job, like the number of cells.
   readonly isStale = computed(() => this.version()?.isStale ?? false);
 
   readonly cellCount = computed(() =>
@@ -210,30 +229,57 @@ export class GenerateTab implements OnInit {
 
   constructor() {
 
-    // Again after every save: the drafts may be out of date now.
+    // GET /api/timetable/versions/{id}: when another draft is chosen, and
+    // again after every save (the drafts may be out of date now).
     effect((onCleanup) => {
 
-      const versionId = this.drafts()[0]?.timetableVersionId;
+      const draftId = this.draftId();
 
       this.store.readiness()?.inputsFingerprint;
+      this.versionReload();
 
-      if (versionId === undefined) {
+      this.versionError.set('');
+
+      if (draftId === null) {
         this.version.set(null);
+        this.versionLoading.set(false);
         return;
       }
 
-      const request = this.timetableService.getVersion(versionId).subscribe({
-        next: (response) => this.version.set(response.success ? response.data : null),
+      this.versionLoading.set(true);
 
-        // Only the extra details are missing: the table still shows.
+      const request = this.timetableService.getVersion(draftId).subscribe({
+        next: (response) => {
+
+          this.versionLoading.set(false);
+
+          if (!response.success) {
+            this.showVersionError(this.apiMessageService.getMessage(response));
+            return;
+          }
+
+          this.version.set(response.data);
+        },
+
         error: (error: HttpErrorResponse) => {
           console.error('Failed to load the draft:', error);
-          this.version.set(null);
+
+          this.versionLoading.set(false);
+          this.showVersionError(this.apiMessageService.getErrorMessage(error));
         },
       });
 
       onCleanup(() => request.unsubscribe());
     });
+  }
+
+  private showVersionError(message: string): void {
+    this.version.set(null);
+    this.versionError.set(message);
+  }
+
+  retryVersion(): void {
+    this.versionReload.update(count => count + 1);
   }
 
   ngOnInit(): void {

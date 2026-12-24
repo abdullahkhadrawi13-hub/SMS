@@ -180,7 +180,29 @@
         [generatedAt]="job()?.finishedAt ?? null"
         [cellCount]="cellCount()"
         [isStale]="isStale()"
+        [selectedId]="draftId()"
+        (draftSelect)="draftId.set($event)"
       />
+
+      @if (version(); as current) {
+
+        <app-draft-view
+          class="block"
+          [version]="current"
+          [draftNumber]="draftNumber()"
+          [isRefreshing]="versionLoading()"
+        />
+
+      } @else {
+
+        <app-state-card
+          class="block"
+          [type]="versionError() ? 'error' : 'loading'"
+          [message]="versionError() || ('TIMETABLE.DRAFT_VIEW.LOADING' | translate)"
+          (retry)="retryVersion()"
+        />
+
+      }
 
     } @else if (!isFailed()) {
 
