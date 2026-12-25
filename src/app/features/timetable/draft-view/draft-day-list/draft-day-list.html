@@ -1,0 +1,34 @@
+<ol>
+  @for (row of rows(); track row.number) {
+
+    <li>
+      <div class="period">
+        <span class="period-name">
+          {{ 'TIMETABLE.DRAFT_VIEW.PERIOD_NUMBER' | translate: { number: row.number } }}
+        </span>
+        <bdi dir="ltr">{{ row.time }}</bdi>
+      </div>
+
+      @if (row.lesson; as lesson) {
+        <app-draft-lesson
+          [lesson]="lesson"
+          [mode]="mode()"
+          (lessonSelect)="lessonSelect.emit($event)"
+        />
+      } @else {
+        <span class="empty" [class.is-gap]="row.empty === 'GAP'">
+          {{ row.empty ? ('TIMETABLE.DRAFT_VIEW.EMPTY.' + row.empty | translate) : '—' }}
+        </span>
+      }
+    </li>
+
+    @if (row.breakAfter > 0) {
+      <li class="break">
+        {{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}
+        ·
+        {{ pluralKey('TIMETABLE.MINUTES', row.breakAfter) | translate: { count: row.breakAfter } }}
+      </li>
+    }
+
+  }
+</ol>

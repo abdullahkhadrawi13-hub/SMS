@@ -1,0 +1,72 @@
+/* ================================
+   One lesson: a light box in the colour of its subject (or class)
+   --lesson-bg / --lesson-ink come from the component (src/tokens.css).
+   ================================ */
+
+:host {
+  display: block;
+
+  height: 100%;
+}
+
+button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: var(--sp-1) var(--sp-2);
+
+  border: 0;
+  border-radius: var(--r-pill);
+
+  background: var(--lesson-bg);
+  color: var(--lesson-ink);
+
+  font: 400 var(--fs-12) / 1.4 var(--font);
+  text-align: start;
+
+  cursor: pointer;
+
+  transition: opacity var(--dur);
+}
+
+button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+button.is-dimmed {
+  opacity: .32;
+}
+
+.lesson-title {
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.lesson-detail {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-double {
+  font-size: var(--fs-11);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  button {
+    transition: none;
+  }
+
+}

@@ -58,7 +58,7 @@
 
     <a
       mat-tab-link
-      [active]="activeTab() === 'periods'"
+      [active]="isActive('periods')"
       (click)="selectTab('periods')"
     >
       <span class="tab-label">
@@ -82,7 +82,7 @@
 
     <a
       mat-tab-link
-      [active]="activeTab() === 'days'"
+      [active]="isActive('days')"
       (click)="selectTab('days')"
     >
       <span class="tab-label">
@@ -106,7 +106,7 @@
 
     <a
       mat-tab-link
-      [active]="activeTab() === 'subjects'"
+      [active]="isActive('subjects')"
       (click)="selectTab('subjects')"
     >
       <span class="tab-label">
@@ -130,11 +130,11 @@
 
     <a
       mat-tab-link
-      [active]="activeTab() === 'generate'"
+      [active]="isActive('generate')"
       (click)="selectTab('generate')"
     >
       <span class="tab-label">
-        <mat-icon aria-hidden="true">{{ canManage() ? 'auto_awesome' : 'fact_check' }}</mat-icon>
+        <mat-icon aria-hidden="true">{{ canManage() ? 'calendar_view_week' : 'fact_check' }}</mat-icon>
 
         <span>{{ generateLabel() | translate }}</span>
       </span>
@@ -169,7 +169,15 @@
         </p>
       }
 
-      <div [hidden]="activeTab() !== 'periods'">
+      <!-- The tabs are here already: the last one is asking for the drafts -->
+      @if (isChoosingTab()) {
+        <app-state-card
+          type="loading"
+          [message]="'TIMETABLE.STATE.LOADING' | translate"
+        />
+      }
+
+      <div [hidden]="!isActive('periods')">
         <app-period-times-tab
           [inputs]="inputs"
           [readOnly]="readOnly()"
@@ -177,7 +185,7 @@
         />
       </div>
 
-      <div [hidden]="activeTab() !== 'days'">
+      <div [hidden]="!isActive('days')">
         <app-school-days-tab
           [inputs]="inputs"
           [readOnly]="readOnly()"
@@ -186,7 +194,7 @@
         />
       </div>
 
-      <div [hidden]="activeTab() !== 'subjects'">
+      <div [hidden]="!isActive('subjects')">
         <app-subject-periods-tab
           [inputs]="inputs"
           [readOnly]="readOnly()"
@@ -197,13 +205,14 @@
         />
       </div>
 
-      <div [hidden]="activeTab() !== 'generate'">
+      <div [hidden]="!isActive('generate')">
         <app-generate-tab
           [inputs]="inputs"
           [canManage]="canManage()"
           [readOnly]="readOnly()"
           [hasUnsavedInputs]="hasChanges()"
           (openTab)="goToTab($event.tab, $event.classId)"
+          (jobChecked)="onJobChecked($event)"
         />
       </div>
 

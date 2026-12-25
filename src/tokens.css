@@ -75,6 +75,20 @@
   --avatar-5-bg: #f7edd6; --avatar-5-ink: #5c410b;
   --avatar-6-bg: #e3e7ee; --avatar-6-ink: #3b4456;
 
+  /* lessons in the timetable: a light colour and its ink for every subject
+     (and for every class in the week of a teacher). They tell subjects apart
+     and mean nothing else; the name is always written. Given by order in
+     features/timetable/draft-view/draft-shared.ts — added 25 Dec 2026 */
+  --subj-1-bg: #f7edd6; --subj-1-ink: #5c410b;
+  --subj-2-bg: #dbe7f7; --subj-2-ink: #1f4478;
+  --subj-3-bg: #e6e0f6; --subj-3-ink: #3d2f78;
+  --subj-4-bg: #d9efdf; --subj-4-ink: #14502f;
+  --subj-5-bg: #d2ecec; --subj-5-ink: #0f4a50;
+  --subj-6-bg: #f8e2d6; --subj-6-ink: #6d3213;
+  --subj-7-bg: #f5dde7; --subj-7-ink: #6e2340;
+  --subj-8-bg: #e3e7ee; --subj-8-ink: #3b4456;
+  --subj-9-bg: #eaefcf; --subj-9-ink: #454d10;
+
   /* relationship boxes (father / mother / guardian): a very light tint and
      its border, from the same families as the relationship chips
      (--avatar-3 / -4 / -5). Used by the absentees tab — added 12 Nov 2026 */
@@ -203,6 +217,16 @@
   --avatar-4-bg: #3a1f2b; --avatar-4-ink: #f0b3c9;
   --avatar-5-bg: #2e2715; --avatar-5-ink: #e8cb85;
   --avatar-6-bg: #262a31; --avatar-6-ink: #c0c6d1;
+
+  --subj-1-bg: #2e2715; --subj-1-ink: #e8cb85;
+  --subj-2-bg: #1e2c42; --subj-2-ink: #a9c6ee;
+  --subj-3-bg: #2a2444; --subj-3-ink: #c5b8f2;
+  --subj-4-bg: #17301f; --subj-4-ink: #93d9ac;
+  --subj-5-bg: #133032; --subj-5-ink: #8ad4d8;
+  --subj-6-bg: #3a2418; --subj-6-ink: #f0b896;
+  --subj-7-bg: #3a1f2b; --subj-7-ink: #f0b3c9;
+  --subj-8-bg: #262a31; --subj-8-ink: #c0c6d1;
+  --subj-9-bg: #2a2e14; --subj-9-ink: #d0d98c;
 
   --rel-0-soft: #141c29; --rel-0-line: #253651;
   --rel-1-soft: #20151b; --rel-1-line: #47283a;

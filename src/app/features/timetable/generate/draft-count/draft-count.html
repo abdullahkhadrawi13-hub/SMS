@@ -1,0 +1,17 @@
+<span class="field-label" [id]="name() + '-label'">{{ 'TIMETABLE.GENERATE.DRAFT_COUNT' | translate }}</span>
+
+<div class="choice-switch" role="radiogroup" [attr.aria-labelledby]="name() + '-label'">
+  @for (option of counts; track option) {
+    <label class="choice-option">
+      <input
+        type="radio"
+        [name]="name()"
+        [value]="option"
+        [checked]="count() === option"
+        [disabled]="disabled()"
+        (change)="count.set(option)"
+      />
+      <span class="choice-face">{{ option }}</span>
+    </label>
+  }
+</div>

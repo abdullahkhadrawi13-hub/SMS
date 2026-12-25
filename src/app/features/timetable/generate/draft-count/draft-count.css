@@ -1,0 +1,15 @@
+/* How many drafts: a switch of 3. Its look is shared (src/styles/fields.css). */
+
+:host {
+  display: block;
+}
+
+.field-label {
+  display: block;
+
+  margin-block-end: 6px;
+}
+
+.choice-switch {
+  grid-template-columns: repeat(3, minmax(48px, 1fr));
+}

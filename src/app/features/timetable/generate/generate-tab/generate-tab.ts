@@ -19,9 +19,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import {
+  TimetableDraft,
   TimetableInputs,
   TimetableJob,
   TimetableJobResult,
@@ -33,12 +34,14 @@ import { Language } from '../../../../core/services/language';
 import { TimetableService } from '../../../../core/services/timetable';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { ActionResult } from '../../../../shared/services/action-result';
+import { formatApiDateTime } from '../../../../shared/utils/date-time';
 import { pluralKey } from '../../../../shared/utils/plural';
 
 import { TimetableInputsStore } from '../../shared/timetable-inputs-store';
 import { getWeekPeriods } from '../../shared/timetable-shared';
 import { DraftView } from '../../draft-view/draft-view/draft-view';
-import { DraftsTable } from '../drafts-table/drafts-table';
+import { DraftCount } from '../draft-count/draft-count';
+import { DraftsBar } from '../drafts-bar/drafts-bar';
 import { ProblemsList, ProblemTab } from '../problems-list/problems-list';
 
 
@@ -46,6 +49,9 @@ import { ProblemsList, ProblemTab } from '../problems-list/problems-list';
 // seconds), and how many failed answers in a row stop the asking.
 const POLL_MS = 2500;
 const MAX_POLL_FAILURES = 4;
+
+// The same list every time, so "no drafts" is not a change.
+const NO_DRAFTS: TimetableDraft[] = [];
 
 // What to do after a failed generation (TIMETABLE.GENERATE.ADVICE.<key>).
 const ADVICE: Partial<Record<TimetableJobResult, string>> = {
@@ -60,7 +66,9 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
 // The "Generate and drafts" tab:
 //   1. the check of the saved inputs (readiness), with a link to each problem
 //   2. 1 to 3 drafts: POST jobs, then GET jobs/{id} until the job ends
-//   3. the drafts of the last job, compared, and the week of the chosen one
+//   3. the drafts of the last job in one line, and the week of the chosen one
+// With drafts and nothing to fix, 1 is only a line under the drafts, so the
+// week is on the first screen.
 //
 // The generation runs in the server: the page can be closed, and opening it
 // again finds the job with GET jobs/latest.
@@ -73,7 +81,8 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
     MatIconModule,
     MatProgressBarModule,
     TranslatePipe,
-    DraftsTable,
+    DraftCount,
+    DraftsBar,
     DraftView,
     ProblemsList,
     StateCard,
@@ -89,6 +98,7 @@ export class GenerateTab implements OnInit {
   private readonly apiMessageService = inject(ApiMessageService);
   private readonly actionResult = inject(ActionResult);
   private readonly language = inject(Language);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly inputs = input.required<TimetableInputs>();
@@ -104,6 +114,10 @@ export class GenerateTab implements OnInit {
 
   // "Fix" beside a problem that is in another tab.
   readonly openTab = output<ProblemTab>();
+
+  // The last generation of the term was asked for (Admin): is there one to
+  // show? The page opens on this tab then.
+  readonly jobChecked = output<boolean>();
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
@@ -127,8 +141,14 @@ export class GenerateTab implements OnInit {
 
   readonly isFailed = computed(() => this.job()?.status === TimetableJobStatus.Failed);
 
+  // The last job that ended with drafts. They stay on the screen while a new
+  // generation is running.
+  private readonly lastDone = signal<TimetableJob | null>(null);
+
+  private readonly shownJob = computed(() => this.isRunning() ? this.lastDone() : this.job());
+
   // A job that failed can still have drafts.
-  readonly drafts = computed(() => this.isRunning() ? [] : this.job()?.versions ?? []);
+  readonly drafts = computed(() => this.shownJob()?.versions ?? NO_DRAFTS);
 
   readonly jobMessage = computed(() => {
     const job = this.job();
@@ -155,10 +175,6 @@ export class GenerateTab implements OnInit {
     () => this.drafts()[0]?.timetableVersionId ?? null
   );
 
-  readonly draftNumber = computed(
-    () => this.drafts().findIndex(d => d.timetableVersionId === this.draftId()) + 1
-  );
-
   // The chosen draft in full, with its lessons. While another one loads the
   // last one stays on the screen, faded.
   readonly version = signal<TimetableVersion | null>(null);
@@ -169,17 +185,12 @@ export class GenerateTab implements OnInit {
   private readonly versionReload = signal(0);
 
   // The inputs changed after the drafts were made: the same for every draft
-  // of a job, like the number of cells.
+  // of a job.
   readonly isStale = computed(() => this.version()?.isStale ?? false);
-
-  readonly cellCount = computed(() =>
-    this.version()?.sections.reduce((sum, s) => sum + s.lessons.length, 0) ?? null
-  );
 
 
   // ===== Generating =====
 
-  readonly draftCounts = [1, 2, 3] as const;
   readonly draftCount = signal<number>(3);
 
   readonly canGenerate = computed(() =>
@@ -191,6 +202,22 @@ export class GenerateTab implements OnInit {
     && !this.store.readinessLoading()
     && (this.store.readiness()?.isReady ?? false)
   );
+
+
+  // The card of the check. With drafts on the screen it shows only when there
+  // is something to fix; its line is in the bar of the drafts otherwise.
+  readonly showsCheck = computed(() => {
+
+    if (this.canManage() && this.jobLoading()) {
+      return false;
+    }
+
+    return this.drafts().length === 0
+      || this.store.readinessError() !== ''
+      || (this.store.readiness()?.isReady === false && !this.isRunning());
+  });
+
+  readonly showsWarnings = signal(false);
 
 
   // ===== What will be generated =====
@@ -223,6 +250,33 @@ export class GenerateTab implements OnInit {
 
     return { sections, periods, teachers: teachers.size };
   });
+
+  // The three counts in words, for TIMETABLE.GENERATE.SUMMARY.
+  summaryTexts(): { sections: string; periods: string; teachers: string } {
+
+    const { sections, periods, teachers } = this.summary();
+
+    const toText = (key: string, count: number): string =>
+      this.translate.instant(pluralKey(key, count), { count });
+
+    return {
+      sections: toText('TIMETABLE.SECTIONS', sections),
+      periods: toText('TIMETABLE.GENERATE.PERIODS', periods),
+      teachers: toText('TIMETABLE.GENERATE.TEACHERS', teachers),
+    };
+  }
+
+  // "Generated 25 December 2026 at 12:15"
+  generatedText(): string {
+
+    const time = this.shownJob()?.finishedAt;
+
+    return time
+      ? this.translate.instant('TIMETABLE.GENERATE.DRAFTS.GENERATED_AT', {
+          time: formatApiDateTime(time, this.isArabic()),
+        })
+      : '';
+  }
 
   readonly pluralKey = pluralKey;
 
@@ -306,10 +360,12 @@ export class GenerateTab implements OnInit {
 
           if (!response.success) {
             this.jobError.set(this.apiMessageService.getMessage(response));
+            this.jobChecked.emit(false);
             return;
           }
 
           this.showJob(response.data);
+          this.jobChecked.emit(this.isRunning() || this.drafts().length > 0);
         },
 
         error: (error: HttpErrorResponse) => {
@@ -317,6 +373,7 @@ export class GenerateTab implements OnInit {
 
           this.jobLoading.set(false);
           this.jobError.set(this.apiMessageService.getErrorMessage(error));
+          this.jobChecked.emit(false);
         },
       });
   }
@@ -368,11 +425,20 @@ export class GenerateTab implements OnInit {
   // Shows a job, and follows it while it is running.
   private showJob(job: TimetableJob | null): void {
 
-    this.job.set(job);
+    this.setJob(job);
     this.polling?.unsubscribe();
 
     if (job && this.isRunning()) {
       this.followJob(job.timetableJobId);
+    }
+  }
+
+  private setJob(job: TimetableJob | null): void {
+
+    this.job.set(job);
+
+    if (!this.isRunning()) {
+      this.lastDone.set(job);
     }
   }
 
@@ -414,7 +480,7 @@ export class GenerateTab implements OnInit {
           return;
         }
 
-        this.job.set(response.data);
+        this.setJob(response.data);
 
         if (!this.isRunning()) {
           this.polling?.unsubscribe();

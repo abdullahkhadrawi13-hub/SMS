@@ -1,0 +1,71 @@
+<table>
+
+  <!-- The first two columns have a fixed width; the periods share the rest -->
+  <colgroup>
+    <col class="class-column" />
+    <col class="letter-column" />
+  </colgroup>
+
+  <thead>
+    <tr>
+      <th scope="col" colspan="2" class="class-name">{{ 'TIMETABLE.DRAFT_VIEW.SECTION' | translate }}</th>
+
+      @for (column of columns(); track column.number) {
+        <th scope="col">
+          <span class="period-name">
+            {{ 'TIMETABLE.DRAFT_VIEW.PERIOD_NUMBER' | translate: { number: column.number } }}
+          </span>
+          <bdi dir="ltr">{{ column.time }}</bdi>
+        </th>
+
+        @if (column.breakAfter > 0) {
+          <td class="break"></td>
+        }
+      }
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (row of rows(); track row.sectionId; let isFirst = $first) {
+
+      <tr [class.is-new-class]="row.classRows > 0 && !isFirst">
+
+        @if (row.classRows > 0) {
+          <th scope="rowgroup" class="class-name" [attr.rowspan]="row.classRows">{{ row.className }}</th>
+        }
+
+        <th scope="row" class="letter" [attr.aria-label]="row.name">{{ row.letter }}</th>
+
+        @for (cell of row.cells; track cell.number) {
+
+          <td>
+            @if (cell.lesson; as lesson) {
+              <button
+                type="button"
+                [attr.aria-pressed]="markedId() === lesson.teacherId"
+                [title]="lesson.subject + ' · ' + lesson.teacherName"
+                (click)="lessonSelect.emit(lesson)"
+              >
+                <span class="subject">{{ lesson.subject }}</span>
+                <span class="teacher">{{ lesson.teacherShortName }}</span>
+              </button>
+            }
+          </td>
+
+          @if (cell.breakAfter > 0 && isFirst) {
+            <td class="break" [attr.rowspan]="rows().length">
+              <span>
+                {{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}
+                ·
+                {{ pluralKey('TIMETABLE.MINUTES', cell.breakAfter) | translate: { count: cell.breakAfter } }}
+              </span>
+            </td>
+          }
+
+        }
+      </tr>
+
+    }
+  </tbody>
+
+</table>

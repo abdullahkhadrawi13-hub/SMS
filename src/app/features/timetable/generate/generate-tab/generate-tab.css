@@ -9,7 +9,12 @@
 }
 
 .block {
-  margin-block-start: var(--sp-6);
+  margin-block-start: var(--sp-4);
+}
+
+/* Nothing above it */
+.block:first-child {
+  margin-block-start: 0;
 }
 
 /* The progress bar sits on its top edge */
@@ -79,15 +84,6 @@
   gap: var(--sp-3);
 }
 
-.controls .field-label {
-  display: block;
-
-  margin-block-end: 6px;
-}
-
-.draft-count {
-  grid-template-columns: repeat(3, 48px);
-}
 
 .unsaved {
   display: flex;
@@ -106,6 +102,7 @@
 }
 
 .unsaved mat-icon,
+.bar-line mat-icon,
 .note mat-icon {
   flex: none;
 
@@ -113,6 +110,33 @@
   height: 18px;
 
   font-size: 18px;
+}
+
+
+/* ---------- The line under the drafts ---------- */
+
+.bar-line {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-2);
+
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+
+  border-block-start: 1px solid var(--rule);
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.bar-line mat-icon.is-ok {
+  color: var(--ok-ink);
+}
+
+.warnings {
+  padding: 0 var(--sp-2) var(--sp-2);
 }
 
 
@@ -153,8 +177,9 @@
 
 @media (max-width: 719.98px) {
 
-  .block {
-    margin-block-start: var(--sp-4);
+  /* The week comes first: only what is happening now shows here */
+  .bar-line:not(.is-info) {
+    display: none;
   }
 
   .check {
