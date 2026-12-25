@@ -182,7 +182,7 @@
 .copy-button {
   position: absolute;
   z-index: 2;
-  inset-block-start: 50%;
+  inset-block: 0;
   inset-inline-end: -14px;
 
   display: grid;
@@ -190,7 +190,7 @@
 
   width: 28px;
   height: 28px;
-  margin-block-start: -14px;
+  margin-block: auto;
   padding: 0;
 
   border: 1px solid var(--accent);
@@ -209,8 +209,7 @@
   content: '';
 
   position: absolute;
-  inset-block: -9px;
-  inset-inline: 0;
+  inset: -9px 0;
 }
 
 .copy-button mat-icon {
@@ -225,17 +224,13 @@
   color: var(--surface);
 }
 
-.copy-button:disabled {
+/* is-quiet: the week is filled and one day is different on purpose,
+   so the arrow waits for the pointer or the keyboard. */
+.copy-button:is(:disabled, .is-quiet) {
   opacity: 0;
 }
 
-/* The week is filled and one day is different on purpose:
-   the arrow waits for the pointer or the keyboard. */
-.copy-button.is-quiet {
-  opacity: 0;
-}
-
-.days-table tr:is(:hover, :focus-within) .copy-button.is-quiet {
+tr:is(:hover, :focus-within) .copy-button.is-quiet {
   opacity: 1;
 }
 
@@ -252,7 +247,7 @@ app-periods-cell {
 }
 
 /* Pointing at the arrow shows the number where it would be written */
-.days-table tr:has(.copy-button:is(:hover, :focus-visible)) app-periods-cell[data-copy]::after {
+tr:has(.copy-button:is(:hover, :focus-visible)) app-periods-cell[data-copy]::after {
   content: attr(data-copy);
 
   position: absolute;
@@ -274,6 +269,15 @@ app-periods-cell {
 }
 
 
+/* ---------- Only on the phone ---------- */
+
+.day-label,
+.week-label,
+.copy-line {
+  display: none;
+}
+
+
 /* ---------- Next ---------- */
 
 .next-row {
@@ -292,10 +296,87 @@ app-periods-cell {
     padding-inline: var(--sp-4);
   }
 
-  .days-table .class-col {
-    min-width: 112px;
-    max-width: 112px;
-    padding-inline-start: var(--sp-4);
+  /* Each class is a block: its name and week, then its days side by side
+     (every day is in sight, nothing scrolls sideways). */
+  .days-table,
+  .days-table tbody {
+    display: block;
+  }
+
+  .days-table thead,
+  .on-computer,
+  .day-col.is-off,
+  .class-sections,
+  .copy-button {
+    display: none;
+  }
+
+  .days-table tr {
+    display: grid;
+    grid-template-columns: repeat(var(--day-count), minmax(0, 1fr));
+
+    gap: var(--sp-2) 6px;
+
+    padding: var(--sp-3) var(--sp-4);
+
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .days-table tbody :is(th, td) {
+    display: block;
+
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+
+    border: 0;
+  }
+
+  .days-table tbody .class-col {
+    grid-column: 1 / span 2;
+
+    white-space: nowrap;
+  }
+
+  .days-table tbody .total-col {
+    grid-column: 3 / -1;
+    grid-row: 1;
+
+    text-align: end;
+  }
+
+  .days-table tbody .day-col {
+    grid-row: 2;
+  }
+
+  .day-label,
+  .week-label {
+    display: inline;
+
+    color: var(--muted);
+
+    font-size: var(--fs-12);
+    font-weight: 400;
+  }
+
+  .days-table tbody .copy-line {
+    grid-column: 1 / -1;
+
+    text-align: start;
+  }
+
+  .copy-line button {
+    margin-inline-start: calc(-1 * var(--sp-3));
+
+    --mat-button-text-label-text-color: var(--accent-ink);
+  }
+
+  /* As wide as its day */
+  app-periods-cell {
+    display: block;
+
+    --cell-width: 100%;
   }
 
 }

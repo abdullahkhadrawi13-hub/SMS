@@ -64,6 +64,12 @@
             </h2>
             <p>
               {{ (readOnly() ? 'TIMETABLE.SUBJECT_PERIODS.DESCRIPTION_READ_ONLY' : 'TIMETABLE.SUBJECT_PERIODS.DESCRIPTION') | translate: { count: week() } }}
+              <button
+                type="button"
+                class="help-link"
+                [attr.aria-expanded]="showsHelp()"
+                (click)="showsHelp.set(!showsHelp())"
+              >{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_HELP.LINK' | translate }}</button>
             </p>
           </div>
 
@@ -81,13 +87,31 @@
 
         </header>
 
-        <p class="doubles-note">
-          <mat-icon aria-hidden="true">info</mat-icon>
-          <span>
-            <strong>{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES' | translate }}:</strong>
-            {{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_NOTE' | translate }}
-          </span>
-        </p>
+        @if (showsHelp()) {
+          <app-doubles-help />
+        }
+
+        <!-- Phone: one section at a time -->
+        @if (sections().length > 1) {
+          <div class="choice-switch section-switch" role="radiogroup" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.SECTION' | translate">
+            @for (section of sections(); track section.sectionId) {
+              <label class="choice-option">
+                <input
+                  type="radio"
+                  name="timetable-subject-section"
+                  [checked]="section.sectionId === phoneSectionId()"
+                  (change)="phoneSectionId.set(section.sectionId)"
+                />
+                <span class="choice-face">
+                  {{ 'TIMETABLE.SUBJECT_PERIODS.SECTION' | translate: { section: section.name } }}
+                  @if (section.difference !== 0) {
+                    <span class="tone-dot" data-tone="bad" aria-hidden="true"></span>
+                  }
+                </span>
+              </label>
+            }
+          </div>
+        }
 
         <div class="table-scroll">
 
@@ -98,7 +122,12 @@
                 <th scope="col" class="subject-col">{{ 'TIMETABLE.SUBJECT_PERIODS.SUBJECT' | translate }}</th>
 
                 @for (section of sections(); track section.sectionId) {
-                  <th scope="col">
+                  <th
+                    scope="col"
+                    [attr.data-section]="section.sectionId"
+                    [class.is-problem]="section.sectionId === problemSectionId()"
+                    [class.is-other]="section.sectionId !== phoneSectionId()"
+                  >
 
                     <span class="section-line">
                       <span class="section-name">
@@ -106,20 +135,21 @@
                       </span>
 
                       @if (section.difference === 0) {
-                        <span class="is-complete">{{ 'TIMETABLE.SUBJECT_PERIODS.COMPLETE' | translate }}</span>
+                        <span class="is-complete">
+                          {{ 'TIMETABLE.SUBJECT_PERIODS.PROGRESS' | translate: { total: section.total, week: week() } }}
+                          · {{ 'TIMETABLE.SUBJECT_PERIODS.COMPLETE' | translate }}
+                        </span>
                       } @else if (section.difference < 0) {
-                        <span class="is-incomplete">{{ 'TIMETABLE.SUBJECT_PERIODS.MISSING' | translate: { count: -section.difference } }}</span>
+                        <span class="is-incomplete">
+                          {{ 'TIMETABLE.SUBJECT_PERIODS.PROGRESS' | translate: { total: section.total, week: week() } }}
+                          · {{ 'TIMETABLE.SUBJECT_PERIODS.MISSING' | translate: { count: -section.difference } }}
+                        </span>
                       } @else {
-                        <span class="is-incomplete">{{ 'TIMETABLE.SUBJECT_PERIODS.OVER' | translate: { count: section.difference } }}</span>
+                        <span class="is-incomplete">
+                          {{ 'TIMETABLE.SUBJECT_PERIODS.PROGRESS' | translate: { total: section.total, week: week() } }}
+                          · {{ 'TIMETABLE.SUBJECT_PERIODS.OVER' | translate: { count: section.difference } }}
+                        </span>
                       }
-                    </span>
-
-                    <span class="section-total">
-                      {{ 'TIMETABLE.SUBJECT_PERIODS.PROGRESS' | translate: { total: section.total, week: week() } }}
-                    </span>
-
-                    <span class="progress" [class.is-over]="section.difference > 0" aria-hidden="true">
-                      <span [style.inline-size.%]="section.percent"></span>
                     </span>
 
                     <span class="fields-line" aria-hidden="true">
@@ -142,7 +172,10 @@
 
                   @for (cell of row.cells; track cell.key) {
 
-                    <td>
+                    <td
+                      [attr.data-subject]="row.subjectId + '-' + cell.sectionId"
+                      [class.is-other]="cell.sectionId !== phoneSectionId()"
+                    >
 
                       <div class="fields">
                         <app-periods-cell
@@ -157,42 +190,40 @@
                           (valueChange)="onCellChange(cell.key, 'weekly', $event)"
                         />
 
-                        <app-periods-cell
+                        <app-doubles-select
                           [value]="cell.value.doubles"
                           [savedValue]="cell.saved.doubles"
+                          [weekly]="cell.value.weekly"
                           [label]="'TIMETABLE.SUBJECT_PERIODS.DOUBLES_LABEL' | translate: { subject: row.name, section: cell.sectionName }"
-                          [dash]="cell.dash"
                           [readOnly]="readOnly()"
                           [disabled]="isSaving()"
                           [invalid]="cell.error === 'DOUBLES'"
                           [errorId]="'subject-error-' + cell.key"
                           (valueChange)="onCellChange(cell.key, 'doubles', $event)"
                         />
+
+                        @if (cell.teacher; as teacher) {
+                          <span
+                            class="teacher"
+                            [class.is-warning]="!teacher.isActive"
+                            [matTooltip]="teacher.isActive ? teacher.fullName : ('TIMETABLE.SUBJECT_PERIODS.TEACHER_INACTIVE' | translate: { teacher: teacher.fullName })"
+                          >
+                            @if (teacher.isActive) {
+                              {{ teacher.shortName }}
+                            } @else {
+                              {{ 'TIMETABLE.SUBJECT_PERIODS.TEACHER_INACTIVE' | translate: { teacher: teacher.shortName } }}
+                            }
+                          </span>
+                        } @else {
+                          <span class="teacher is-warning">{{ 'TIMETABLE.SUBJECT_PERIODS.NO_TEACHER' | translate }}</span>
+                        }
                       </div>
 
                       @if (cell.error; as error) {
 
-                        <span class="cell-line is-error" [id]="'subject-error-' + cell.key">
+                        <span class="cell-error" [id]="'subject-error-' + cell.key">
                           {{ 'TIMETABLE.SUBJECT_PERIODS.ERRORS.' + error | translate: { max: maxWeekly } }}
                         </span>
-
-                      } @else if (cell.teacher; as teacher) {
-
-                        <span
-                          class="cell-line"
-                          [class.is-warning]="!teacher.isActive"
-                          [matTooltip]="teacher.isActive ? teacher.fullName : ('TIMETABLE.SUBJECT_PERIODS.TEACHER_INACTIVE' | translate: { teacher: teacher.fullName })"
-                        >
-                          @if (teacher.isActive) {
-                            {{ teacher.shortName }}
-                          } @else {
-                            {{ 'TIMETABLE.SUBJECT_PERIODS.TEACHER_INACTIVE' | translate: { teacher: teacher.shortName } }}
-                          }
-                        </span>
-
-                      } @else {
-
-                        <span class="cell-line is-warning">{{ 'TIMETABLE.SUBJECT_PERIODS.NO_TEACHER' | translate }}</span>
 
                       }
 

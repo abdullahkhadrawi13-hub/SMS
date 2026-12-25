@@ -16,7 +16,7 @@ import {
 // and the smallest block that still fits its text.
 const PIXELS_PER_MINUTE = 0.85;
 const MIN_PERIOD_HEIGHT = 24;
-const MIN_BREAK_HEIGHT = 20;
+const MIN_BREAK_HEIGHT = 28;
 
 
 // The shape of the school day, next to the period times: each period and

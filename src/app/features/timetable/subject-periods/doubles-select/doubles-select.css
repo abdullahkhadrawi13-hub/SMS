@@ -1,0 +1,112 @@
+/* ================================
+   Periods in a row: 88 × 36px, beside the number of periods
+   The same states as periods-cell. "None" is quiet, so the few subjects
+   that have some stand out.
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  flex: none;
+
+  display: inline-block;
+
+  width: 88px;
+}
+
+select,
+.text {
+  width: 100%;
+  height: var(--h-control);
+  box-sizing: border-box;
+
+  font: 400 var(--fs-14) / 1.6 var(--font);
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--faint);
+}
+
+.text.is-set {
+  color: var(--text);
+}
+
+select {
+  appearance: none;
+
+  padding: 0 10px;
+  padding-inline-end: 26px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  outline: none;
+
+  background: var(--raised) var(--select-arrow) no-repeat;
+  background-position: right 6px center;
+  background-size: 18px;
+  color: var(--text);
+
+  cursor: pointer;
+
+  transition: border-color var(--dur), background-color var(--dur), box-shadow var(--dur);
+}
+
+/* The arrow is a background: it has no logical side */
+:host-context([dir='rtl']) select {
+  background-position: left 6px center;
+}
+
+select.is-none {
+  border-color: transparent;
+
+  background-color: transparent;
+  color: var(--faint);
+}
+
+select:hover:not(:disabled) {
+  border-color: var(--control);
+}
+
+select.is-changed {
+  border: 2px solid var(--chg);
+
+  background-color: var(--chg-bg);
+  color: var(--text);
+}
+
+select.is-invalid {
+  border: 2px solid var(--bad);
+
+  background-color: var(--bad-bg);
+}
+
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+select:disabled {
+  color: var(--faint);
+
+  cursor: progress;
+}
+
+@media (max-width: 719.98px) {
+
+  select,
+  .text {
+    height: var(--h-touch);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  select {
+    transition: none;
+  }
+
+}

@@ -129,31 +129,55 @@
 }
 
 
-/* The break between two periods */
+/* The break between two periods: the same bar as in the shape of the day */
 .periods-table .break-row td {
-  height: 36px;
-  padding-block: 0;
-
-  background: var(--raised);
-  color: var(--muted);
-
-  font-size: var(--fs-13);
+  height: auto;
+  padding: var(--sp-1) 20px;
 }
 
 .break-label {
-  display: inline-flex;
+  display: flex;
   align-items: center;
 
-  gap: var(--sp-2);
+  gap: 6px;
+
+  height: 28px;
+  padding-inline: var(--sp-3);
+
+  border-radius: var(--r-pill);
+
+  background: var(--break-bg);
+  color: var(--break-ink);
+
+  font-size: var(--fs-13);
+  font-weight: 600;
 }
 
 .break-label mat-icon {
   width: 18px;
   height: 18px;
 
-  color: var(--faint);
-
   font-size: 18px;
+}
+
+.break-length {
+  margin-inline-start: auto;
+}
+
+.periods-table .error-row td {
+  height: auto;
+}
+
+.error-row div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-1) var(--sp-3);
+
+  color: var(--bad-ink);
+
+  font-size: var(--fs-13);
 }
 
 
@@ -206,16 +230,6 @@
   cursor: progress;
 }
 
-.row-error {
-  display: block;
-
-  margin-block-start: var(--sp-1);
-
-  color: var(--bad-ink);
-
-  font-size: var(--fs-12);
-  line-height: 1.4;
-}
 
 
 /* ---------- Next ---------- */
@@ -259,6 +273,10 @@
 
   .periods-table :is(th, td):first-child {
     padding-inline-start: var(--sp-4);
+  }
+
+  .periods-table .break-row td {
+    padding-inline: var(--sp-4);
   }
 
   /* The number says enough here; the length is in the shape of the day */

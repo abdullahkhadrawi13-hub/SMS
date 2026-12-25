@@ -60,6 +60,9 @@ interface ClassRow {
   name: string;
   sectionCount: number;
   cells: DayCell[];
+
+  // Days that are not off: side by side on the phone.
+  dayCount: number;
   total: number;
 
   // The copy arrow: hidden, quiet (only on hover: the week is filled and a
@@ -176,6 +179,7 @@ export class SchoolDaysTab {
         name: this.isArabic() ? schoolClass.classNameAr : schoolClass.classNameEn,
         sectionCount: schoolClass.sections.length,
         cells,
+        dayCount: cells.filter(cell => !cell.isOff).length,
         total: values.reduce((sum, value) => sum + value, 0),
         copy: targets.length === 0
           ? 'none'

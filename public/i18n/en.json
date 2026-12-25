@@ -2666,7 +2666,9 @@
         "INCOMPLETE": "Enter the start and end times.",
         "START_AFTER_END": "The start must be before the end.",
         "OVERLAP": "Starts before period {{previous}} ends."
-      }
+      },
+      "SHIFT": "Move period {{number}} and the ones after it by {{minutes}}",
+      "SHIFT_LAST": "Move period {{number}} by {{minutes}}"
     },
     "DAY_PREVIEW": {
       "TITLE": "The school day",
@@ -2685,6 +2687,16 @@
       "NO_DAYS": "Off",
       "CELL_LABEL": "Periods of {{class}} on {{day}}",
       "COPY": "Copy to the other days",
+      "COPY_DAY": "Copy {{day}} to the other days",
+      "SHORT": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat"
+      },
       "COPY_LABEL": "{{class}}: copy {{count}} to the other days of the week",
       "SAVE_HINT": "The days of every class are saved together.",
       "ERRORS": {
@@ -2709,10 +2721,35 @@
       "MISSING": "{{count}} missing",
       "OVER": "{{count}} over",
       "WEEKLY": "Periods",
-      "DOUBLES": "Back to back",
-      "DOUBLES_NOTE": "How many times a week the section has two periods of the subject in a row. Each time counts as two. Example: 6 periods with 1 back to back = one pair + 4 single periods.",
+      "DOUBLES": "In a row",
+      "TIMES": {
+        "ZERO": "None",
+        "ONE": "Once",
+        "TWO": "Twice",
+        "FEW": "{{count}} times",
+        "MANY": "{{count}} times",
+        "OTHER": "{{count}} times"
+      },
+      "DOUBLES_HELP": {
+        "LINK": "What does “in a row” mean?",
+        "MEANING": "Two periods of the same subject, one after the other on the same day.",
+        "USE": "Good for a lesson that needs more time, like writing or a science experiment. It does not add periods, it only changes how they are placed.",
+        "EXAMPLE": "Example: a subject with 7 periods a week",
+        "NONE": {
+          "NAME": "None",
+          "TEXT": "7 single periods"
+        },
+        "ONCE": {
+          "NAME": "Once",
+          "TEXT": "2 in a row + 5 single"
+        },
+        "TWICE": {
+          "NAME": "Twice",
+          "TEXT": "2 in a row, twice + 3 single"
+        }
+      },
       "WEEKLY_LABEL": "Weekly periods of {{subject}}, section {{section}}",
-      "DOUBLES_LABEL": "Back to back, {{subject}}, section {{section}}",
+      "DOUBLES_LABEL": "Periods in a row, {{subject}}, section {{section}}",
       "NO_TEACHER": "No teacher",
       "TEACHER_INACTIVE": "{{teacher}} (inactive account)",
       "COPY": "Copy section {{section}} to the others",
@@ -2752,11 +2789,22 @@
       "MANY": "{{count}} problems",
       "OTHER": "{{count}} problems"
     },
+    "PROBLEM_STRIP": {
+      "POSITION": "Problem {{number}} of {{count}} in this tab",
+      "ONLY_ONE": "1 problem in this tab",
+      "LEFT_HERE": "Left in this tab: {{problems}}",
+      "NEXT": "Next problem",
+      "NONE_HERE": "No problems left here",
+      "LEFT_IN_TAB": "Left in {{tab}}: {{problems}}.",
+      "LEFT_OUTSIDE": "Left outside this page: {{problems}}.",
+      "ALL_DONE": "All the inputs are ready to generate.",
+      "TO_GENERATE": "Go to generate"
+    },
     "GENERATE": {
       "CHECKING": "Checking the inputs…",
       "READY": "The inputs are ready",
-      "NOT_READY": "Not ready: {{problems}}",
-      "NOT_READY_HINT": "Fix them, then generate. Warnings do not stop it.",
+      "NOT_READY": "{{problems}} to fix before generating",
+      "NOT_READY_HINT": "“Fix” opens the place of the problem. Once saved, it leaves this list.",
       "NOT_READY_HINT_READ_ONLY": "Warnings do not stop the generation.",
       "CHECK_FAILED": "The inputs could not be checked",
       "SUMMARY": "{{sections}}, {{periods}} a week, {{teachers}}.",
@@ -2786,15 +2834,17 @@
       "FIX": "Fix",
       "VIEW": "View",
       "ASSIGNMENTS": "Teacher assignments",
-      "TEACHERS_PAGE": "Teachers page",
+      "TEACHERS_TITLE": "Teachers",
+      "OTHER_PROBLEMS": "Other problems",
+      "WARNINGS": "Warnings, they do not stop the generation",
+      "OPEN_ASSIGNMENTS": "Open assignments",
+      "OPEN_TEACHERS": "Open teachers",
       "SHOW_ALL": "Show all ({{count}})",
       "SHOW_WARNINGS": "Show warnings ({{count}})",
       "HIDE_WARNINGS": "Hide warnings",
-      "WARNING": "Warning:",
-      "ERROR": "Problem:",
       "ADVICE": {
-        "NO_TIMETABLE": "Relax the inputs and try again: fewer back-to-back lessons, or move some of a busy teacher's periods to another teacher.",
-        "TIME_RAN_OUT": "Try again, ask for fewer drafts, or use fewer back-to-back lessons.",
+        "NO_TIMETABLE": "Relax the inputs and try again: fewer periods in a row, or move some of a busy teacher's periods to another teacher.",
+        "TIME_RAN_OUT": "Try again, ask for fewer drafts, or use fewer periods in a row.",
         "TRY_AGAIN": "Generate again."
       },
       "NO_DRAFTS_TITLE": "No drafts yet",
@@ -2852,7 +2902,7 @@
       "OPEN_TEACHER": "Teacher's week",
       "OPEN_SECTION": "Section's week",
       "CLEAR_MARK": "Clear the mark",
-      "BACK_TO_BACK": "Back to back",
+      "BACK_TO_BACK": "2 in a row",
       "EMPTY": {
         "DAY_ENDED": "Day ended",
         "DAY_OFF": "Off",

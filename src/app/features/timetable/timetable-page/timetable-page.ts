@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   afterRenderEffect,
   Component,
   computed,
@@ -6,6 +7,7 @@ import {
   ElementRef,
   HostListener,
   inject,
+  Injector,
   OnInit,
   signal,
   viewChild,
@@ -21,6 +23,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { TimetableProblem } from '../../../core/models/timetable';
 import { LeaveConfirmation } from '../../../core/guards/unsaved-changes-guard';
 import { Language } from '../../../core/services/language';
 import { Permissions } from '../../../core/services/permissions';
@@ -38,6 +41,8 @@ import { GenerateTab } from '../generate/generate-tab/generate-tab';
 import { PeriodTimesTab } from '../period-times/period-times-tab/period-times-tab';
 import { SchoolDaysTab } from '../school-days/school-days-tab/school-days-tab';
 import { SubjectPeriodsTab } from '../subject-periods/subject-periods-tab/subject-periods-tab';
+import { ProblemGuide } from '../shared/problem-guide';
+import { ProblemStrip } from '../shared/problem-strip/problem-strip';
 import { TimetableInputsStore } from '../shared/timetable-inputs-store';
 import { getProblemPlace, TIMETABLE_TABS, TimetableTab } from '../shared/timetable-shared';
 
@@ -71,8 +76,9 @@ import { getProblemPlace, TIMETABLE_TABS, TimetableTab } from '../shared/timetab
     SchoolDaysTab,
     SubjectPeriodsTab,
     GenerateTab,
+    ProblemStrip,
   ],
-  providers: [TimetableInputsStore],
+  providers: [TimetableInputsStore, ProblemGuide],
   templateUrl: './timetable-page.html',
   styleUrl: './timetable-page.css',
 })
@@ -84,8 +90,10 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
   private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly language = inject(Language);
   private readonly permissions = inject(Permissions);
+  private readonly injector = inject(Injector);
 
   readonly store = inject(TimetableInputsStore);
+  private readonly guide = inject(ProblemGuide);
 
   // Only the Admin can change the inputs.
   readonly canManage = this.permissions.canManageTimetable;
@@ -150,6 +158,14 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     }
 
     return errors;
+  });
+
+  // The line about the problems, above the input tabs: only after "Fix".
+  readonly stripTab = computed(() => {
+
+    const tab = this.activeTab();
+
+    return this.guide.isOn() && !this.readOnly() && tab !== 'generate' ? tab : null;
   });
 
   // The Assistant Principal cannot generate, so the last tab is the check.
@@ -228,13 +244,8 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     }
   }
 
-  // "Next" under a tab, or "Fix" beside a problem (with its class): the
-  // page starts from its top.
-  goToTab(tab: TimetableTab, classId: number | null = null): void {
-
-    if (classId !== null) {
-      this.classId.set(classId);
-    }
+  // "Next" under a tab: the page starts from its top.
+  goToTab(tab: TimetableTab): void {
 
     this.selectTab(tab);
 
@@ -242,7 +253,57 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
   }
 
 
+  // "Fix" beside a problem, or "Next problem": its tab, on its class, with
+  // the cursor in the cell to change when the problem is about one.
+  goToProblem(problem: TimetableProblem): void {
+
+    const place = getProblemPlace(problem);
+
+    if (place !== 'periods' && place !== 'days' && place !== 'subjects') {
+      return;
+    }
+
+    this.guide.open(problem);
+
+    if (place === 'subjects' && problem.classId !== null) {
+      this.classId.set(problem.classId);
+    }
+
+    this.goToTab(place);
+
+    // Once the tab and the class are on the screen.
+    afterNextRender(() => this.showProblemCell(problem), { injector: this.injector });
+  }
+
+  // The tables name their cells: data-days="class-day",
+  // data-subject="subject-section", data-section="section" (a column).
+  private showProblemCell(problem: TimetableProblem): void {
+
+    const find = (selector: string) =>
+      this.element.nativeElement.querySelector<HTMLElement>(selector);
+
+    const field = getProblemPlace(problem) === 'days'
+      ? find(problem.dayOfWeek === null
+          ? `[data-days^="${problem.classId}-"] input`
+          : `[data-days="${problem.classId}-${problem.dayOfWeek}"] input`)
+      : problem.subjectId === null
+        ? null
+        : find(`[data-subject="${problem.subjectId}-${problem.sectionId}"] input`);
+
+    if (field instanceof HTMLInputElement) {
+      field.focus();
+      field.select();
+      return;
+    }
+
+    find(`[data-section="${problem.sectionId}"]`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+
   onTermSelect(value: string): void {
+
+    this.guide.stop();
     this.store.selectTerm(Number(value));
   }
 

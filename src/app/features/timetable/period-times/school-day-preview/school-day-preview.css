@@ -63,7 +63,7 @@ h2 {
 .day {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-1);
 
   margin: 0;
   padding: 0 20px 20px;
@@ -98,11 +98,11 @@ h2 {
 }
 
 .day .break {
-  border: 1px dashed var(--control);
+  background: var(--break-bg);
+  color: var(--break-ink);
 
-  color: var(--faint);
-
-  font-size: var(--fs-12);
+  font-size: var(--fs-13);
+  font-weight: 600;
 }
 
 .waiting {

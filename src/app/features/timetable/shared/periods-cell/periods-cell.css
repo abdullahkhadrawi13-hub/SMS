@@ -12,7 +12,7 @@
 .cell-text {
   box-sizing: border-box;
 
-  width: 56px;
+  width: var(--cell-width, 56px);
   height: var(--h-control);
 
   font-size: var(--fs-14);

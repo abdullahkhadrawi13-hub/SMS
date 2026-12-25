@@ -1,0 +1,104 @@
+/* ================================
+   What "periods in a row" means
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  margin: 0 20px var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+
+  border-radius: var(--r-control);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  font-size: var(--fs-13);
+}
+
+p {
+  margin: 0;
+}
+
+.meaning {
+  font-weight: 700;
+}
+
+.example,
+dl {
+  color: var(--text);
+}
+
+.example {
+  margin-block: 10px var(--sp-1);
+
+  font-weight: 600;
+}
+
+dl {
+  display: grid;
+
+  gap: 6px;
+
+  margin: 0;
+}
+
+dl > div {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-3);
+}
+
+dt {
+  flex: none;
+
+  width: 48px;
+
+  font-weight: 600;
+}
+
+dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 2px var(--sp-3);
+
+  margin: 0;
+}
+
+/* 7 periods: 22px each, and 48px for two in a row */
+.blocks {
+  display: flex;
+
+  gap: var(--sp-1);
+
+  width: 178px;
+}
+
+.blocks > span {
+  width: 22px;
+  height: 18px;
+  box-sizing: border-box;
+
+  border: 1px solid var(--accent-ink);
+  border-radius: 4px;
+
+  background: var(--surface);
+}
+
+.blocks > .is-pair {
+  width: 48px;
+
+  background: var(--accent-ink);
+}
+
+@media (max-width: 719.98px) {
+
+  :host {
+    margin-inline: var(--sp-4);
+  }
+
+}

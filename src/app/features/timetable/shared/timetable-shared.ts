@@ -119,6 +119,24 @@ export function getPeriodError(
   return null;
 }
 
+// How late a period that overlaps the one before it must start, for itself
+// and every period after it. null: no overlap, or the day would end after
+// midnight.
+export function getShiftMinutes(periods: readonly PeriodDraft[], index: number): number | null {
+
+  if (getPeriodError(periods, index) !== 'OVERLAP') {
+    return null;
+  }
+
+  const minutes = toMinutes(periods[index - 1].end) - toMinutes(periods[index].start);
+
+  const lastEnd = Math.max(
+    ...periods.slice(index).map(p => toMinutes(p.end)).filter(end => !Number.isNaN(end))
+  );
+
+  return lastEnd + minutes <= LAST_MINUTE_OF_DAY ? minutes : null;
+}
+
 // Minutes between a period and the next one (0 = no break).
 export function getBreakAfter(periods: readonly PeriodDraft[], index: number): number {
   const next = periods[index + 1];

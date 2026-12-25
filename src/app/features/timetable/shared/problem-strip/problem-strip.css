@@ -1,0 +1,73 @@
+/* ================================
+   The problem being fixed, above an input tab
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  margin-block-end: var(--sp-4);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-3);
+
+  padding: 10px var(--sp-4);
+
+  border: 1px solid var(--bad-line);
+  border-radius: var(--r-card);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+:host(.is-done) .strip {
+  border-color: var(--ok-line);
+
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+mat-icon {
+  flex: none;
+
+  width: 20px;
+  height: 20px;
+
+  font-size: 20px;
+}
+
+.text {
+  flex: 1;
+
+  min-width: 0;
+}
+
+strong {
+  font-size: var(--fs-14);
+}
+
+p {
+  margin: 0;
+
+  font-size: var(--fs-13);
+}
+
+button {
+  flex: none;
+}
+
+@media (max-width: 719.98px) {
+
+  .strip {
+    flex-wrap: wrap;
+  }
+
+  button {
+    width: 100%;
+  }
+
+}

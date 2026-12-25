@@ -177,6 +177,14 @@
         />
       }
 
+      @if (stripTab(); as tab) {
+        <app-problem-strip
+          [tab]="tab"
+          (openProblem)="goToProblem($event)"
+          (openGenerate)="goToTab('generate')"
+        />
+      }
+
       <div [hidden]="!isActive('periods')">
         <app-period-times-tab
           [inputs]="inputs"
@@ -211,7 +219,7 @@
           [canManage]="canManage()"
           [readOnly]="readOnly()"
           [hasUnsavedInputs]="hasChanges()"
-          (openTab)="goToTab($event.tab, $event.classId)"
+          (openProblem)="goToProblem($event)"
           (jobChecked)="onJobChecked($event)"
         />
       </div>
