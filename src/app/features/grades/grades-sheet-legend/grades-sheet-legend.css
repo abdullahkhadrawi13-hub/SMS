@@ -72,7 +72,8 @@
     padding-inline: var(--sp-4);
   }
 
-  /* No keyboard on the phone */
+  /* No keyboard on the phone, and no pin beside the assessments there */
+  .legend-fixed,
   .legend-keys {
     display: none;
   }

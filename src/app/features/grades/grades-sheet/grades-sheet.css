@@ -21,7 +21,8 @@
 
   background: var(--surface);
 
-  overflow: hidden;
+  /* clip, not hidden: the phone's assessment picker sticks to the page */
+  overflow: clip;
 }
 
 
@@ -32,7 +33,28 @@
 .table-wrapper {
   width: 100%;
 
-  overflow-x: auto;
+  /* As high as the screen between the navbar and the save bar: the students
+     scroll inside it, so the header (and the sideways scrollbar) stay in
+     sight. A short list is shown whole. */
+  max-height: calc(100dvh - var(--topbar-h) - 112px);
+
+  /* Moving to a mark with the keyboard: not under the header or the
+     sticky columns */
+  scroll-padding: 80px 204px var(--sp-2) 234px;
+
+  overflow: auto;
+}
+
+/* scroll-padding has no logical shorthand: student at the start */
+:host-context([dir='rtl']) .table-wrapper {
+  scroll-padding: 80px 234px var(--sp-2) 204px;
+}
+
+/* The header: two rows that stay at the top */
+.grades-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
 }
 
 .grades-table {
@@ -454,58 +476,20 @@
 
 
 /* ---------- Phone (under 720px) ----------
-   The sheet stays a table that scrolls sideways inside its card, with
-   the student column fixed. The total and the result scroll with the
-   marks (there is no room to fix three columns), and a mark is 44px
-   high to touch. */
+   grades-sheet-phone replaces the table. The table shows only while the
+   section has no assessment yet: names, total and result. */
 
 @media (max-width: 719.98px) {
 
   .grades-table .student-col {
     width: 148px;
-    min-width: 148px;
-    max-width: 148px;
+    min-width: 0;
 
-    padding-inline: var(--sp-4) var(--sp-2);
+    padding-inline-start: var(--sp-4);
   }
 
   .student-name {
     white-space: normal;
-
-    line-height: 1.4;
-  }
-
-  .grades-table .total-col,
-  .grades-table .result-col {
-    position: static;
-  }
-
-  .mark-input,
-  .mark-text {
-    height: var(--h-touch);
-  }
-
-  /* A little more room between two marks, for the history button's
-     touch area below */
-  .mark-col {
-    min-width: 112px;
-  }
-
-  .history-button {
-    inset-inline-end: -24px;
-
-    width: 24px;
-    height: 24px;
-  }
-
-  /* 44px to touch, without a bigger icon: the area grows away from its
-     own mark (into the space before the next one) and above and below. */
-  .history-button::after {
-    content: '';
-
-    position: absolute;
-    inset-block: -10px;
-    inset-inline: 0 -20px;
   }
 
 }

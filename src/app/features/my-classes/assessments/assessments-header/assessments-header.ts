@@ -1,5 +1,10 @@
 import { Component, input } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -15,6 +20,9 @@ import { MyPlanBadge } from '../../my-classes-shared';
 @Component({
   selector: 'app-assessments-header',
   imports: [
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
     TranslatePipe,
     PageHeader,
     StatusBadge,
@@ -32,4 +40,8 @@ export class AssessmentsHeader {
 
   // null while loading, or when the page cannot show the plan.
   readonly planBadge = input<MyPlanBadge | null>(null);
+
+  // The grade sheet the "Enter grades" button opens.
+  // null = no button (loading, or marks cannot be entered yet).
+  readonly gradesAssignmentId = input<number | null>(null);
 }

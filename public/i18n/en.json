@@ -1708,6 +1708,7 @@
         "NO_COMPONENTS_MESSAGE": "The administration hasn't added any component to this subject's plan yet."
       },
       "HEADER": {
+        "ENTER_GRADES": "Enter grades",
         "TITLE": "{{subject}} Assessments",
         "FALLBACK_TITLE": "Assessments"
       },
@@ -2227,6 +2228,19 @@
     }
   },
   "GRADES": {
+    "PHONE": {
+      "ASSESSMENT": "Assessment",
+      "PREVIOUS": "Previous assessment",
+      "NEXT": "Next assessment",
+      "ENTERED": "{{entered}} of {{total}} entered",
+      "INVALID": "not valid: {{count}}",
+      "TOTAL": "Total {{total}}",
+      "TOTAL_AFTER_SAVE": "Total after saving"
+    },
+    "PASTE": {
+      "DONE": "Marks pasted: {{count}}. Check that the students are in the same order in your file, then save.",
+      "TOO_MANY": "You copied {{lines}} lines, and there are {{students}} students from this cell to the end of the sheet. The extra lines were not pasted. Check that the two lists match before you save."
+    },
     "HEADER": {
       "TITLE": "Grades",
       "SUBTITLE_TEACHER": "Enter your students' marks in the subjects you teach, and save the sheet in one go.",

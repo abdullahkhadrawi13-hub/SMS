@@ -1,0 +1,231 @@
+/* ================================
+   Grade sheet on the phone: one assessment at a time.
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+
+/* ---------- The assessment picker (sticky) ---------- */
+
+.picker {
+  position: sticky;
+
+  /* The page has 16px padding (dashboard-layout), and sticky counts from
+     inside it: this puts the picker right under the navbar. */
+  inset-block-start: calc(var(--sp-4) * -1);
+  z-index: 2;
+
+  display: grid;
+  grid-template-columns: var(--h-touch) minmax(0, 1fr) var(--h-touch);
+  align-items: center;
+  gap: var(--sp-1) var(--sp-1);
+
+  padding: var(--sp-2) var(--sp-2);
+
+  border-block-end: 1px solid var(--border);
+
+  background: var(--surface);
+}
+
+.picker select {
+  font-weight: 600;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+
+  width: var(--h-touch);
+  height: var(--h-touch);
+  padding: 0;
+
+  border: 0;
+  border-radius: var(--r-control);
+
+  background: transparent;
+  color: var(--accent-ink);
+
+  cursor: pointer;
+}
+
+.step:disabled {
+  color: var(--control);
+
+  cursor: default;
+}
+
+.entered {
+  grid-column: 1 / -1;
+
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+
+  text-align: center;
+}
+
+
+/* ---------- Students ---------- */
+
+.students {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.student {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+
+  min-height: 68px;
+  box-sizing: border-box;
+
+  padding: var(--sp-2) var(--sp-4);
+
+  border-block-end: 1px solid var(--rule);
+}
+
+.student:last-child {
+  border-block-end: 0;
+}
+
+.student-text {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.student-name {
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.student-total {
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-passed {
+  color: var(--ok-ink);
+}
+
+.result-failed {
+  color: var(--bad-ink);
+}
+
+.mark-error {
+  color: var(--bad-ink);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+
+/* ---------- Mark ----------
+   The same states as the table's cells, bigger: 80 × 44px. */
+
+.mark-input,
+.mark-text {
+  flex-shrink: 0;
+
+  box-sizing: border-box;
+
+  width: 80px;
+  height: var(--h-touch);
+
+  /* 16px: iPhone zooms the page into a smaller field */
+  font: inherit;
+  font-size: var(--fs-16);
+  font-variant-numeric: tabular-nums;
+
+  text-align: center;
+}
+
+.mark-text {
+  display: grid;
+  place-items: center;
+}
+
+.mark-text.missing {
+  color: var(--faint);
+}
+
+.mark-input {
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+
+  background: var(--surface);
+  color: var(--text);
+}
+
+.mark-input.is-saved {
+  border-color: var(--border);
+
+  background: var(--raised);
+}
+
+.mark-input.is-changed {
+  border: 2px solid var(--chg);
+
+  background: var(--chg-bg);
+}
+
+.mark-input.is-invalid {
+  border: 2px solid var(--bad);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.mark-input:focus {
+  outline: none;
+
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.mark-input:disabled {
+  color: var(--faint);
+}
+
+
+/* ---------- History ---------- */
+
+.history-button {
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  width: var(--h-touch);
+  height: var(--h-touch);
+  padding: 0;
+
+  border: 0;
+  border-radius: var(--r-control);
+
+  background: transparent;
+  color: var(--accent-ink);
+
+  cursor: pointer;
+}
+
+.history-button.edited {
+  color: var(--warn-ink);
+}

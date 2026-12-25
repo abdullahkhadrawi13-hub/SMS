@@ -15,6 +15,19 @@
     </app-status-badge>
   }
 
+  <!-- The next step after adding an assessment: this section's grade sheet -->
+  @if (gradesAssignmentId(); as assignmentId) {
+    <a
+      actions
+      mat-flat-button
+      routerLink="/grades"
+      [queryParams]="{ assignmentId }"
+    >
+      <mat-icon aria-hidden="true">edit_note</mat-icon>
+      {{ 'MY_CLASSES.ASSESSMENTS.HEADER.ENTER_GRADES' | translate }}
+    </a>
+  }
+
   @if (subjectName()) {
     <span subtitle>
       {{ className() }}

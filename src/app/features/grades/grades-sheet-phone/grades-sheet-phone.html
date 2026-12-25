@@ -1,0 +1,121 @@
+<!-- The assessment being filled: stays at the top while the list scrolls -->
+<div class="picker">
+
+  <button
+    type="button"
+    class="step"
+    [disabled]="!previous()"
+    [attr.aria-label]="'GRADES.PHONE.PREVIOUS' | translate"
+    (click)="chooseAssessment(previous()!.assessmentId)"
+  >
+    <mat-icon class="flip" aria-hidden="true">chevron_left</mat-icon>
+  </button>
+
+  <div class="field-box is-select">
+
+    <select
+      [attr.aria-label]="'GRADES.PHONE.ASSESSMENT' | translate"
+      (change)="chooseAssessment(+$any($event.target).value)"
+    >
+      @for (group of groups(); track group.componentId) {
+        <optgroup [label]="group.label">
+          @for (option of group.assessments; track option.assessmentId) {
+            <option
+              [value]="option.assessmentId"
+              [selected]="option.assessmentId === assessmentId()"
+            >{{ option.name }} · {{ 'GRADES.SHEET.TABLE.OUT_OF' | translate: { max: option.max } }}@if (option.invalid > 0) { ({{ 'GRADES.PHONE.INVALID' | translate: { count: option.invalid } }})}</option>
+          }
+        </optgroup>
+      }
+    </select>
+
+    <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+
+  </div>
+
+  <button
+    type="button"
+    class="step"
+    [disabled]="!next()"
+    [attr.aria-label]="'GRADES.PHONE.NEXT' | translate"
+    (click)="chooseAssessment(next()!.assessmentId)"
+  >
+    <mat-icon class="flip" aria-hidden="true">chevron_right</mat-icon>
+  </button>
+
+  <p class="entered">
+    {{ 'GRADES.PHONE.ENTERED' | translate: { entered: entered(), total: rows().length } }}
+  </p>
+
+</div>
+
+
+<ul class="students">
+
+  @for (row of rows(); track row.studentId) {
+
+    <li class="student">
+
+      <div class="student-text">
+        <span class="student-name">{{ row.name }}</span>
+
+        <!-- The saved total and result (they change after saving) -->
+        <span class="student-total">
+          @if (row.changed) {
+            {{ 'GRADES.PHONE.TOTAL_AFTER_SAVE' | translate }}
+          } @else {
+            {{ 'GRADES.PHONE.TOTAL' | translate: { total: row.total || '—' } }}
+            <span aria-hidden="true">·</span>
+            <span [class]="'result-' + row.result">
+              {{ row.resultKey | translate }}
+            </span>
+          }
+        </span>
+
+        @if (row.error; as error) {
+          <span class="mark-error" [id]="'phone-mark-error-' + row.studentId">
+            {{ error.key | translate: error.params }}
+          </span>
+        }
+      </div>
+
+      @if (row.hasHistory) {
+        <button
+          type="button"
+          class="history-button"
+          [class.edited]="row.edited"
+          [attr.aria-label]="((row.edited ? 'GRADES.SHEET.HISTORY.EDITED' : 'GRADES.SHEET.HISTORY.OPEN') | translate) + ': ' + row.name"
+          (click)="openHistory.emit(row.studentId)"
+        >
+          <mat-icon aria-hidden="true">history</mat-icon>
+        </button>
+      }
+
+      @if (editable()) {
+        <input
+          class="mark-input"
+          type="text"
+          inputmode="decimal"
+          enterkeyhint="next"
+          autocomplete="off"
+          [class.is-saved]="row.state === 'saved' && row.text !== ''"
+          [class.is-changed]="row.state === 'changed'"
+          [class.is-invalid]="row.state === 'invalid'"
+          [value]="row.text"
+          [disabled]="saving()"
+          [attr.aria-label]="row.name + ' - ' + current()?.name"
+          [attr.aria-invalid]="row.state === 'invalid' ? 'true' : null"
+          [attr.aria-describedby]="row.error ? 'phone-mark-error-' + row.studentId : null"
+          (input)="onMarkInput(row.studentId, $event)"
+          (paste)="markPaste.emit({ studentId: row.studentId, event: $event })"
+          (keydown.enter)="onEnter($event)"
+        />
+      } @else {
+        <span class="mark-text" [class.missing]="row.text === ''">{{ row.text || '—' }}</span>
+      }
+
+    </li>
+
+  }
+
+</ul>

@@ -4,6 +4,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   ViewContainerRef,
 } from '@angular/core';
@@ -17,7 +18,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { Language } from '../../../core/services/language';
 import { DialogHistory } from '../../../core/services/dialog-history';
@@ -39,6 +40,9 @@ import {
   markKey,
   MarkCellState,
   MarkChange,
+  parsePastedMarks,
+  PhoneAssessmentGroup,
+  PhoneSheetRow,
   SheetColumn,
   SheetColumnGroup,
   SheetNote,
@@ -47,9 +51,11 @@ import {
 import { GradeHistory } from '../grade-history/grade-history';
 import { GradeHistorySheet } from '../grade-history-sheet/grade-history-sheet';
 import { GradesSheetHead } from '../grades-sheet-head/grades-sheet-head';
+import { GradesSheetPhone } from '../grades-sheet-phone/grades-sheet-phone';
 import { GradesSheetNotes } from '../grades-sheet-notes/grades-sheet-notes';
 import { GradesSheetLegend } from '../grades-sheet-legend/grades-sheet-legend';
 import { StateCard } from '../../../shared/components/state-card/state-card';
+import { ActionResult } from '../../../shared/services/action-result';
 import { MenuBackClose } from '../../../shared/directives/menu-back-close';
 
 
@@ -67,8 +73,8 @@ interface CellError {
   params?: Record<string, string>;
 }
 
-// Phone (under 720px, like the rest of the app): the history opens as a
-// bottom sheet instead of a menu.
+// Phone (under 720px, like the rest of the app): one assessment at a time
+// instead of the table, and the history opens as a bottom sheet.
 const NARROW_SCREEN = '(max-width: 719.98px)';
 
 
@@ -82,7 +88,13 @@ const NARROW_SCREEN = '(max-width: 719.98px)';
 // it, then the total (out of 100) and the result.
 // Rows: the students actively enrolled in the section.
 // The student stays at the start and the total and result at the end
-// while the assessments scroll sideways.
+// while the assessments scroll sideways, and the header stays at the top
+// while the students scroll.
+// On the phone the table is replaced by grades-sheet-phone: one assessment
+// at a time, chosen at its top, with the same cells.
+//
+// Paste: a column (or a block) copied from Excel fills the marks from the
+// cell it is pasted in, downwards.
 //
 // The total and the result come from the backend (saved marks only):
 // they change after "Save sheet", not while typing. A student with unsaved
@@ -110,6 +122,7 @@ const NARROW_SCREEN = '(max-width: 719.98px)';
     GradesSheetHead,
     GradesSheetNotes,
     GradesSheetLegend,
+    GradesSheetPhone,
   ],
   templateUrl: './grades-sheet.html',
   styleUrl: './grades-sheet.css',
@@ -126,7 +139,10 @@ export class GradesSheet {
 
   private readonly breakpointObserver = inject(BreakpointObserver);
 
-  // true on a narrow screen: the history opens as a bottom sheet.
+  private readonly translate = inject(TranslateService);
+  private readonly actionResult = inject(ActionResult);
+
+  // true on a narrow screen: grades-sheet-phone, history in a bottom sheet.
   readonly isNarrow = toSignal(
     this.breakpointObserver
       .observe(NARROW_SCREEN)
@@ -471,6 +487,136 @@ export class GradesSheet {
 
 
   // =========================
+  // Phone: one assessment at a time
+  // =========================
+
+  private readonly columns = computed(
+    () => this.groups().flatMap(group => group.assessments)
+  );
+
+  // The chosen assessment. A new sheet starts at the first assessment that
+  // still has missing marks; a save of the same sheet keeps the choice.
+  readonly phoneAssessmentId = linkedSignal<
+    { assignmentId: number | null; columns: SheetColumn[] },
+    number | null
+  >({
+    source: () => ({
+      assignmentId: this.sheet()?.teacherAssignmentId ?? null,
+      columns: this.columns(),
+    }),
+
+    computation: ({ assignmentId, columns }, previous) => {
+
+      const kept = previous?.source.assignmentId === assignmentId
+        && columns.some(c => c.assessment.assessmentId === previous.value);
+
+      if (kept) {
+        return previous.value;
+      }
+
+      const unfinished = columns.find(column =>
+        this.rows().some(row => (row.savedMarks.get(column.assessment.assessmentId) ?? null) === null)
+      );
+
+      return (unfinished ?? columns[0])?.assessment.assessmentId ?? null;
+    },
+  });
+
+  private readonly phoneColumn = computed(
+    () => this.columns().find(
+      c => c.assessment.assessmentId === this.phoneAssessmentId()
+    ) ?? null
+  );
+
+  readonly phoneGroups = computed<PhoneAssessmentGroup[]>(() =>
+    this.groups()
+      .filter(group => group.assessments.length > 0)
+      .map(group => ({
+        componentId: group.component.subjectPlanComponentId,
+        label: `${group.name} ${formatNumber(group.component.weight)}%`,
+        assessments: group.assessments.map(column => ({
+          assessmentId: column.assessment.assessmentId,
+          name: column.name,
+          max: formatNumber(column.assessment.maxMark),
+          invalid: this.rows()
+            .filter(row => this.cellState(row, column) === 'invalid')
+            .length,
+        })),
+      }))
+  );
+
+  readonly phoneRows = computed<PhoneSheetRow[]>(() => {
+
+    const column = this.phoneColumn();
+
+    if (!column) {
+      return [];
+    }
+
+    return this.rows().map(row => {
+
+      const result = row.student.isPassed === true
+        ? 'passed'
+        : row.student.isPassed === false ? 'failed' : 'incomplete';
+
+      return {
+        studentId: row.student.studentId,
+        name: row.name,
+
+        text: this.cellText(row, column),
+        state: this.cellState(row, column),
+        error: this.cellError(row, column),
+
+        hasHistory: this.historyCell(row, column) !== null,
+        edited: this.historyCell(row, column)?.isEdited ?? false,
+
+        total: formatNumber(row.student.total),
+        result,
+        resultKey: `GRADES.SHEET.RESULT.${result.toUpperCase()}`,
+        changed: this.hasChanges(row),
+      };
+    });
+  });
+
+  onPhoneInput(studentId: number, text: string): void {
+
+    const column = this.phoneColumn();
+
+    if (column) {
+      this.markChange.emit({
+        studentId,
+        assessmentId: column.assessment.assessmentId,
+        text,
+      });
+    }
+  }
+
+  onPhonePaste(studentId: number, event: ClipboardEvent): void {
+
+    const row = this.findRow(studentId);
+    const column = this.phoneColumn();
+
+    if (row && column) {
+      this.onPaste(row, column, event);
+    }
+  }
+
+  openPhoneHistory(studentId: number): void {
+
+    const row = this.findRow(studentId);
+    const column = this.phoneColumn();
+
+    if (row && column) {
+      this.openHistory(row, column);
+    }
+  }
+
+  private findRow(studentId: number): SheetRow | undefined {
+    return this.rows().find(row => row.student.studentId === studentId);
+  }
+
+
+  // =========================
   // A mark's history
   // =========================
 
@@ -533,6 +679,58 @@ export class GradesSheet {
       assessmentId: column.assessment.assessmentId,
       text: (event.target as HTMLInputElement).value,
     });
+  }
+
+
+  // A column or a block copied from Excel: the first value goes to this cell,
+  // the next lines to the students under it, the next columns to the next
+  // assessments. An empty value leaves its cell as it is. The marks are only
+  // typed (yellow or red), so they are checked before they are saved.
+  onPaste(row: SheetRow, column: SheetColumn, event: ClipboardEvent): void {
+
+    const lines = parsePastedMarks(event.clipboardData?.getData('text/plain') ?? '');
+
+    if (!lines) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const rows = this.rows().slice(this.rows().indexOf(row));
+    const columns = this.columns().slice(this.columns().indexOf(column));
+
+    let count = 0;
+
+    lines.slice(0, rows.length).forEach((values, r) =>
+      values.slice(0, columns.length).forEach((text, c) => {
+
+        if (text === '') {
+          return;
+        }
+
+        count++;
+
+        this.markChange.emit({
+          studentId: rows[r].student.studentId,
+          assessmentId: columns[c].assessment.assessmentId,
+          text,
+        });
+      })
+    );
+
+    // More lines than students: the two lists are probably not the same,
+    // so this is said in a dialog, not in a message that goes away.
+    if (lines.length > rows.length) {
+      this.actionResult.show(
+        'warning',
+        this.translate.instant('GRADES.PASTE.TOO_MANY', { lines: lines.length, students: rows.length })
+      );
+    } else {
+      this.actionResult.show(
+        'success',
+        this.translate.instant('GRADES.PASTE.DONE', { count })
+      );
+    }
   }
 
 

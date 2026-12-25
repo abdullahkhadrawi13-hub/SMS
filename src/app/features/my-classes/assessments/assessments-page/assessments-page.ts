@@ -158,6 +158,15 @@ export class AssessmentsPage implements OnInit {
   });
 
 
+  // "Enter grades" shows when there is something to fill: the plan's weights
+  // add up to 100 and the section has at least one assessment.
+  readonly gradesAssignmentId = computed(() =>
+    this.plan()?.isComplete && this.assessments().length > 0
+      ? this.assignment()?.teacherAssignmentId ?? null
+      : null
+  );
+
+
   // =========================
   // Components and their assessments
   // =========================

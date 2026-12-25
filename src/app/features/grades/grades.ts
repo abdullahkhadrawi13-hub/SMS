@@ -87,6 +87,50 @@ export interface GradeHistoryTarget {
 }
 
 
+// =====================================================
+// The sheet on the phone (one assessment at a time)
+// =====================================================
+
+// The choices of the picker: a plan component with its assessments.
+export interface PhoneAssessmentGroup {
+  componentId: number;
+
+  // "Quizzes 20%"
+  label: string;
+
+  assessments: PhoneAssessment[];
+}
+
+export interface PhoneAssessment {
+  assessmentId: number;
+  name: string;
+  max: string;
+
+  // Typed marks of this assessment that cannot be saved.
+  invalid: number;
+}
+
+// One student with their mark in the chosen assessment.
+export interface PhoneSheetRow {
+  studentId: number;
+  name: string;
+
+  text: string;
+  state: MarkCellState;
+  error: { key: string; params?: Record<string, string> } | null;
+
+  hasHistory: boolean;
+  edited: boolean;
+
+  // Saved total ('' = none yet) and result.
+  // changed: the student has unsaved marks, so they come back after saving.
+  total: string;
+  result: 'passed' | 'failed' | 'incomplete';
+  resultKey: string;
+  changed: boolean;
+}
+
+
 // The counters above the sheet (from the saved results of the backend).
 export interface GradesSheetCounts {
   total: number;
@@ -178,6 +222,24 @@ export function parseMark(text: string, maxMark: number): number | null {
   const value = Number(normalized);
 
   return value >= 0 && value <= maxMark ? value : NaN;
+}
+
+
+// Marks copied from Excel or another table: one line per student, and a tab
+// between two assessments. null = one single value, a normal paste.
+export function parsePastedMarks(text: string): string[][] | null {
+
+  const lines = text
+    .replace(/\r\n?/g, '\n')
+    // Excel ends the copied cells with a new line
+    .replace(/\n$/, '')
+    .split('\n');
+
+  if (lines.length === 1 && !lines[0].includes('\t')) {
+    return null;
+  }
+
+  return lines.map(line => line.split('\t').map(value => value.trim()));
 }
 
 

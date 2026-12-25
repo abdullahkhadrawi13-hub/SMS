@@ -475,7 +475,7 @@ html {
 /* Over the unsaved-changes bar, never on its buttons: the next sheet can be
    ready to save while the message of the last one is still shown. */
 body:has(app-save-bar) .mat-mdc-snack-bar-container.success-toast {
-  margin-block-end: 96px;
+  margin-block-end: 120px;
 }
 
 @media (max-width: 719.98px) {
