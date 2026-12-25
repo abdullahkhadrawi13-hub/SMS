@@ -1,5 +1,6 @@
 const sections = require('../data/sections');
 const schoolClasses = require('../data/school-classes');
+const students = require('../data/students');
 
 
 function sendJson(res, statusCode, body) {
@@ -43,6 +44,26 @@ function getSectionSimpleDto(section) {
     classId: section.classId,
     sectionAr: section.sectionAr,
     sectionEn: section.sectionEn,
+    isActive: section.isActive
+  };
+}
+
+
+// An item of GET /api/Sections, with the number of active students
+// (a graduated student is not in a section any more).
+function getSectionListDto(section) {
+  return {
+    sectionId: section.sectionId,
+    classId: section.classId,
+    classNameAr: section.classNameAr,
+    classNameEn: section.classNameEn,
+    sectionAr: section.sectionAr,
+    sectionEn: section.sectionEn,
+    studentCount: students.filter(student =>
+      student.sectionId === section.sectionId &&
+      student.isActive &&
+      student.studentStatus !== 2
+    ).length,
     isActive: section.isActive
   };
 }
@@ -250,12 +271,6 @@ function sectionsRoutes(req, res) {
     );
 
 
-    const academicYearId =
-      url.searchParams.get('academicYearId');
-
-    const academicTermId =
-      url.searchParams.get('academicTermId');
-
     const classId =
       url.searchParams.get('classId');
 
@@ -269,28 +284,10 @@ function sectionsRoutes(req, res) {
     let filteredSections = [...sections];
 
 
-    // Academic Year
-    if (academicYearId !== null) {
-
-      filteredSections =
-        filteredSections.filter(
-          section =>
-            section.academicYearId ===
-            Number(academicYearId)
-        );
-    }
-
-
-    // Academic Term
-    if (academicTermId !== null) {
-
-      filteredSections =
-        filteredSections.filter(
-          section =>
-            section.academicTermId ===
-            Number(academicTermId)
-        );
-    }
+    // academicYearId and academicTermId never hide a section: the API lists
+    // every section, and the term is only the one the students are counted
+    // in. The mock has one placement per student, so the count is the same
+    // in every term.
 
 
     // Class
@@ -347,7 +344,7 @@ function sectionsRoutes(req, res) {
       filteredSections.slice(
         startIndex,
         startIndex + pageSize
-      );
+      ).map(getSectionListDto);
 
 
     sendJson(res, 200, {
@@ -480,13 +477,7 @@ function sectionsRoutes(req, res) {
 
           sectionEn,
 
-          studentCount: 0,
-
-          isActive: true,
-
-          academicYearId: 1,
-
-          academicTermId: 1
+          isActive: true
         };
 
 

@@ -6,7 +6,7 @@
 // Every change made through the mock API (saving the grade sheet) is lost
 // when the mock server is restarted.
 //
-// The list starts empty. Some marks are added by the route the first time
+// The list starts empty. The marks are added by the route the first time
 // a grade sheet is read (routes/student-grades.routes.js, SEED), because the
 // fixed assessments (first exam, final exam) are created there from the plan
 // and their ids are not known before.

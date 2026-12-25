@@ -16,6 +16,12 @@
 // - Student 7 is graduated (studentStatus 2), student 13 is graduated
 //   and deactivated.
 // - Parent 5 is deactivated and has no children.
+// - Parents 15 and more: made from the students' names (end of the file).
+//   Some have two children, and about 1 student in 6 has no parent at all
+//   (to see "no linked parent" in the absentees tab).
+
+const { exampleNumber, examplePick } = require('./example-values');
+const students = require('./students');
 
 const NAME_PARTS = {
   ar: ['محمود', 'سامر', 'وليد', 'عمر', 'باسل', 'زياد', 'فادي', 'رامي'],
@@ -52,14 +58,14 @@ const parents = [
     userId: 201,
 
     firstNameAr: 'خالد',
-    fatherNameAr: 'أحمد',
-    grandFatherNameAr: 'علي',
-    familyNameAr: 'الخطيب',
+    fatherNameAr: 'محمود',
+    grandFatherNameAr: 'سعيد',
+    familyNameAr: 'علي',
 
     firstNameEn: 'Khaled',
-    fatherNameEn: 'Ahmad',
-    grandFatherNameEn: 'Ali',
-    familyNameEn: 'Al-Khatib',
+    fatherNameEn: 'Mahmoud',
+    grandFatherNameEn: 'Saeed',
+    familyNameEn: 'Ali',
 
     loginId: 'khaled.k',
     phoneNumber: '0792222333',
@@ -218,6 +224,103 @@ for (let i = 0; i < NAME_PARTS.ar.length; i++) {
     studentId: 20 + i,
     relationship: 0
   });
+}
+
+
+// =====================================================
+// Parents of the other students (parents 15 and more)
+// =====================================================
+//
+// The father takes his name from the student's own names, so students with
+// the same father, grandfather and family name share one father account.
+// About 1 student in 6 stays without a parent, and about half of the
+// others have a mother too.
+
+const MOTHER_NAMES = [
+  ['هناء', 'Hanaa'], ['سميرة', 'Samira'], ['عبير', 'Abeer'], ['رانيا', 'Rania'],
+  ['أمل', 'Amal'], ['نسرين', 'Nisreen'], ['سوسن', 'Sawsan'], ['ختام', 'Khitam']
+];
+
+// "father|grandfather|family" → { fatherId, motherId } (null = no account)
+const families = new Map();
+
+function addParent(names) {
+
+  const parentId = parents.length + 1;
+
+  parents.push({
+    parentId,
+    userId: 200 + parentId,
+
+    firstNameAr: names[0][0],
+    fatherNameAr: names[1][0],
+    grandFatherNameAr: names[2][0],
+    familyNameAr: names[3][0],
+
+    firstNameEn: names[0][1],
+    fatherNameEn: names[1][1],
+    grandFatherNameEn: names[2][1],
+    familyNameEn: names[3][1],
+
+    loginId: `parent${String(parentId).padStart(3, '0')}`,
+    phoneNumber: `07755${String(parentId).padStart(5, '0')}`,
+
+    isActive: true,
+    mustChangePassword: false,
+
+    role: 4
+  });
+
+  return parentId;
+}
+
+function addFamily(student, key) {
+
+  if (exampleNumber('no parent', key) < 1 / 6) {
+    return { fatherId: null, motherId: null };
+  }
+
+  const father = [student.fatherNameAr, student.fatherNameEn];
+  const grandFather = [student.grandFatherNameAr, student.grandFatherNameEn];
+  const family = [student.familyNameAr, student.familyNameEn];
+
+  const fatherId = addParent([father, grandFather, ['سالم', 'Salem'], family]);
+
+  const motherId = exampleNumber('mother', key) < 0.5
+    ? addParent([
+        examplePick(MOTHER_NAMES, 'mother name', key),
+        ['يوسف', 'Yousef'],
+        ['حسين', 'Hussein'],
+        family
+      ])
+    : null;
+
+  return { fatherId, motherId };
+}
+
+const linkedStudents = new Set(parentStudents.map(link => link.studentId));
+
+for (const student of students) {
+
+  if (linkedStudents.has(student.studentId)) {
+    continue;
+  }
+
+  const key = [student.fatherNameEn, student.grandFatherNameEn, student.familyNameEn].join('|');
+
+  if (!families.has(key)) {
+    families.set(key, addFamily(student, key));
+  }
+
+  const { fatherId, motherId } = families.get(key);
+
+  if (fatherId) {
+    parentStudents.push({ parentId: fatherId, studentId: student.studentId, relationship: 0 });
+  }
+
+  if (motherId) {
+    parentStudents.push({ parentId: motherId, studentId: student.studentId, relationship: 1 });
+  }
 }
 
 

@@ -13,6 +13,7 @@ const academicYears = require('../data/academic-years');
 const { parents, parentStudents } = require('../data/parents');
 
 const { syncWithPlan } = require('./assessments.routes');
+const { exampleNumber } = require('../data/example-values');
 
 
 // =====================================================
@@ -92,6 +93,10 @@ const BULK_LIMIT = 2000;
 //   Type the missing marks and save to see the totals.
 // - Arabic · Class 1 / B: every mark exists → totals, one student fails.
 // - Arabic · Class 2 / A: no quizzes yet → "No assessment yet" column.
+// The other students and sections get example marks (seedOtherMarks):
+// - Current term: everything but the final exam, and a few missing marks.
+//   Class 4 has no marks at all.
+// - Terms 3 and 4 (closed): every mark, so every student has a total.
 // As "admin": Science · Class 1 / A (plan 80 of 100) → read-only sheet.
 // As "assistant": any sheet is view only.
 //
@@ -462,6 +467,86 @@ function seedSection(item) {
 }
 
 
+// The example mark of a student: strong and weak students, in steps of 0.5.
+// null = no mark: about 1 in 30, only when canBeMissing is true.
+function exampleMark(studentId, assignment, assessment, canBeMissing) {
+
+  const keys = [studentId, assignment.academicTermId, assignment.subjectId, assessment.nameEn];
+
+  if (canBeMissing && exampleNumber('missing', ...keys) < 1 / 30) {
+    return null;
+  }
+
+  const level = 0.45 + 0.5 * exampleNumber('level', studentId);
+  const change = 0.3 * (exampleNumber('mark', ...keys) - 0.5);
+  const share = Math.min(1, Math.max(0.1, level + change));
+
+  return Math.round(share * assessment.maxMark * 2) / 2;
+}
+
+
+// Marks for everyone who has none after SEED. A section of SEED gets marks
+// only in the assessments written there, so it still shows what SEED says.
+function seedOtherMarks() {
+
+  const key = (studentId, assessmentId) => `${studentId}-${assessmentId}`;
+  const existing = new Set(studentGrades.map(g => key(g.studentId, g.assessmentId)));
+
+  let nextId = nextGradeId();
+
+  for (const assignment of teacherAssignments) {
+
+    const plan = findPlan(assignment);
+
+    // plan.hasGrades: which plans have marks (data/subject-plans.js).
+    if (!plan || !plan.hasGrades || !canEnterGrades(plan)) {
+      continue;
+    }
+
+    const isCurrent = assignment.academicTermId === CURRENT_TERM;
+    const term = academicTerms.find(t => t.academicTermId === assignment.academicTermId);
+    const teacher = teachers.find(t => t.teacherId === assignment.teacherId);
+
+    const item = isCurrent && SEED.find(s =>
+      !s.termId &&
+      s.sectionId === assignment.sectionId &&
+      s.subjectId === assignment.subjectId
+    );
+
+    const list = sectionAssessments(assignment, plan).filter(a =>
+      item ? a.nameEn in item.marks : !isCurrent || a.nameEn !== 'Final exam'
+    );
+
+    for (const student of enrolledStudents(assignment)) {
+      for (const assessment of list) {
+
+        const mark = existing.has(key(student.studentId, assessment.assessmentId))
+          ? null
+          : exampleMark(student.studentId, assignment, assessment, isCurrent && !item);
+
+        if (mark === null) {
+          continue;
+        }
+
+        studentGrades.push({
+          studentGradeId: nextId++,
+          studentId: student.studentId,
+          assessmentId: assessment.assessmentId,
+          mark,
+          recordedByUserId: teacher.userId,
+          recordedAt: isCurrent ? '2026-12-10T08:30:00' : `${term.endDate.slice(0, 10)}T08:30:00`,
+          editedByUserId: null,
+          editedAt: null,
+          changes: []
+        });
+
+        markHasMarks(assessment, plan);
+      }
+    }
+  }
+}
+
+
 // Adds the SEED marks once, then the SEED_EDITS history.
 //
 // Every stored mark also keeps its history (only the mock stores it there):
@@ -514,6 +599,8 @@ function seedOnce() {
       });
     }
   }
+
+  seedOtherMarks();
 
   for (const edit of SEED_EDITS) {
 

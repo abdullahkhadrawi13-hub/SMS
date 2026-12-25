@@ -261,10 +261,12 @@ function validateDate(res, date) {
 }
 
 
+// A graduated student (studentStatus 2) is not in a section any more.
 function getSectionStudents(sectionId) {
   return students.filter(
     student =>
       student.sectionId === sectionId &&
+      student.studentStatus !== 2 &&
       student.isActive === true
   );
 }

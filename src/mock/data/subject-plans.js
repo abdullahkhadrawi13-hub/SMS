@@ -36,10 +36,11 @@
 
 
 // Term 5 is the current term (First Term 2026/2027, data/academic-terms.js),
-// term 4 is the one before it (Second Term 2025/2026).
+// terms 3 and 4 are the two terms of the year before (2025/2026, closed).
 // Term 6 (the next term) has no plans: try "Copy from an earlier term" into it.
 const CURRENT_TERM = 5;
-const PREVIOUS_TERM = 4;
+const TERM_4 = 4;
+const TERM_3 = 3;
 
 
 // Components: [ nameAr, nameEn, weight, teacherAddsAssessments, maxMark ]
@@ -75,44 +76,95 @@ const TEMPLATES = {
 
 
 // One row per plan:
-// [ academicTermId, classId, subjectId, passingMark, isLocked, hasGrades, template ]
+// [ academicTermId, classId, subjectId, passingMark, hasGrades, template ]
+// hasGrades: the sections have marks (routes/student-grades.routes.js adds
+// them), and the first mark locks the plan. So hasGrades = isLocked here.
 //
-// Things to try (current term, Class 1):
-// - Arabic: locked, with marks (unlock it, then try deleting a component).
-// - Science: 80 of 100 (incomplete).
-// - Computer: a plan with no teacher in Section A ("no teacher" line).
-// - Physical Education: no plan at all (dashed card + "Create plan").
+// Things to try (current term):
+// - Class 1: Arabic is locked, with marks (unlock it, then try deleting a
+//   component). Science is 80 of 100 (incomplete). Computer has no teacher.
+//   Physical Education has no plan at all (dashed card + "Create plan").
+// - Class 4: no marks yet, so its plans are open and can be changed.
 // - Vocational Education is inactive, so it never shows.
 const rows = [
 
   // ===== Current term: Class 1 =====
-  [CURRENT_TERM, 1, 1, 50, true, true, 'standard'],     // Arabic
-  [CURRENT_TERM, 1, 2, 50, false, false, 'standard'],   // English
-  [CURRENT_TERM, 1, 3, 50, false, false, 'math'],       // Mathematics
-  [CURRENT_TERM, 1, 4, 50, false, false, 'incomplete'], // Science
-  [CURRENT_TERM, 1, 5, 50, false, false, 'recitation'], // Islamic Education
-  [CURRENT_TERM, 1, 6, 50, false, false, 'standard'],   // Social Studies
-  [CURRENT_TERM, 1, 7, 60, false, false, 'standard'],   // Art
-  [CURRENT_TERM, 1, 8, 50, false, false, 'standard'],   // Computer (no teacher yet)
+  [CURRENT_TERM, 1, 1, 50, true, 'standard'],     // Arabic
+  [CURRENT_TERM, 1, 2, 50, true, 'standard'],     // English
+  [CURRENT_TERM, 1, 3, 50, true, 'math'],         // Mathematics
+  [CURRENT_TERM, 1, 4, 50, false, 'incomplete'],  // Science
+  [CURRENT_TERM, 1, 5, 50, true, 'recitation'],   // Islamic Education
+  [CURRENT_TERM, 1, 6, 50, true, 'standard'],     // Social Studies
+  [CURRENT_TERM, 1, 7, 60, true, 'standard'],     // Art
+  [CURRENT_TERM, 1, 8, 50, false, 'standard'],    // Computer (no teacher)
 
   // ===== Current term: Class 2 =====
-  [CURRENT_TERM, 2, 1, 50, false, false, 'standard'],
-  [CURRENT_TERM, 2, 2, 50, true, true, 'standard'],
-  [CURRENT_TERM, 2, 3, 50, false, false, 'math'],
-  [CURRENT_TERM, 2, 4, 50, false, false, 'standard'],
-  [CURRENT_TERM, 2, 5, 50, false, false, 'recitation'],
+  [CURRENT_TERM, 2, 1, 50, true, 'standard'],
+  [CURRENT_TERM, 2, 2, 50, true, 'standard'],
+  [CURRENT_TERM, 2, 3, 50, true, 'math'],
+  [CURRENT_TERM, 2, 4, 50, true, 'standard'],
+  [CURRENT_TERM, 2, 5, 50, true, 'recitation'],
+  [CURRENT_TERM, 2, 7, 50, true, 'standard'],
+  [CURRENT_TERM, 2, 9, 50, true, 'standard'],     // Physical Education
 
   // ===== Current term: Class 3 =====
-  [CURRENT_TERM, 3, 1, 50, false, false, 'standard'],
-  [CURRENT_TERM, 3, 2, 50, false, false, 'standard'],
-  [CURRENT_TERM, 3, 3, 55, false, false, 'math'],
-  [CURRENT_TERM, 3, 8, 50, false, false, 'standard'],
-  [CURRENT_TERM, 3, 9, 50, false, false, 'standard'],
+  [CURRENT_TERM, 3, 1, 50, true, 'standard'],
+  [CURRENT_TERM, 3, 2, 50, true, 'standard'],
+  [CURRENT_TERM, 3, 3, 55, true, 'math'],
+  [CURRENT_TERM, 3, 4, 50, true, 'standard'],
+  [CURRENT_TERM, 3, 5, 50, true, 'recitation'],
+  [CURRENT_TERM, 3, 6, 50, true, 'standard'],
+  [CURRENT_TERM, 3, 8, 50, true, 'standard'],
+  [CURRENT_TERM, 3, 9, 50, true, 'standard'],
 
-  // ===== Previous term: Class 1 =====
-  [PREVIOUS_TERM, 1, 1, 50, true, true, 'standard'],
-  [PREVIOUS_TERM, 1, 3, 50, true, true, 'math'],
-  [PREVIOUS_TERM, 1, 4, 50, true, true, 'standard']
+  // ===== Current term: Class 4 (no marks yet) =====
+  [CURRENT_TERM, 4, 1, 50, false, 'standard'],
+  [CURRENT_TERM, 4, 2, 50, false, 'standard'],
+  [CURRENT_TERM, 4, 3, 50, false, 'math'],
+  [CURRENT_TERM, 4, 4, 50, false, 'standard'],
+  [CURRENT_TERM, 4, 5, 50, false, 'recitation'],
+  [CURRENT_TERM, 4, 6, 50, false, 'standard'],
+  [CURRENT_TERM, 4, 7, 50, false, 'standard'],
+  [CURRENT_TERM, 4, 9, 50, false, 'standard'],
+
+  // ===== Current term: Class 5 =====
+  [CURRENT_TERM, 5, 1, 50, true, 'standard'],
+  [CURRENT_TERM, 5, 2, 50, true, 'standard'],
+  [CURRENT_TERM, 5, 3, 50, true, 'math'],
+  [CURRENT_TERM, 5, 4, 50, true, 'standard'],
+  [CURRENT_TERM, 5, 5, 50, true, 'recitation'],
+  [CURRENT_TERM, 5, 6, 50, true, 'standard'],
+  [CURRENT_TERM, 5, 7, 50, true, 'standard'],
+  [CURRENT_TERM, 5, 8, 50, true, 'standard'],
+  [CURRENT_TERM, 5, 9, 50, true, 'standard'],
+
+  // ===== Current term: Class 6 =====
+  [CURRENT_TERM, 6, 1, 50, true, 'standard'],
+  [CURRENT_TERM, 6, 2, 50, true, 'standard'],
+  [CURRENT_TERM, 6, 3, 50, true, 'math'],
+  [CURRENT_TERM, 6, 4, 50, true, 'standard'],
+  [CURRENT_TERM, 6, 5, 50, true, 'recitation'],
+  [CURRENT_TERM, 6, 6, 50, true, 'standard'],
+  [CURRENT_TERM, 6, 7, 50, true, 'standard'],
+  [CURRENT_TERM, 6, 8, 50, true, 'standard'],
+  [CURRENT_TERM, 6, 9, 50, true, 'standard'],
+
+  // ===== Term 4: Class 1 =====
+  [TERM_4, 1, 1, 50, true, 'standard'],
+  [TERM_4, 1, 3, 50, true, 'math'],
+  [TERM_4, 1, 4, 50, true, 'standard'],
+
+  // ===== Term 3: Classes 1 and 2 =====
+  [TERM_3, 1, 1, 50, true, 'standard'],
+  [TERM_3, 1, 3, 50, true, 'math'],
+  [TERM_3, 1, 4, 50, true, 'standard'],
+  [TERM_3, 1, 6, 50, true, 'standard'],
+  [TERM_3, 1, 7, 50, true, 'standard'],
+  [TERM_3, 2, 1, 50, true, 'standard'],
+  [TERM_3, 2, 2, 50, true, 'standard'],
+  [TERM_3, 2, 3, 50, true, 'math'],
+  [TERM_3, 2, 4, 50, true, 'standard'],
+  [TERM_3, 2, 5, 50, true, 'recitation']
 ];
 
 
@@ -120,7 +172,7 @@ let nextComponentId = 1;
 
 const subjectPlans = rows.map((row, index) => {
 
-  const [termId, classId, subjectId, passingMark, isLocked, hasGrades, template] = row;
+  const [termId, classId, subjectId, passingMark, hasGrades, template] = row;
 
   return {
     subjectPlanId: index + 1,
@@ -128,7 +180,7 @@ const subjectPlans = rows.map((row, index) => {
     classId,
     subjectId,
     passingMark,
-    isLocked,
+    isLocked: hasGrades,
     hasGrades,
     components: TEMPLATES[template].map((c, i) => ({
       subjectPlanComponentId: nextComponentId++,
@@ -138,8 +190,10 @@ const subjectPlans = rows.map((row, index) => {
       teacherAddsAssessments: c[3],
       maxMark: c[4],
       order: i + 1,
-      // A plan with marks: its first two components have marks.
-      hasMarks: hasGrades && i < 2
+      // A plan with marks: every component has marks, but not the final
+      // exam (the last one) in the current term.
+      hasMarks: hasGrades &&
+        (termId !== CURRENT_TERM || i < TEMPLATES[template].length - 1)
     }))
   };
 });

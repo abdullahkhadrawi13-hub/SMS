@@ -26,11 +26,21 @@
 //     recorded and an edited day, plus the whole of the earlier term 4.
 //   - student 8 (the parent's other child): the current term, all present.
 //   - student 7 (graduated, shown to the parent): term 4 only.
+//   - every other active student: the current term, absent about 1 day in 25.
+// On the last school day before today, to see every state of the daily
+// summary: Class 2 / B is not recorded, and Class 3 / C is recorded for its
+// first 6 students only.
 // SEED_HISTORY = false starts with no records at all, as before.
 
 const SEED_HISTORY = true;
 
 const academicTerms = require('./academic-terms');
+const sections = require('./sections');
+const students = require('./students');
+const { exampleNumber } = require('./example-values');
+
+// The days nobody recorded in Class 1 / A (positions, see seedHistory).
+const UNRECORDED_IN_SECTION_1 = [11, -3];
 
 const attendanceRecords = [];
 
@@ -52,8 +62,9 @@ function seedHistory() {
 
   // The numbers are positions among the term's school days (1 = the first).
   if (current) {
-    addTerm(2, current, yesterday, { absent: [6, 15, 24], unrecorded: [11, -3], edited: [9] });
+    addTerm(2, current, yesterday, { absent: [6, 15, 24], unrecorded: UNRECORDED_IN_SECTION_1, edited: [9] });
     addTerm(8, current, yesterday, {});
+    addOtherStudents(current, yesterday);
   }
 
   if (term4) {
@@ -68,6 +79,37 @@ function seedHistory() {
   attendanceRecords.forEach((record, index) => {
     record.attendanceId = index + 1;
   });
+}
+
+// The current term of every other student, section by section.
+function addOtherStudents(term, lastDay) {
+
+  const days = schoolDays(term, lastDay);
+
+  for (const { sectionId } of sections.filter(s => s.isActive)) {
+
+    const sectionStudents = students.filter(s =>
+      s.sectionId === sectionId && s.isActive && s.studentStatus !== 2
+    );
+
+    sectionStudents.forEach((student, index) => {
+
+      if (student.studentId === 2 || student.studentId === 8) {
+        return;
+      }
+
+      const absent = days.flatMap((date, i) =>
+        exampleNumber('absent', student.studentId, date) < 0.04 ? [i + 1] : []
+      );
+
+      const skipLastDay = sectionId === 5 || (sectionId === 9 && index >= 6);
+
+      addTerm(student.studentId, term, lastDay, {
+        absent,
+        unrecorded: sectionId === 1 ? UNRECORDED_IN_SECTION_1 : skipLastDay ? [-1] : []
+      });
+    });
+  }
 }
 
 // One student, one term. Negative positions count from the end

@@ -92,6 +92,8 @@ function teacherAssignment(classId, sectionId, subjectId) {
 // - Class 1 / Section B / Arabic: one quiz, no marks.
 // - Class 1 / Section A / Islamic Education: "Recitation" with one assessment.
 // - Class 2 / Section A / Arabic: no quizzes yet (empty open component).
+// The other sections get two assessments under every open component
+// (end of the file). The ones of class 4 have no marks yet.
 const rows = [
   [1, 1, 1, 'كويز 1', 'Quiz 1', 10, true],
   [1, 1, 1, 'كويز 2', 'Quiz 2', 5, true],
@@ -105,16 +107,7 @@ const rows = [
 
 const assessments = [];
 
-for (const row of rows) {
-
-  const [classId, sectionId, subjectId, nameAr, nameEn, maxMark, hasMarks] = row;
-
-  const assignment = teacherAssignment(classId, sectionId, subjectId);
-  const component = assignment ? openComponentOf(assignment) : null;
-
-  if (!assignment || !component) {
-    continue;
-  }
+function addAssessment(assignment, component, nameAr, nameEn, maxMark, hasMarks) {
 
   const order = assessments.filter(a =>
     a.teacherAssignmentId === assignment.teacherAssignmentId &&
@@ -132,6 +125,58 @@ for (const row of rows) {
     order,
     hasMarks
   });
+}
+
+for (const row of rows) {
+
+  const [classId, sectionId, subjectId, nameAr, nameEn, maxMark, hasMarks] = row;
+
+  const assignment = teacherAssignment(classId, sectionId, subjectId);
+  const component = assignment ? openComponentOf(assignment) : null;
+
+  if (!assignment || !component) {
+    continue;
+  }
+
+  addAssessment(assignment, component, nameAr, nameEn, maxMark, hasMarks);
+}
+
+
+// =====================================================
+// The other sections
+// =====================================================
+
+// The component's English name → the name of one assessment under it.
+const ASSESSMENT_NAMES = {
+  Quizzes: ['كويز', 'Quiz'],
+  Homework: ['واجب', 'Homework'],
+  Recitation: ['تسميع', 'Recitation']
+};
+
+// The sections of the rows above, and Class 2 / A Arabic (empty on purpose).
+const special = [...rows, [2, 4, 1]].map(([classId, sectionId, subjectId]) =>
+  teacherAssignment(classId, sectionId, subjectId)
+);
+
+for (const assignment of teacherAssignments) {
+
+  if (!assignment.isActive || special.includes(assignment)) {
+    continue;
+  }
+
+  const plan = subjectPlans.find(p =>
+    p.academicTermId === assignment.academicTermId &&
+    p.classId === assignment.classId &&
+    p.subjectId === assignment.subjectId
+  );
+
+  for (const component of plan.components.filter(c => c.teacherAddsAssessments)) {
+
+    const [nameAr, nameEn] = ASSESSMENT_NAMES[component.nameEn];
+
+    addAssessment(assignment, component, `${nameAr} 1`, `${nameEn} 1`, 10, plan.hasGrades);
+    addAssessment(assignment, component, `${nameAr} 2`, `${nameEn} 2`, 10, plan.hasGrades);
+  }
 }
 
 

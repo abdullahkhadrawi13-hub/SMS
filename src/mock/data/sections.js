@@ -1,3 +1,9 @@
+// The school's sections. A section belongs to a class, not to a term:
+// the same sections show in every term.
+// studentCount is not stored: routes/sections.routes.js counts the active
+// students (data/students.js) every time.
+// Sections 6 and 12 are inactive.
+
 const sections = [
   {
     sectionId: 1,
@@ -6,10 +12,7 @@ const sections = [
     classNameEn: 'First Grade',
     sectionAr: 'أ',
     sectionEn: 'A',
-    studentCount: 25,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 2,
@@ -18,10 +21,7 @@ const sections = [
     classNameEn: 'First Grade',
     sectionAr: 'ب',
     sectionEn: 'B',
-    studentCount: 23,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 3,
@@ -30,10 +30,7 @@ const sections = [
     classNameEn: 'First Grade',
     sectionAr: 'ج',
     sectionEn: 'C',
-    studentCount: 21,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
 
   {
@@ -43,10 +40,7 @@ const sections = [
     classNameEn: 'Second Grade',
     sectionAr: 'أ',
     sectionEn: 'A',
-    studentCount: 27,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 5,
@@ -55,10 +49,7 @@ const sections = [
     classNameEn: 'Second Grade',
     sectionAr: 'ب',
     sectionEn: 'B',
-    studentCount: 24,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 6,
@@ -67,10 +58,7 @@ const sections = [
     classNameEn: 'Second Grade',
     sectionAr: 'ج',
     sectionEn: 'C',
-    studentCount: 22,
-    isActive: false,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: false
   },
 
   {
@@ -80,10 +68,7 @@ const sections = [
     classNameEn: 'Third Grade',
     sectionAr: 'أ',
     sectionEn: 'A',
-    studentCount: 26,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 8,
@@ -92,10 +77,7 @@ const sections = [
     classNameEn: 'Third Grade',
     sectionAr: 'ب',
     sectionEn: 'B',
-    studentCount: 28,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 9,
@@ -104,10 +86,7 @@ const sections = [
     classNameEn: 'Third Grade',
     sectionAr: 'ج',
     sectionEn: 'C',
-    studentCount: 20,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
 
   {
@@ -117,10 +96,7 @@ const sections = [
     classNameEn: 'Fourth Grade',
     sectionAr: 'أ',
     sectionEn: 'A',
-    studentCount: 29,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 11,
@@ -129,10 +105,7 @@ const sections = [
     classNameEn: 'Fourth Grade',
     sectionAr: 'ب',
     sectionEn: 'B',
-    studentCount: 25,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 12,
@@ -141,10 +114,7 @@ const sections = [
     classNameEn: 'Fourth Grade',
     sectionAr: 'ج',
     sectionEn: 'C',
-    studentCount: 24,
-    isActive: false,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: false
   },
 
   {
@@ -154,10 +124,7 @@ const sections = [
     classNameEn: 'Fifth Grade',
     sectionAr: 'أ',
     sectionEn: 'A',
-    studentCount: 27,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 14,
@@ -166,10 +133,7 @@ const sections = [
     classNameEn: 'Fifth Grade',
     sectionAr: 'ب',
     sectionEn: 'B',
-    studentCount: 26,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
 
   {
@@ -179,10 +143,7 @@ const sections = [
     classNameEn: 'Sixth Grade',
     sectionAr: 'أ',
     sectionEn: 'A',
-    studentCount: 28,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   },
   {
     sectionId: 16,
@@ -191,10 +152,7 @@ const sections = [
     classNameEn: 'Sixth Grade',
     sectionAr: 'ب',
     sectionEn: 'B',
-    studentCount: 27,
-    isActive: true,
-    academicYearId: 1,
-    academicTermId: 1
+    isActive: true
   }
 ];
 
