@@ -16,6 +16,8 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { Observable } from 'rxjs';
+
 import { AttendanceHeader } from '../attendance-header/attendance-header';
 import { RecordTab } from '../record/record-tab/record-tab';
 import { DailySummaryTab } from '../daily-summary/daily-summary-tab/daily-summary-tab';
@@ -29,6 +31,7 @@ import {
 } from '../shared/attendance-shared';
 import { AttendanceDaysOff } from '../shared/attendance-days-off';
 
+import { LeaveConfirmation } from '../../../core/guards/unsaved-changes-guard';
 import { AttendanceAccessService } from '../../../core/services/attendance-access';
 import { Language } from '../../../core/services/language';
 
@@ -63,7 +66,7 @@ import { Language } from '../../../core/services/language';
   templateUrl: './attendance-page.html',
   styleUrl: './attendance-page.css',
 })
-export class AttendancePage {
+export class AttendancePage implements LeaveConfirmation {
 
   private readonly attendanceAccess = inject(AttendanceAccessService);
   private readonly language = inject(Language);
@@ -132,6 +135,17 @@ export class AttendancePage {
           this.showTab(tab);
         }
       });
+  }
+
+
+  // =========================
+  // Leaving with unsaved attendance
+  // =========================
+
+  // Called by unsavedChangesGuard before the router leaves the page.
+  // Only the record tab has something to save.
+  canLeave(): boolean | Observable<boolean> {
+    return this.recordTab()?.canLeave() ?? true;
   }
 
 

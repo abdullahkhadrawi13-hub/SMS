@@ -3,6 +3,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { attendanceAccessGuard } from '../../core/guards/attendance-access-guard';
 import { roleMatchGuard } from '../../core/guards/role-match-guard';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes-guard';
 import { UserRole } from '../../core/models/user-role';
 import { ATTENDANCE_STAFF_ROLES } from '../../core/services/attendance-access';
 
@@ -22,6 +23,9 @@ export const ATTENDANCE_ROUTES: Routes = [
 
     // GET /api/attendance/my-access must say canRecord: true.
     canActivate: [attendanceAccessGuard],
+
+    // "Leave without saving?" when the sheet is not saved yet.
+    canDeactivate: [unsavedChangesGuard],
 
     // The date picker needs a date adapter.
     // It is provided here so it is only loaded with the attendance pages.

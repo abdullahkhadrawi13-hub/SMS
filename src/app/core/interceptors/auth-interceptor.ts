@@ -5,10 +5,13 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 import { Auth } from '../services/auth';
+import { ExpiredSession } from '../services/expired-session';
 
 // 1) يضيف رمز الدخول (JWT) لكل طلب عند وجوده.
 // 2) 401 = انتهت الجلسة: الرمز انتهى (24 ساعة)، أو تغيّرت كلمة المرور،
 //    أو عُطّل الحساب. عندها يُسجَّل الخروج ويُنقل المستخدم لصفحة الدخول.
+//    قبل ذلك تُحفظ الصفحة المفتوحة وما لم يُحفظ فيها (ExpiredSession)،
+//    فترجع كما كانت بعد الدخول.
 //
 // استثناء: طلب تسجيل الدخول نفسه يعيد 401 عند خطأ اسم المستخدم أو كلمة المرور،
 // فيبقى المستخدم في صفحة الدخول ويرى الرسالة.
@@ -17,6 +20,7 @@ import { Auth } from '../services/auth';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const auth = inject(Auth);
+  const expiredSession = inject(ExpiredSession);
   const router = inject(Router);
 
   const token = auth.getToken();
@@ -36,6 +40,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const isLoginRequest = req.url.toLowerCase().endsWith('/auth/login');
 
       if (error.status === 401 && !isLoginRequest) {
+
+        // قبل حذف بيانات المستخدم
+        expiredSession.keep(router.url);
+
         auth.logout();
 
         // sessionExpired: the login page says why it is open

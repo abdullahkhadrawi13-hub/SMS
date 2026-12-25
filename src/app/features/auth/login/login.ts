@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Location } from '@angular/common';
 
 import { Auth } from '../../../core/services/auth';
+import { ExpiredSession } from '../../../core/services/expired-session';
 import { User } from '../../../core/services/user';
 import { LoginRequest } from '../../../core/models/login-request';
 import { ApiMessageService } from '../../../core/services/api-message';
@@ -41,6 +42,7 @@ export class Login {
 
   private auth = inject(Auth);
   private user = inject(User);
+  private expiredSession = inject(ExpiredSession);
   private router = inject(Router);
   private location = inject(Location);
   private apiMessageService = inject(ApiMessageService);
@@ -160,7 +162,10 @@ export class Login {
         if (userData.mustChangePassword) {
           this.router.navigate(['/change-password']);
         } else {
-          this.router.navigate(['/dashboard']);
+          // انتهت الجلسة وهو يعمل: يرجع إلى الصفحة نفسها، وإلا لوحة التحكم
+          this.router.navigateByUrl(
+            this.expiredSession.takeReturnUrl() ?? '/dashboard'
+          );
         }
       },
 

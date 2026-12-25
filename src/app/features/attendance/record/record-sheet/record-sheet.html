@@ -222,6 +222,7 @@
         ? ('ATTENDANCE.RECORD_SHEET.UNMARKED_HINT' | translate: { count: stats().unmarked })
         : null"
       [canSave]="stats().unmarked === 0"
+      [changes]="stats().changes"
       [undoLabel]="'ATTENDANCE.RECORD_SHEET.RESET' | translate"
       [saveLabel]="'ATTENDANCE.RECORD_SHEET.SAVE' | translate"
       [savingLabel]="'ATTENDANCE.RECORD_SHEET.SAVING' | translate"

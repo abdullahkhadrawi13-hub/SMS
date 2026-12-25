@@ -2,6 +2,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  HostListener,
   inject,
   OnInit,
   signal
@@ -9,6 +10,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+
+import { MatDialog } from '@angular/material/dialog';
 
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, forkJoin, map, Observable, of, Subscription } from 'rxjs';
@@ -30,9 +33,14 @@ import { ApiResponse } from '../../../../core/models/api-response';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { AttendanceService } from '../../../../core/services/attendance';
 import { AttendanceAccessService } from '../../../../core/services/attendance-access';
+import { ExpiredSession } from '../../../../core/services/expired-session';
 import { Language } from '../../../../core/services/language';
 import { SchoolClassesService } from '../../../../core/services/school-classes';
 import { SectionsService } from '../../../../core/services/sections';
+import {
+  ConfirmDialog,
+  ConfirmDialogData
+} from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ActionResult } from '../../../../shared/services/action-result';
 import { SchoolClassSimpleDto } from '../../../../core/models/school-class';
 import { ActiveSectionDto } from '../../../../core/models/section';
@@ -47,6 +55,9 @@ import {
 interface AttendanceSaveResult {
   success: boolean;
   message: string;
+
+  // The HTTP status of a failed request (0 = no answer from the server).
+  errorStatus?: number;
 }
 
 // The "Record attendance" tab of the attendance page:
@@ -60,6 +71,13 @@ interface AttendanceSaveResult {
 // so a refresh (or a link) opens the same sheet again. "date" is left
 // out when it is today. A change of the selection replaces the URL
 // (it is not a new step for the browser's "Back").
+//
+// Unsaved changes are not lost by mistake:
+//   - leaving the page asks first (unsavedChangesGuard + canLeave()),
+//   - closing or refreshing the tab asks the browser's question (beforeunload),
+//   - a save that fails (no internet) keeps the sheet on the screen,
+//   - the session ends (401): the choices come back after the login
+//     (ExpiredSession).
 @Component({
   selector: 'app-record-tab',
   imports: [
@@ -78,6 +96,8 @@ export class RecordTab implements OnInit {
 
   private readonly apiMessageService = inject(ApiMessageService);
   private readonly actionResult = inject(ActionResult);
+  private readonly dialog = inject(MatDialog);
+  private readonly expiredSession = inject(ExpiredSession);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(Language);
 
@@ -210,10 +230,63 @@ export class RecordTab implements OnInit {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(params => this.applyUrlSelection(params));
+
+    // The session ends: what is on the screen comes back after the login.
+    this.expiredSession.watchDraft(
+      () => this.stats().changes > 0
+        ? { key: this.draftKey(), data: this.draft() }
+        : null,
+      this.destroyRef
+    );
   }
 
   ngOnInit(): void {
     this.loadClasses();
+  }
+
+
+  // =========================
+  // Leaving with unsaved changes
+  // =========================
+
+  // Called by the attendance page (unsavedChangesGuard).
+  canLeave(): boolean | Observable<boolean> {
+
+    const changes = this.stats().changes;
+
+    if (changes === 0) {
+      return true;
+    }
+
+    return this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        data: {
+          icon: 'edit_note',
+          titleKey: 'ATTENDANCE.LEAVE.TITLE',
+          messageKey: 'ATTENDANCE.LEAVE.MESSAGE',
+          messageParams: { count: changes },
+          confirmKey: 'ATTENDANCE.LEAVE.CONFIRM',
+          tone: 'danger'
+        }
+      })
+      .afterClosed()
+      .pipe(map(confirmed => confirmed === true));
+  }
+
+  // Closing or refreshing the tab: the browser asks its own question.
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+
+    if (this.stats().changes > 0) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
+  // The sheet a kept draft belongs to (ExpiredSession).
+  private draftKey(): string {
+    return `attendance:${this.classId()}-${this.sectionId()}-${this.date()}`;
   }
 
 
@@ -526,7 +599,9 @@ export class RecordTab implements OnInit {
   // GET /api/attendance/sheet
   // keepDraft: keep what the user chose on the screen (used after saving,
   // so anything that failed to save stays visible as an unsaved change).
-  private loadSheet(keepDraft = false): void {
+  // onKeepFailed: with keepDraft, called when the sheet could not be loaded
+  // again. The sheet and the choices stay on the screen as they are.
+  private loadSheet(keepDraft = false, onKeepFailed?: (message: string) => void): void {
 
     const classId = this.classId();
     const sectionId = this.sectionId();
@@ -558,6 +633,12 @@ export class RecordTab implements OnInit {
           this.sheetLoading.set(false);
 
           if (!response.success || !response.data) {
+
+            if (keepDraft) {
+              onKeepFailed?.(this.apiMessageService.getMessage(response));
+              return;
+            }
+
             this.sheet.set(null);
             this.draft.set({});
             this.sheetError.set(
@@ -566,7 +647,12 @@ export class RecordTab implements OnInit {
             return;
           }
 
-          const previousDraft = keepDraft ? this.draft() : {};
+          // Kept when the session ended while this sheet was open.
+          const restored = keepDraft
+            ? null
+            : this.expiredSession.takeDraft<AttendanceDraft>(this.draftKey());
+
+          const previousDraft = keepDraft ? this.draft() : restored ?? {};
           const draft: AttendanceDraft = {};
 
           // Students that are not recorded yet start with no status (null).
@@ -577,12 +663,25 @@ export class RecordTab implements OnInit {
 
           this.sheet.set(response.data);
           this.draft.set(draft);
+
+          if (restored && this.stats().changes > 0) {
+            this.actionResult.show(
+              'info',
+              this.translate.instant('SHARED.RESTORED', { count: this.stats().changes })
+            );
+          }
         },
 
         error: (error: HttpErrorResponse) => {
           console.error('Failed to load attendance sheet:', error);
 
           this.sheetLoading.set(false);
+
+          if (keepDraft) {
+            onKeepFailed?.(this.apiMessageService.getErrorMessage(error));
+            return;
+          }
+
           this.sheet.set(null);
           this.draft.set({});
           this.sheetError.set(this.apiMessageService.getErrorMessage(error));
@@ -697,10 +796,22 @@ export class RecordTab implements OnInit {
 
         const firstError = results.find(result => !result.success);
 
+        // The session ended: the login page is opening and says why.
+        // The choices come back after the login.
+        if (results.some(result => result.errorStatus === 401)) {
+          return;
+        }
+
         if (firstError) {
 
           // The message of the first request that failed.
-          this.actionResult.show('error', firstError.message);
+          // No answer from the server: say that nothing on the screen is lost.
+          this.actionResult.show(
+            'error',
+            firstError.errorStatus === 0
+              ? this.translate.instant('SHARED.SAVE_OFFLINE')
+              : firstError.message
+          );
 
         } else if (results.length === 1) {
 
@@ -724,7 +835,17 @@ export class RecordTab implements OnInit {
 
         // Refresh the screen from the backend. Anything that was not
         // saved stays on the screen as an unsaved change.
-        this.loadSheet(true);
+        this.loadSheet(true, message => {
+
+          // Could not refresh. After a failed save the sheet stays as it is,
+          // to save it again. After a good save nothing can be lost: show
+          // the error card, its "Retry" loads the saved sheet.
+          if (!firstError) {
+            this.sheet.set(null);
+            this.draft.set({});
+            this.sheetError.set(message);
+          }
+        });
       });
   }
 
@@ -744,7 +865,8 @@ export class RecordTab implements OnInit {
 
         return of({
           success: false,
-          message: this.apiMessageService.getErrorMessage(error)
+          message: this.apiMessageService.getErrorMessage(error),
+          errorStatus: error.status
         });
       })
     );

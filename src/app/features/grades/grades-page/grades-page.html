@@ -66,6 +66,7 @@
       [saveLabel]="'GRADES.SAVE_BAR.SAVE' | translate"
       [savingLabel]="'GRADES.SAVE_BAR.SAVING' | translate"
       [saving]="saving()"
+      [changes]="draftStats().changes"
       (undo)="resetChanges()"
       (save)="saveSheet()"
     ></app-save-bar>

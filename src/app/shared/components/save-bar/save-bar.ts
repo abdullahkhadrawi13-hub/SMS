@@ -1,8 +1,19 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import {
+  ConfirmDialog,
+  ConfirmDialogData,
+} from '../confirm-dialog/confirm-dialog';
+
+
+// Undo asks first when it would remove more changes than this.
+// (A few changes are quick to type again.)
+const UNDO_WITHOUT_ASKING = 3;
 
 
 // A unique id for each bar on the page, so the Save button can point at
@@ -26,6 +37,8 @@ let nextSaveBarId = 0;
 //            (e.g. "choose a status for every student").
 // - saving:  Save keeps its navy colour with a spinner and cannot be pressed
 //            again; Undo is disabled.
+// - changes: how many changes Undo would remove. More than 3: Undo asks
+//            first (it is next to Save on the phone, and cannot be undone).
 //
 // Colours: --save-* tokens (src/tokens.css). Save is the screen's one
 // primary (navy) button, so it uses Material's filled button as everywhere.
@@ -40,6 +53,8 @@ let nextSaveBarId = 0;
   styleUrl: './save-bar.css',
 })
 export class SaveBar {
+
+  private readonly dialog = inject(MatDialog);
 
   // ===== Inputs (all texts are already translated by the parent) =====
 
@@ -67,6 +82,10 @@ export class SaveBar {
   readonly canSave = input(true);
 
 
+  // The number of unsaved changes. 0 = Undo never asks.
+  readonly changes = input(0);
+
+
   // ===== Outputs (the parent page does the real work) =====
 
   readonly undo = output<void>();
@@ -83,6 +102,33 @@ export class SaveBar {
     () => !!this.error() || !this.canSave()
   );
 
+
+  onUndo(): void {
+
+    if (this.changes() <= UNDO_WITHOUT_ASKING) {
+      this.undo.emit();
+      return;
+    }
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        data: {
+          icon: 'undo',
+          titleKey: 'SHARED.SAVE_BAR.UNDO_TITLE',
+          messageKey: 'SHARED.SAVE_BAR.UNDO_MESSAGE',
+          messageParams: { count: this.changes() },
+          confirmKey: 'SHARED.SAVE_BAR.UNDO_CONFIRM',
+          tone: 'danger',
+        },
+      })
+      .afterClosed()
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.undo.emit();
+        }
+      });
+  }
 
   onSave(): void {
 
