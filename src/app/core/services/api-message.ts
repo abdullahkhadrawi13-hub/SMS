@@ -21,7 +21,14 @@ export class ApiMessageService {
 
     // Backend errors use the same camelCase shape as success responses,
     // 401 and 403 included (since 2026-10-16 they have a message too).
-    // No body (network down, server not running): a generic message.
+    // No body: a generic message.
+
+    // No answer at all (network down, server not running).
+    if (error.status === 0) {
+      return this.language.getCurrentLanguage() === 'ar'
+        ? 'لا يوجد اتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.'
+        : 'Cannot reach the server. Check your internet connection and try again.';
+    }
 
     const response =
       error.error as Partial<ApiResponse<unknown>> | null;

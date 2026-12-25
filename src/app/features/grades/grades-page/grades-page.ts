@@ -21,6 +21,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicTermsService } from '../../../core/services/academic-terms';
 import { AcademicYearsService } from '../../../core/services/academic-years';
 import { ApiMessageService } from '../../../core/services/api-message';
+import { ExpiredSession } from '../../../core/services/expired-session';
 import { Language } from '../../../core/services/language';
 import { Permissions } from '../../../core/services/permissions';
 import { SchoolClassesService } from '../../../core/services/school-classes';
@@ -86,7 +87,8 @@ import { GradeHistoryCache } from '../grade-history-cache';
 // While there are unsaved marks:
 //   - the fields of the selector are locked,
 //   - leaving the page asks first (unsavedChangesGuard + canLeave()),
-//   - closing or refreshing the tab asks the browser's question (beforeunload).
+//   - closing or refreshing the tab asks the browser's question (beforeunload),
+//   - the session ends (401): the marks come back after the login (ExpiredSession).
 //
 // The choice is kept in the address, so a refresh opens the same sheet:
 //   teacher: /grades?assignmentId=12
@@ -133,6 +135,7 @@ export class GradesPage implements OnInit, LeaveConfirmation {
   private readonly assignmentsService = inject(TeacherAssignmentsService);
   private readonly gradesService = inject(StudentGradesService);
   private readonly historyCache = inject(GradeHistoryCache);
+  private readonly expiredSession = inject(ExpiredSession);
 
 
   private readonly isArabic = computed(
@@ -390,6 +393,14 @@ export class GradesPage implements OnInit, LeaveConfirmation {
     this.route.queryParamMap
       .pipe(skip(1), takeUntilDestroyed())
       .subscribe(() => this.syncWithUrl());
+
+    // The session ends: the typed marks come back after the login.
+    this.expiredSession.watchDraft(
+      () => this.hasChanges()
+        ? { key: this.draftKey(), data: this.draft() }
+        : null,
+      this.destroyRef
+    );
   }
 
 
@@ -898,6 +909,7 @@ export class GradesPage implements OnInit, LeaveConfirmation {
           }
 
           this.sheet.set(response.data);
+          this.restoreDraft();
         },
 
         error: (error: HttpErrorResponse) => {
@@ -909,6 +921,50 @@ export class GradesPage implements OnInit, LeaveConfirmation {
           );
         },
       });
+  }
+
+  // The sheet a kept draft belongs to (ExpiredSession).
+  private draftKey(): string {
+    return `grades:${this.assignmentId()}`;
+  }
+
+  // The marks kept when the session ended while this sheet was open.
+  // Only marks that can still be entered and differ from the saved ones.
+  private restoreDraft(): void {
+
+    const kept = this.expiredSession.takeDraft<GradesDraft>(this.draftKey());
+
+    if (!kept || !this.editable()) {
+      return;
+    }
+
+    const studentIds = new Set(
+      this.sheet()?.students.map(student => student.studentId)
+    );
+
+    const draft = Object.fromEntries(
+      Object.entries(kept).filter(([key, text]) => {
+
+        const [studentId, assessmentId] = key.split('-').map(Number);
+
+        return studentIds.has(studentId)
+          && this.maxMarks().has(assessmentId)
+          && !isSameAsSaved(text, this.savedMarks().get(key) ?? null);
+      })
+    );
+
+    const count = Object.keys(draft).length;
+
+    if (count === 0) {
+      return;
+    }
+
+    this.draft.set(draft);
+
+    this.actionResult.show(
+      'info',
+      this.translate.instant('SHARED.RESTORED', { count })
+    );
   }
 
   private clearSheet(): void {
@@ -1024,7 +1080,19 @@ export class GradesPage implements OnInit, LeaveConfirmation {
         error: (error: HttpErrorResponse) => {
           console.error('Failed to save the grade sheet:', error);
           this.saving.set(false);
-          this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
+
+          // The session ended: the login page is opening and says why.
+          if (error.status === 401) {
+            return;
+          }
+
+          // No answer from the server: say that nothing on the screen is lost.
+          this.actionResult.show(
+            'error',
+            error.status === 0
+              ? this.translate.instant('SHARED.SAVE_OFFLINE')
+              : this.apiMessageService.getErrorMessage(error)
+          );
         },
       });
   }

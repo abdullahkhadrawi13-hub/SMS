@@ -42,7 +42,7 @@
       type="button"
       class="undo-button"
       [disabled]="saving()"
-      (click)="undo.emit()"
+      (click)="onUndo()"
     >
       {{ undoLabel() }}
     </button>
