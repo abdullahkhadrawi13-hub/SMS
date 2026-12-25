@@ -14,27 +14,25 @@
   <!-- Subjects -->
   <div class="stat">
     <span class="stat-label">{{ 'MY_CLASSES.STATS.SUBJECTS' | translate }}</span>
-    <span class="stat-value">{{ stats().subjectsCount }}</span>
-    <span class="stat-note">
-      {{ countKey('MY_CLASSES.STATS.ASSIGNMENTS', stats().totalAssignments) | translate: { count: stats().totalAssignments } }}
-    </span>
+    <span class="stat-value">{{ stats().subjectNames.length }}</span>
+    <span class="stat-note">{{ stats().subjectNames.join(' · ') }}</span>
   </div>
 
-  <!-- Locked plans, with a gold progress bar -->
+  <!-- Complete plans, with a gold progress bar -->
   <div class="stat">
-    <span class="stat-label">{{ 'MY_CLASSES.STATS.LOCKED' | translate }}</span>
+    <span class="stat-label">{{ 'MY_CLASSES.STATS.READY' | translate }}</span>
 
     <span class="stat-value">
-      {{ stats().lockedCount }}
+      {{ stats().readyCount }}
       <small>{{ 'MY_CLASSES.STATS.OF_TOTAL' | translate: { total: stats().totalAssignments } }}</small>
     </span>
 
     <span
       class="progress"
       role="img"
-      [attr.aria-label]="'MY_CLASSES.STATS.LOCKED_ARIA' | translate: { count: stats().lockedCount, total: stats().totalAssignments }"
+      [attr.aria-label]="'MY_CLASSES.STATS.READY_ARIA' | translate: { count: stats().readyCount, total: stats().totalAssignments }"
     >
-      <span class="progress-fill" [style.width.%]="lockedProgress()"></span>
+      <span class="progress-fill" [style.width.%]="readyProgress()"></span>
     </span>
   </div>
 

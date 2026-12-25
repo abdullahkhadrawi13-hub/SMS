@@ -1644,6 +1644,11 @@
   },
 
   "MY_CLASSES": {
+    "PLAN_STATUS": {
+      "READY": "Plan ready",
+      "INCOMPLETE": "Plan not complete",
+      "NONE": "No plan yet"
+    },
     "HEADER": {
       "TITLE": "My Classes",
       "SUBTITLE": "The subjects you teach in each section. Select a subject to manage its assessments."
@@ -1660,17 +1665,9 @@
         "OTHER": "in {{count}} classes"
       },
       "SUBJECTS": "Subjects",
-      "ASSIGNMENTS": {
-        "ZERO": "No assignments",
-        "ONE": "1 assignment",
-        "TWO": "2 assignments",
-        "FEW": "{{count}} assignments",
-        "MANY": "{{count}} assignments",
-        "OTHER": "{{count}} assignments"
-      },
-      "LOCKED": "Locked plans",
+      "READY": "Plans ready",
       "OF_TOTAL": "of {{total}}",
-      "LOCKED_ARIA": "{{count}} of {{total}} plans locked"
+      "READY_ARIA": "{{count}} of {{total}} plans ready"
     },
     "CARD": {
       "SECTION": "Section {{name}}",
@@ -1701,8 +1698,6 @@
         "WEIGHTS_HINT": "The plan comes from the administration. You add assessments under open components only.",
         "PASSING_MARK": "Passing mark",
         "COMPONENTS": "Components",
-        "LOCKED_GRADES": "The plan is locked because it has marks. Its components and weights don't change; you can still add assessments under the open components.",
-        "LOCKED_MANUAL": "The administration locked the plan. Its components and weights don't change; you can still add assessments under the open components.",
         "INCOMPLETE_NOTE": "The component weights add up to {{total}} of 100, so marks can't be entered until the administration completes the plan. You can add your assessments now.",
         "NO_COMPONENTS_TITLE": "The plan has no components",
         "NO_COMPONENTS_MESSAGE": "The administration hasn't added any component to this subject's plan yet."
@@ -1727,6 +1722,7 @@
         "FIXED_NOTE": "Fixed assessment from the administration. You only enter its marks."
       },
       "FORM": {
+        "NAME_TAKEN": "This name is already in this component. Enter another one.",
         "ADD_TITLE": "Add assessment",
         "EDIT_TITLE": "Edit assessment",
         "CLOSE": "Close",

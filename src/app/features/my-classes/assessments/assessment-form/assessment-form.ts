@@ -39,6 +39,7 @@ import {
   showFieldError,
   useDiscardOnClose,
 } from '../../../subjects/shared/subjects-form-dialog';
+import { nameTakenValidator, suggestNames, toEnglishName } from '../assessment-names';
 import { AssessmentFormData } from '../assessments';
 
 
@@ -50,6 +51,12 @@ import { AssessmentFormData } from '../assessments';
 // reloads the page's list behind the dialog, and keeps the dialog open
 // with what was typed, so pressing Save again works.
 // Both requests return the assessment; the dialog closes with it.
+//
+// Adding starts with the next names ("كويز 4" / "Quiz 4") and the max mark of
+// the last assessment, so a usual quiz needs no typing. While the English name
+// is the suggested one, it follows the Arabic name (see followArabicName()).
+// A name that is already in the component is an error here (the backend
+// accepts it): the grade sheet would have two columns with the same title.
 //
 // The shared form dialog look (navy & gold, 13 Nov 2026), like the class
 // and plan component forms: a plain dialog (not in the URL) that asks
@@ -104,22 +111,30 @@ export class AssessmentForm {
   readonly componentWeight = formatNumber(this.data.component.weight);
 
 
+  // Add mode: what the fields start with.
+  private readonly suggested = this.isEditMode
+    ? null
+    : suggestNames(this.data.component, this.data.siblings);
+
+  private readonly lastMaxMark = this.data.siblings.at(-1)?.maxMark ?? null;
+
+
   readonly assessmentForm = this.fb.group({
 
     nameAr: [
-      this.data.assessment?.nameAr ?? '',
-      [Validators.required, Validators.maxLength(COMPONENT_NAME_MAX_LENGTH), arabicNameValidator],
+      this.data.assessment?.nameAr ?? this.suggested?.nameAr ?? '',
+      [Validators.required, Validators.maxLength(COMPONENT_NAME_MAX_LENGTH), arabicNameValidator, nameTakenValidator(this.data.siblings, 'nameAr')],
     ],
 
     nameEn: [
-      this.data.assessment?.nameEn ?? '',
-      [Validators.required, Validators.maxLength(COMPONENT_NAME_MAX_LENGTH), englishNameValidator],
+      this.data.assessment?.nameEn ?? this.suggested?.nameEn ?? '',
+      [Validators.required, Validators.maxLength(COMPONENT_NAME_MAX_LENGTH), englishNameValidator, nameTakenValidator(this.data.siblings, 'nameEn')],
     ],
 
     // TODO(grades): disable this field when the assessment has marks
     // (the backend refuses a new max mark then).
     maxMark: [
-      (this.data.assessment?.maxMark ?? null) as number | null,
+      (this.data.assessment?.maxMark ?? (this.isEditMode ? null : this.lastMaxMark)) as number | null,
       [Validators.required, maxMarkValidator],
     ],
   });
@@ -141,6 +156,47 @@ export class AssessmentForm {
 
     const c = this.assessmentForm.controls;
     restartWhenCleared([c.nameAr, c.nameEn, c.maxMark], this.destroyRef);
+
+    if (!this.isEditMode) {
+      this.followArabicName();
+    }
+  }
+
+
+  // The teacher changed the suggested Arabic name: the English one must not
+  // stay "Quiz 4" beside "واجب 1". A usual name is written in English too
+  // ("Homework 1"); otherwise the field is emptied for the teacher to fill.
+  // It stops as soon as the teacher types an English name.
+  private followArabicName(): void {
+
+    const { nameAr, nameEn } = this.assessmentForm.controls;
+
+    nameAr.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(value => {
+
+        if (nameEn.dirty) {
+          return;
+        }
+
+        const text = (value ?? '').trim();
+
+        nameEn.setValue(
+          text === this.suggested?.nameAr
+            ? this.suggested.nameEn
+            : toEnglishName(text) ?? ''
+        );
+      });
+  }
+
+
+  // A field that still has its suggested value: selected on focus,
+  // so typing replaces it.
+  selectSuggestion(event: FocusEvent, name: keyof typeof this.assessmentForm.controls): void {
+
+    if (!this.isEditMode && !this.assessmentForm.controls[name].dirty) {
+      (event.target as HTMLInputElement).select();
+    }
   }
 
 

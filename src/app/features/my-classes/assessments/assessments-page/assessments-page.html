@@ -60,32 +60,17 @@
   <div class="assessments">
 
     <!-- Notices (spec: الملاحظات) -->
-    @if (currentPlan.isLocked || !currentPlan.isComplete) {
+    @if (!currentPlan.isComplete) {
 
       <div class="notices">
 
-        @if (currentPlan.isLocked) {
-          <div class="notice info">
-            <mat-icon aria-hidden="true">lock</mat-icon>
-            <span>
-              {{
-                (currentPlan.hasGrades
-                  ? 'MY_CLASSES.ASSESSMENTS.PAGE.LOCKED_GRADES'
-                  : 'MY_CLASSES.ASSESSMENTS.PAGE.LOCKED_MANUAL') | translate
-              }}
-            </span>
-          </div>
-        }
-
         <!-- Weights under 100: marks cannot be entered yet -->
-        @if (!currentPlan.isComplete) {
-          <div class="notice warn">
-            <mat-icon aria-hidden="true">warning_amber</mat-icon>
-            <span>
-              {{ 'MY_CLASSES.ASSESSMENTS.PAGE.INCOMPLETE_NOTE' | translate: { total: totalWeight() } }}
-            </span>
-          </div>
-        }
+        <div class="notice warn">
+          <mat-icon aria-hidden="true">warning_amber</mat-icon>
+          <span>
+            {{ 'MY_CLASSES.ASSESSMENTS.PAGE.INCOMPLETE_NOTE' | translate: { total: totalWeight() } }}
+          </span>
+        </div>
 
       </div>
 

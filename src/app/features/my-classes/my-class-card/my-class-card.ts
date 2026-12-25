@@ -20,7 +20,7 @@ interface SubjectChip {
   icon: string | null;
 
   // The state in words (the link's accessible name and its tooltip):
-  // the same words as the Admin's plan badge.
+  // "Plan ready", "Plan not complete", "No plan yet".
   statusKey: string;
 }
 

@@ -1,6 +1,5 @@
 import { SubjectPlan } from '../../core/models/subject-plan';
 import { StatusBadgeTone } from '../../shared/components/status-badge/status-badge';
-import { getPlanStatus, PLAN_STATUS_BADGE } from '../subjects/shared/subjects-shared';
 
 import { MyPlanStatus } from './my-class';
 
@@ -13,12 +12,16 @@ import { MyPlanStatus } from './my-class';
 
 // The plan state of a subject. 'none' = the administration has not made the plan yet.
 export function myPlanStatus(plan: SubjectPlan | null): MyPlanStatus {
-  return plan ? getPlanStatus(plan) : 'none';
+
+  if (!plan) {
+    return 'none';
+  }
+
+  return plan.isComplete ? 'ready' : 'incomplete';
 }
 
 
-// The badge of each state: the same words and colours the Admin sees
-// (PLAN_STATUS_BADGE of the Subjects section), plus "No plan".
+// The words, the icon and the colour of each state.
 export interface MyPlanBadge {
   tone: StatusBadgeTone;
   icon: string | null;
@@ -26,24 +29,19 @@ export interface MyPlanBadge {
 }
 
 export const MY_PLAN_BADGE: Record<MyPlanStatus, MyPlanBadge> = {
-  locked: {
-    tone: PLAN_STATUS_BADGE.locked.tone,
-    icon: PLAN_STATUS_BADGE.locked.icon,
-    labelKey: PLAN_STATUS_BADGE.locked.labelKey,
-  },
   ready: {
-    tone: PLAN_STATUS_BADGE.ready.tone,
-    icon: PLAN_STATUS_BADGE.ready.icon,
-    labelKey: PLAN_STATUS_BADGE.ready.labelKey,
+    tone: 'ok',
+    icon: 'check_circle',
+    labelKey: 'MY_CLASSES.PLAN_STATUS.READY',
   },
   incomplete: {
-    tone: PLAN_STATUS_BADGE.incomplete.tone,
-    icon: PLAN_STATUS_BADGE.incomplete.icon,
-    labelKey: PLAN_STATUS_BADGE.incomplete.labelKey,
+    tone: 'warn',
+    icon: 'warning_amber',
+    labelKey: 'MY_CLASSES.PLAN_STATUS.INCOMPLETE',
   },
   none: {
     tone: 'neutral',
     icon: null,
-    labelKey: 'SUBJECTS.PLAN_STATUS.NONE',
+    labelKey: 'MY_CLASSES.PLAN_STATUS.NONE',
   },
 };
