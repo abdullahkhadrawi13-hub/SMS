@@ -1,7 +1,7 @@
 <!-- Unsaved-changes bar: stays at the bottom of the screen while scrolling. -->
 <div
   class="save-bar"
-  [class.has-reason]="blocked()"
+  [class.has-reason]="blocked() || showHintOnPhone()"
 >
 
   <!-- Dot: the same colour as the changed cells and rows -->

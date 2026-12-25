@@ -1,0 +1,105 @@
+/* ================================
+   Record progress: one quiet card above the fields.
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  margin-block-end: var(--sp-4);
+}
+
+.record-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-3) var(--sp-4);
+
+  padding: var(--sp-3) var(--sp-4);
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--surface);
+}
+
+.text {
+  flex: 1 1 200px;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+.text strong {
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 8px high, round, gold fill on the grey track */
+.bar {
+  display: block;
+
+  max-width: 320px;
+  height: 8px;
+
+  border-radius: 999px;
+
+  background: var(--track);
+
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+
+  height: 100%;
+
+  border-radius: 999px;
+
+  background: var(--mark);
+}
+
+
+/* ---------- Every section is recorded ---------- */
+
+.is-complete {
+  border-color: var(--ok-line);
+
+  background: var(--ok-soft);
+}
+
+.is-complete .text {
+  gap: 2px;
+}
+
+.done-icon {
+  flex-shrink: 0;
+
+  color: var(--ok-ink);
+}
+
+
+/* ---------- Phone: the button under the text, full width ---------- */
+
+@media (max-width: 719.98px) {
+
+  .record-progress button {
+    flex: 1 1 100%;
+  }
+
+  .bar {
+    max-width: none;
+  }
+
+}

@@ -44,7 +44,7 @@
     <div class="sheet-head">
 
       <div class="sheet-title">
-        <h2 id="attendance-sheet-title">
+        <h2 id="attendance-sheet-title" tabindex="-1">
           {{
             'ATTENDANCE.RECORD_SHEET.TITLE'
               | translate: { className: className(), sectionName: sectionName() }
@@ -214,17 +214,22 @@
 
   <!-- Unsaved changes: Undo / Save (shared save bar).
        Shown only when something changed; when nothing changed the bar is
-       gone, and the save result is shown by action-result-dialog. -->
+       gone, and the save result is shown by the ActionResult service. -->
   @if (stats().changes > 0) {
     <app-save-bar
       [title]="'ATTENDANCE.RECORD_SHEET.UNSAVED_CHANGES' | translate: { count: stats().changes }"
       [hint]="stats().unmarked > 0
         ? ('ATTENDANCE.RECORD_SHEET.UNMARKED_HINT' | translate: { count: stats().unmarked })
-        : null"
+        : nextName()
+          ? ('ATTENDANCE.RECORD_SHEET.NEXT_HINT' | translate: { name: ('ATTENDANCE.RECORD_SHEET.TITLE' | translate: nextName()!) })
+          : null"
+      [showHintOnPhone]="true"
       [canSave]="stats().unmarked === 0"
       [changes]="stats().changes"
       [undoLabel]="'ATTENDANCE.RECORD_SHEET.RESET' | translate"
-      [saveLabel]="'ATTENDANCE.RECORD_SHEET.SAVE' | translate"
+      [saveLabel]="(nextName()
+        ? 'ATTENDANCE.RECORD_SHEET.SAVE_AND_NEXT'
+        : 'ATTENDANCE.RECORD_SHEET.SAVE') | translate"
       [savingLabel]="'ATTENDANCE.RECORD_SHEET.SAVING' | translate"
       [saving]="saving()"
       (undo)="reset.emit()"

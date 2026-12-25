@@ -65,6 +65,9 @@ export class SaveBar {
   // the reason Save is disabled).
   readonly hint = input<string | null>(null);
 
+  // Keep the hint on the phone too, when it is worth the line.
+  readonly showHintOnPhone = input(false);
+
   // What must be fixed before saving. Shown instead of the hint.
   readonly error = input<string | null>(null);
 

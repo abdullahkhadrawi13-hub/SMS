@@ -10,7 +10,8 @@ import {
   AttendanceDraft,
   AttendanceSheetStats,
   AttendanceStatusChange,
-  formatAttendanceDate
+  formatAttendanceDate,
+  SectionName
 } from '../../shared/attendance-shared';
 import {
   ATTENDANCE_ABSENT,
@@ -72,6 +73,9 @@ export class RecordSheet {
 
   readonly loading = input(false);
   readonly saving = input(false);
+
+  // The section that opens after saving (null = Save stays on this one).
+  readonly nextName = input<SectionName | null>(null);
 
   // Error message text (already in the current language).
   readonly errorMessage = input<string | null>(null);

@@ -126,6 +126,14 @@
    ============================== */
 
 .content-area {
+  /* The hidden texts for screen readers (.visually-hidden) are absolute:
+     they stay inside the page that scrolls. Without this they made the main
+     area taller, and moving to one of them pushed the navbar off the screen. */
+  position: relative;
+
+  /* Space above a card the page scrolls to (e.g. the next attendance sheet) */
+  scroll-padding-block-start: var(--sp-3);
+
   flex: 1;
   min-width: 0;
   min-height: 0;

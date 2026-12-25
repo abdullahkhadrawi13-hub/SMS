@@ -40,6 +40,9 @@
 .sheet-title h2 {
   margin: 0;
 
+  /* It takes the focus only when a button opens the sheet: no ring */
+  outline: none;
+
   color: var(--text);
 
   font-size: var(--fs-16);

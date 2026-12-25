@@ -607,7 +607,7 @@ export class RolloverPage {
 
           this.closingTermId.set(null);
 
-          this.actionResult.show('success', this.apiMessageService.getMessage(response));
+          this.actionResult.showDialog('success', this.apiMessageService.getMessage(response));
 
           this.reloadTerms();
 

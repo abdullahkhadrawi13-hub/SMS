@@ -1,0 +1,51 @@
+<div class="record-progress" [class.is-complete]="complete()" role="status">
+
+  @if (complete()) {
+
+    <mat-icon class="done-icon" aria-hidden="true">task_alt</mat-icon>
+
+    <div class="text">
+      <strong>
+        {{ 'ATTENDANCE.RECORD_PROGRESS.COMPLETE' | translate: { total: summary().totalSections } }}
+      </strong>
+      <span>
+        {{ 'ATTENDANCE.RECORD_PROGRESS.ABSENT' | translate: { count: summary().totalAbsent } }}
+      </span>
+    </div>
+
+    <button mat-stroked-button type="button" (click)="showAbsentees.emit()">
+      <mat-icon aria-hidden="true">person_off</mat-icon>
+      {{ 'ATTENDANCE.RECORD_PROGRESS.SHOW_ABSENTEES' | translate }}
+    </button>
+
+  } @else {
+
+    <div class="text">
+      <strong>
+        {{
+          'ATTENDANCE.RECORD_PROGRESS.COUNT'
+            | translate: { completed: summary().completedSections, total: summary().totalSections }
+        }}
+      </strong>
+
+      <!-- The count is written above: the bar is only a picture of it -->
+      <span class="bar" aria-hidden="true">
+        <span class="bar-fill" [style.width.%]="progress()"></span>
+      </span>
+    </div>
+
+    @if (!locked() && nextName(); as next) {
+      <button mat-stroked-button type="button" (click)="openNext.emit()">
+        <mat-icon aria-hidden="true">{{ starting() ? 'play_arrow' : 'skip_next' }}</mat-icon>
+        {{
+          (starting()
+            ? 'ATTENDANCE.RECORD_PROGRESS.START'
+            : 'ATTENDANCE.RECORD_PROGRESS.NEXT'
+          ) | translate: { name: ('ATTENDANCE.RECORD_SHEET.TITLE' | translate: next) }
+        }}
+      </button>
+    }
+
+  }
+
+</div>
