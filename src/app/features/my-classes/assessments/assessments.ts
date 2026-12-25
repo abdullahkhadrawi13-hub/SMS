@@ -34,6 +34,10 @@ export interface AssessmentFormData {
   // Edit mode only.
   assessment?: Assessment;
 
+  // The other assessments of the component: the next name ("Quiz 4") and the
+  // "this name is already there" error come from them.
+  siblings: Assessment[];
+
   // Called on a 409 (someone saved at the same moment): the page loads its
   // list again behind the dialog, which stays open with what was typed.
   reloadList: () => void;

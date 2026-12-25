@@ -14,7 +14,7 @@ import { MyPlanBadge } from '../../my-classes-shared';
 
 
 // The header of the assessments page: the "My classes" back link, the subject,
-// the plan state badge (the same badge the Admin sees), and class · section · term.
+// a badge when the plan is not ready, and class · section · term.
 // The passing mark is in the plan card under the header.
 // Display only: the page passes every value in the current language.
 @Component({

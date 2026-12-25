@@ -3,9 +3,10 @@ import { TeacherAssignment } from '../../core/models/teacher-assignment';
 
 
 // The state of a subject's plan, as the teacher sees it.
-// The same words and colours as the Admin's plan badge
-// (locked / ready / incomplete), plus 'none' when there is no plan yet.
-export type MyPlanStatus = 'locked' | 'ready' | 'incomplete' | 'none';
+// 'none' = there is no plan yet. The lock is not a state here: it only stops
+// the Admin from changing the plan, and "Locked" made teachers think that
+// they cannot enter marks.
+export type MyPlanStatus = 'ready' | 'incomplete' | 'none';
 
 
 // One subject the teacher teaches in a section (one line inside a card).
@@ -14,7 +15,7 @@ export interface MyClassSubject {
   assignment: TeacherAssignment;
   subjectName: string;
 
-  // The subject plan the section follows (passing mark and lock),
+  // The subject plan the section follows (passing mark and weights),
   // or null when the administration has not made the plan yet.
   plan: SubjectPlan | null;
 }
@@ -41,7 +42,10 @@ export interface MyClassesStats {
   // How many different classes those sections are in (the line under "Sections").
   classesCount: number;
 
-  subjectsCount: number;
-  lockedCount: number;
+  // The names of the subjects, in the current language.
+  subjectNames: string[];
+
+  // Assignments whose plan is complete (weights add up to 100).
+  readyCount: number;
   totalAssignments: number;
 }

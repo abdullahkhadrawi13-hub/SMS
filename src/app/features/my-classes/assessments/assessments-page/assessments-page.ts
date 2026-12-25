@@ -145,8 +145,8 @@ export class AssessmentsPage implements OnInit {
     return plan ? formatNumber(plan.totalWeight) : '';
   });
 
-  // The plan state next to the title (the same badge the Admin sees),
-  // or "No plan". Nothing while loading or on an error.
+  // Next to the title, only when something stops the teacher: "Plan not
+  // complete" or "No plan yet". Nothing when the plan is ready.
   readonly planBadge = computed<MyPlanBadge | null>(() => {
 
     if (this.noPlan()) {
@@ -154,7 +154,7 @@ export class AssessmentsPage implements OnInit {
     }
 
     const plan = this.plan();
-    return plan ? MY_PLAN_BADGE[myPlanStatus(plan)] : null;
+    return plan && !plan.isComplete ? MY_PLAN_BADGE[myPlanStatus(plan)] : null;
   });
 
 
@@ -370,6 +370,7 @@ export class AssessmentsPage implements OnInit {
       teacherAssignmentId: this.teacherAssignmentId,
       component: group.component,
       componentName: group.componentName,
+      siblings: group.assessments,
       reloadList: () => this.reloadAssessments(),
     });
   }
@@ -383,6 +384,7 @@ export class AssessmentsPage implements OnInit {
       component: group.component,
       componentName: group.componentName,
       assessment,
+      siblings: group.assessments.filter(a => a !== assessment),
       reloadList: () => this.reloadAssessments(),
     });
   }

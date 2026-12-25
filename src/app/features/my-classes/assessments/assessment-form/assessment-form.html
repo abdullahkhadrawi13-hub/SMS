@@ -51,6 +51,7 @@
               [maxlength]="nameMaxLength"
               [attr.aria-invalid]="isInvalid('nameAr')"
               [attr.aria-describedby]="isInvalid('nameAr') ? 'af-nameAr-error' : null"
+              (focus)="selectSuggestion($event, 'nameAr')"
             />
           </div>
 
@@ -62,6 +63,8 @@
                   {{ 'MY_CLASSES.ASSESSMENTS.FORM.REQUIRED' | translate }}
                 } @else if (assessmentForm.controls.nameAr.hasError('invalidChars')) {
                   {{ 'MY_CLASSES.ASSESSMENTS.FORM.ARABIC_ONLY' | translate }}
+                } @else if (assessmentForm.controls.nameAr.hasError('nameTaken')) {
+                  {{ 'MY_CLASSES.ASSESSMENTS.FORM.NAME_TAKEN' | translate }}
                 } @else {
                   {{ 'MY_CLASSES.ASSESSMENTS.FORM.MIN_LETTERS_AR' | translate }}
                 }
@@ -83,6 +86,7 @@
               [maxlength]="nameMaxLength"
               [attr.aria-invalid]="isInvalid('nameEn')"
               [attr.aria-describedby]="isInvalid('nameEn') ? 'af-nameEn-error' : null"
+              (focus)="selectSuggestion($event, 'nameEn')"
             />
           </div>
 
@@ -94,6 +98,8 @@
                   {{ 'MY_CLASSES.ASSESSMENTS.FORM.REQUIRED' | translate }}
                 } @else if (assessmentForm.controls.nameEn.hasError('invalidChars')) {
                   {{ 'MY_CLASSES.ASSESSMENTS.FORM.ENGLISH_ONLY' | translate }}
+                } @else if (assessmentForm.controls.nameEn.hasError('nameTaken')) {
+                  {{ 'MY_CLASSES.ASSESSMENTS.FORM.NAME_TAKEN' | translate }}
                 } @else {
                   {{ 'MY_CLASSES.ASSESSMENTS.FORM.MIN_LETTERS_EN' | translate }}
                 }
@@ -118,6 +124,7 @@
             min="0"
             step="any"
             formControlName="maxMark"
+            (focus)="selectSuggestion($event, 'maxMark')"
             [attr.aria-invalid]="isInvalid('maxMark')"
             aria-describedby="af-maxMark-note"
           />

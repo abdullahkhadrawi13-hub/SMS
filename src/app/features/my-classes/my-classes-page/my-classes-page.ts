@@ -123,8 +123,10 @@ export class MyClassesPage implements OnInit {
     return {
       sectionsCount: this.groups().length,
       classesCount: new Set(assignments.map(a => a.classId)).size,
-      subjectsCount: new Set(assignments.map(a => a.subjectId)).size,
-      lockedCount: assignments.filter(a => this.findPlan(a)?.isLocked).length,
+      subjectNames: [...new Set(
+        assignments.map(a => this.isArabic() ? a.subjectAr : a.subjectEn)
+      )].sort((a, b) => a.localeCompare(b)),
+      readyCount: assignments.filter(a => this.findPlan(a)?.isComplete).length,
       totalAssignments: assignments.length,
     };
   });
@@ -195,8 +197,8 @@ export class MyClassesPage implements OnInit {
 
 
   // GET /api/subjectplans?academicTermId=... (the term of the assignments).
-  // The cards are shown before this answer arrives; the passing mark and
-  // the lock appear when it does. A failure only hides them.
+  // The cards are shown before this answer arrives; the state of each plan
+  // appears when it does. A failure only hides it.
   private loadPlans(assignments: TeacherAssignment[]): void {
 
     const termId = assignments[0]?.academicTermId;

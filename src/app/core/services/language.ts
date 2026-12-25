@@ -6,9 +6,9 @@ import { ViewTransitions } from './view-transitions';
 
 type AppLanguage = 'ar' | 'en';
 
-// اللغة التي يبدأ بها المشروع عند كل تشغيل جديد.
-// غيّرها إلى 'ar' إذا أردت أن يبدأ المشروع بالعربية.
-const DEFAULT_LANGUAGE: AppLanguage = 'en';
+// اللغة لمن يفتح النظام أول مرة على هذا المتصفح.
+// (نفس القيمة في lang و dir داخل index.html حتى لا تنقلب الصفحة عند الفتح)
+const DEFAULT_LANGUAGE: AppLanguage = 'ar';
 
 const STORAGE_KEY = 'language';
 
@@ -22,17 +22,12 @@ export class Language {
   private appRef = inject(ApplicationRef);
   private document = inject(DOCUMENT);
 
-   currentDirection = signal<'ltr' | 'rtl'>('ltr');
+  currentDirection = signal<'ltr' | 'rtl'>('rtl');
 
   constructor() {
 
-    // حذف القيمة القديمة التي كانت تُحفظ في localStorage
-    // حتى لا تبقى آخر لغة مستخدمة عالقة في المتصفح
-    localStorage.removeItem(STORAGE_KEY);
-
-    // sessionStorage يبقى فقط طوال فتح التبويب:
-    // تحديث الصفحة يحافظ على اللغة، وتشغيل جديد يبدأ باللغة الافتراضية
-    const savedLanguage = sessionStorage.getItem(STORAGE_KEY);
+    // آخر لغة اختارها المستخدم على هذا المتصفح (تبقى بعد إغلاقه)
+    const savedLanguage = this.readSaved();
 
     if (savedLanguage === 'ar' || savedLanguage === 'en') {
       this.setLanguage(savedLanguage);
@@ -73,8 +68,8 @@ export class Language {
     // تغيير اللغة (يحمّل ملف الترجمة إذا لم يكن محمّلًا)
     const loaded = this.translate.use(language);
 
-    // حفظ اللغة المختارة للجلسة الحالية فقط
-    sessionStorage.setItem(STORAGE_KEY, language);
+    // حفظ اللغة المختارة على هذا المتصفح
+    this.save(language);
 
     // تحديد الاتجاه
     const direction = language === 'ar' ? 'rtl' : 'ltr';
@@ -88,6 +83,24 @@ export class Language {
     document.documentElement.lang = language;
 
     return loaded;
+  }
+
+  // localStorage قد لا يكون متاحًا (وضع خاص في بعض المتصفحات):
+  // عندها تبدأ كل مرة باللغة الافتراضية
+  private readSaved(): string | null {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private save(language: AppLanguage): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, language);
+    } catch {
+      // لا تُحفظ اللغة
+    }
   }
 
   getCurrentLanguage() {

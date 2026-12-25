@@ -222,6 +222,8 @@ export class GradesSheet {
   // The plan's state badge (same badges as the Subjects page).
   // "ready" is about the weights only: canEnterGrades is also false when
   // the term's grades are closed, so it cannot tell a complete plan here.
+  // The teacher sees it only when the weights are not complete: the lock is
+  // the Admin's (the plan cannot change), and the marks can still be entered.
   readonly planBadge = computed(() => {
 
     const sheet = this.sheet();
@@ -233,6 +235,10 @@ export class GradesSheet {
     const status: PlanStatus = sheet.isPlanLocked
       ? 'locked'
       : sheet.totalWeight === FULL_WEIGHT ? 'ready' : 'incomplete';
+
+    if (this.viewer() === 'teacher' && status !== 'incomplete') {
+      return null;
+    }
 
     return PLAN_STATUS_BADGE[status];
   });
