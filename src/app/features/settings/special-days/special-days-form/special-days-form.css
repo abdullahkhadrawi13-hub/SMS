@@ -1,0 +1,34 @@
+/* "Add days" dialog. The layout (.fd…) and the fields are the shared ones
+   in styles.css. Only what this form adds is here. */
+
+.sd-fields {
+  display: grid;
+
+  gap: var(--sp-4);
+
+  padding-block-start: 20px;
+}
+
+.sd-period {
+  display: grid;
+
+  gap: 6px;
+}
+
+.sd-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+
+  gap: var(--sp-4);
+}
+
+@media (max-width: 719.98px) {
+
+  .sd-pair {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: var(--sp-3);
+  }
+
+}

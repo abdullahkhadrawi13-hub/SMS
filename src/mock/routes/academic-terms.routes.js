@@ -227,6 +227,30 @@ module.exports = (req, res) => {
 
 
   // =========================
+  // GET /api/academicterms/current
+  // (any signed-in user; null when there is no current term)
+  // =========================
+
+  if (req.method === 'GET' && pathname === '/api/academicterms/current') {
+
+    const current = academicTerms.find(term => term.isCurrent) || null;
+
+    sendJson(res, 200, {
+      success: true,
+      messageAr: current
+        ? 'تم جلب الفصل الأكاديمي الحالي بنجاح.'
+        : 'لا يوجد فصل أكاديمي حالي.',
+      messageEn: current
+        ? 'Current academic term retrieved successfully.'
+        : 'There is no current academic term.',
+      data: current
+    });
+
+    return true;
+  }
+
+
+  // =========================
   // GET /api/academicterms/{id}
   // =========================
 

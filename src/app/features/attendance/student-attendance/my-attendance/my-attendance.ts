@@ -18,13 +18,11 @@ import {
   AttendanceTermSummary,
 } from '../../../../core/models/attendance';
 import { StudentDashboardCard } from '../../../../core/models/dashboard';
-import { DEFAULT_WEEKLY_DAYS_OFF } from '../../../../core/models/school-settings';
 import { ApiResponse } from '../../../../core/models/api-response';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { AttendanceService } from '../../../../core/services/attendance';
 import { DashboardService } from '../../../../core/services/dashboard';
 import { Language } from '../../../../core/services/language';
-import { SchoolSettingsService } from '../../../../core/services/school-settings';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 
@@ -34,7 +32,6 @@ import {
   getDefaultTermId,
   getTermLabelParams,
   getTermOptions,
-  loadWeeklyDaysOff,
 } from '../student-attendance';
 
 
@@ -45,7 +42,7 @@ import {
 //                                      day is recorded)
 //   GET /api/attendance/me             every record, every term
 //   GET /api/attendance/summary/me     the counts per term
-// and GET /api/schoolsettings/school for the weekly days off (never an error).
+// The days off of the calendar are loaded by app-term-attendance.
 //
 // The current term is shown first. "Academic term" in the header lists the
 // earlier terms, only when there is more than one.
@@ -65,7 +62,6 @@ export class MyAttendance implements OnInit {
 
   private readonly dashboardService = inject(DashboardService);
   private readonly attendanceService = inject(AttendanceService);
-  private readonly schoolSettingsService = inject(SchoolSettingsService);
   private readonly apiMessageService = inject(ApiMessageService);
   private readonly language = inject(Language);
   private readonly destroyRef = inject(DestroyRef);
@@ -74,7 +70,6 @@ export class MyAttendance implements OnInit {
   readonly card = signal<StudentDashboardCard | null>(null);
   readonly records = signal<AttendanceRecord[]>([]);
   readonly summaries = signal<AttendanceTermSummary[]>([]);
-  readonly weeklyDaysOff = signal<readonly number[]>(DEFAULT_WEEKLY_DAYS_OFF);
 
   readonly loading = signal(false);
   readonly errorMessage = signal('');
@@ -109,10 +104,6 @@ export class MyAttendance implements OnInit {
   ngOnInit(): void {
 
     this.load();
-
-    loadWeeklyDaysOff(this.schoolSettingsService)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(days => this.weeklyDaysOff.set(days));
   }
 
 

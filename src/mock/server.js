@@ -14,6 +14,8 @@ const academicTermsRoutes = require('./routes/academic-terms.routes');
 const attendanceRoutes = require('./routes/attendance.routes');
 const schoolSettingsRoutes = require('./routes/school-settings.routes');
 
+const specialDaysRoutes = require('./routes/special-days.routes');
+
 const subjectsRoutes = require('./routes/subjects.routes');
 const teacherAssignmentsRoutes = require('./routes/teacher-assignments.routes');
 const subjectPlansRoutes = require('./routes/subject-plans.routes');
@@ -168,6 +170,15 @@ if (academicTermsRoutes(req, res)) {
   // =========================
 
   if (schoolSettingsRoutes(req, res)) {
+    return;
+  }
+
+
+  // =========================
+  // Special Days API
+  // =========================
+
+  if (specialDaysRoutes(req, res)) {
     return;
   }
 

@@ -37,6 +37,25 @@
 
 <!-- Sheet -->
 @else {
+
+  <!-- A day off: only what is already recorded can be corrected -->
+  @if (dayOff()) {
+    <p class="day-off-note" role="status">
+      <mat-icon aria-hidden="true">event_busy</mat-icon>
+
+      <span>
+        <strong>
+          {{
+            dayOffName() !== null
+              ? ('ATTENDANCE.DAY_OFF.HOLIDAY' | translate: { name: dayOffName() })
+              : ('ATTENDANCE.DAY_BAR.DAY_OFF' | translate)
+          }}.
+        </strong>
+        {{ 'ATTENDANCE.DAY_OFF.EDIT_ONLY' | translate }}
+      </span>
+    </p>
+  }
+
   <section class="sheet-card" aria-labelledby="attendance-sheet-title">
 
     <!-- Head: section + date, then the counters, the progress and
@@ -74,39 +93,45 @@
           </div>
 
           <div class="counter">
-            <dt>{{ 'ATTENDANCE.STATUS.UNMARKED' | translate }}</dt>
-            <dd class="tabular">{{ stats().unmarked }}</dd>
+            <dt>
+              {{ (dayOff() ? 'ATTENDANCE.STATUS.UNRECORDED' : 'ATTENDANCE.STATUS.UNMARKED') | translate }}
+            </dt>
+            <dd class="tabular">{{ dayOff() ? stats().unrecorded : stats().unmarked }}</dd>
           </div>
 
         </dl>
 
-        <!-- Students that have a status ÷ all students (gold bar) -->
-        <div
-          class="sheet-progress"
-          role="progressbar"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="stats().total"
-          [attr.aria-valuenow]="marked()"
-          [attr.aria-label]="
-            'ATTENDANCE.RECORD_SHEET.PROGRESS'
-              | translate: { marked: marked(), total: stats().total }
-          "
-        >
-          <span class="sheet-progress-fill" [style.width.%]="progress()"></span>
-        </div>
+        @if (!dayOff()) {
 
-        <!-- Fills only the students that have no status yet -->
-        <button
-          mat-stroked-button
-          type="button"
-          class="mark-remaining-button"
-          [disabled]="stats().unmarked === 0 || saving()"
-          (click)="markRemainingPresent.emit()"
-        >
-          <mat-icon aria-hidden="true">done_all</mat-icon>
+          <!-- Students that have a status ÷ all students (gold bar) -->
+          <div
+            class="sheet-progress"
+            role="progressbar"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="stats().total"
+            [attr.aria-valuenow]="marked()"
+            [attr.aria-label]="
+              'ATTENDANCE.RECORD_SHEET.PROGRESS'
+                | translate: { marked: marked(), total: stats().total }
+            "
+          >
+            <span class="sheet-progress-fill" [style.width.%]="progress()"></span>
+          </div>
 
-          {{ 'ATTENDANCE.RECORD_SHEET.MARK_REMAINING_PRESENT' | translate }}
-        </button>
+          <!-- Fills only the students that have no status yet -->
+          <button
+            mat-stroked-button
+            type="button"
+            class="mark-remaining-button"
+            [disabled]="stats().unmarked === 0 || saving()"
+            (click)="markRemainingPresent.emit()"
+          >
+            <mat-icon aria-hidden="true">done_all</mat-icon>
+
+            {{ 'ATTENDANCE.RECORD_SHEET.MARK_REMAINING_PRESENT' | translate }}
+          </button>
+
+        }
 
       </div>
 
@@ -166,41 +191,45 @@
 
             <!-- Present / Absent: two real radio buttons -->
             <td class="col-status">
-              <fieldset class="status-switch" [disabled]="saving()">
+              @if (row.locked) {
+                <span class="not-recorded">{{ 'ATTENDANCE.STATUS.UNRECORDED' | translate }}</span>
+              } @else {
+                <fieldset class="status-switch" [disabled]="saving()">
 
-                <legend class="visually-hidden">
-                  {{ 'ATTENDANCE.RECORD_SHEET.STATUS_OF' | translate: { name: row.name } }}
-                </legend>
+                  <legend class="visually-hidden">
+                    {{ 'ATTENDANCE.RECORD_SHEET.STATUS_OF' | translate: { name: row.name } }}
+                  </legend>
 
-                <label class="status-option is-present">
-                  <input
-                    type="radio"
-                    [name]="'attendance-status-' + row.studentId"
-                    [checked]="row.current === present"
-                    (change)="statusChange.emit({ studentId: row.studentId, status: present })"
-                  />
+                  <label class="status-option is-present">
+                    <input
+                      type="radio"
+                      [name]="'attendance-status-' + row.studentId"
+                      [checked]="row.current === present"
+                      (change)="statusChange.emit({ studentId: row.studentId, status: present })"
+                    />
 
-                  <span class="status-face">
-                    <mat-icon aria-hidden="true">check</mat-icon>
-                    {{ 'ATTENDANCE.STATUS.PRESENT' | translate }}
-                  </span>
-                </label>
+                    <span class="status-face">
+                      <mat-icon aria-hidden="true">check</mat-icon>
+                      {{ 'ATTENDANCE.STATUS.PRESENT' | translate }}
+                    </span>
+                  </label>
 
-                <label class="status-option is-absent">
-                  <input
-                    type="radio"
-                    [name]="'attendance-status-' + row.studentId"
-                    [checked]="row.current === absent"
-                    (change)="statusChange.emit({ studentId: row.studentId, status: absent })"
-                  />
+                  <label class="status-option is-absent">
+                    <input
+                      type="radio"
+                      [name]="'attendance-status-' + row.studentId"
+                      [checked]="row.current === absent"
+                      (change)="statusChange.emit({ studentId: row.studentId, status: absent })"
+                    />
 
-                  <span class="status-face">
-                    <mat-icon aria-hidden="true">close</mat-icon>
-                    {{ 'ATTENDANCE.STATUS.ABSENT' | translate }}
-                  </span>
-                </label>
+                    <span class="status-face">
+                      <mat-icon aria-hidden="true">close</mat-icon>
+                      {{ 'ATTENDANCE.STATUS.ABSENT' | translate }}
+                    </span>
+                  </label>
 
-              </fieldset>
+                </fieldset>
+              }
             </td>
 
           </tr>

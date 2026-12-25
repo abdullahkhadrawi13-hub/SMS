@@ -3,6 +3,7 @@
   [date]="date()"
   [maxDate]="maxDate()"
   [todayOnly]="todayOnly()"
+  [dayOff]="dayOff()"
   (dateChange)="dateChange.emit($event)"
 />
 
@@ -22,6 +23,11 @@
     type="loading"
     [message]="'ATTENDANCE.ABSENTEES_LIST.LOADING' | translate"
   />
+}
+
+<!-- A day off with nobody marked absent -->
+@else if (dayOff() !== null && totalAbsent() === 0) {
+  <app-day-off-card [dayOff]="dayOff()!" />
 }
 
 @else if (absentees()) {

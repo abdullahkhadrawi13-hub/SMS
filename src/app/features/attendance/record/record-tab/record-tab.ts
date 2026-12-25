@@ -23,6 +23,7 @@ import { catchError, forkJoin, map, Observable, of, Subscription } from 'rxjs';
 import { RecordProgress } from '../record-progress/record-progress';
 import { RecordSelector } from '../record-selector/record-selector';
 import { RecordSheet } from '../record-sheet/record-sheet';
+import { DayOffCard } from '../../shared/day-off-card/day-off-card';
 
 import {
   AttendanceDraft,
@@ -31,6 +32,7 @@ import {
   AttendanceStatusChange,
   SectionName,
   fromApiDate,
+  getDayOff,
   toApiDate,
   todayApiDate
 } from '../../shared/attendance-shared';
@@ -86,12 +88,17 @@ interface AttendanceSaveResult {
 //   - a save that fails (no internet) keeps the sheet on the screen,
 //   - the session ends (401): the choices come back after the login
 //     (ExpiredSession).
+//
+// On a day off (a weekly day off or a holiday) nothing new can be recorded:
+// a card says so in the place of the sheet. A section that already has
+// records opens its sheet to correct them only.
 @Component({
   selector: 'app-record-tab',
   imports: [
     RecordProgress,
     RecordSelector,
-    RecordSheet
+    RecordSheet,
+    DayOffCard
   ],
   templateUrl: './record-tab.html',
   styleUrl: './record-tab.css',
@@ -159,12 +166,14 @@ export class RecordTab implements OnInit {
   readonly stats = computed<AttendanceSheetStats>(() => {
 
     const draft = this.draft();
+    const isDayOff = this.sheet()?.isDayOff === true;
 
     const stats: AttendanceSheetStats = {
       total: 0,
       present: 0,
       absent: 0,
       unmarked: 0,
+      unrecorded: 0,
       changes: 0
     };
 
@@ -174,7 +183,9 @@ export class RecordTab implements OnInit {
 
       stats.total++;
 
-      if (status === null) {
+      if (isDayOff && student.attendanceId === null) {
+        stats.unrecorded++;
+      } else if (status === null) {
         stats.unmarked++;
       } else if (status === ATTENDANCE_PRESENT) {
         stats.present++;
@@ -229,6 +240,33 @@ export class RecordTab implements OnInit {
 
 
   // =========================
+  // Day off
+  // =========================
+
+  // The chosen date is a day off (null = a school day, or not known yet).
+  // From the open sheet, else from the daily summary, so the card shows
+  // before a section is chosen.
+  readonly dayOff = computed(() =>
+    getDayOff(this.sheet(), this.date())
+    ?? getDayOff(this.daySummary(), this.date())
+  );
+
+  // The card takes the place of the sheet, unless the open section has
+  // records to correct. (An error or a sheet that is loading shows as usual.)
+  readonly showDayOffCard = computed(() =>
+    this.dayOff() !== null
+    && !this.sheetError()
+    && !this.sheetLoading()
+    && !(this.sheet()?.students ?? []).some(s => s.attendanceId !== null)
+  );
+
+  // Another section has records on this day off.
+  readonly dayOffHasRecords = computed(() =>
+    (this.daySummary()?.sections ?? []).some(s => s.recordedCount > 0)
+  );
+
+
+  // =========================
   // The sections of the day
   // =========================
 
@@ -246,7 +284,8 @@ export class RecordTab implements OnInit {
 
     const summary = this.daySummary();
 
-    if (!summary || summary.date !== this.date()) {
+    // Nothing to record next on a day off.
+    if (!summary || summary.date !== this.date() || summary.isDayOff) {
       return null;
     }
 
@@ -782,9 +821,13 @@ export class RecordTab implements OnInit {
           const draft: AttendanceDraft = {};
 
           // Students that are not recorded yet start with no status (null).
+          // On a day off they cannot be recorded: a choice made before the
+          // day became a day off is dropped.
           for (const student of response.data.students) {
             draft[student.studentId] =
-              previousDraft[student.studentId] ?? student.status;
+              response.data.isDayOff && student.attendanceId === null
+                ? null
+                : previousDraft[student.studentId] ?? student.status;
           }
 
           this.sheet.set(response.data);

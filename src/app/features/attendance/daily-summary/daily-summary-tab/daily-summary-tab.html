@@ -3,6 +3,7 @@
   [date]="date()"
   [maxDate]="maxDate"
   [todayOnly]="todayOnly()"
+  [dayOff]="dayOff()"
   (dateChange)="changeDate($event)"
 />
 
@@ -24,41 +25,51 @@
   />
 }
 
+<!-- A day off with no records -->
+@else if (dayOff() !== null && rows().length === 0) {
+  <app-day-off-card [dayOff]="dayOff()!" />
+}
+
 @else if (summary(); as data) {
 
   <!-- The numbers: one card split by lines.
        They stay on the screen while the new summary loads. -->
-  <dl class="stats" [class.is-refreshing]="isRefreshing()">
+  <dl class="stats" [class.is-refreshing]="isRefreshing()" [class.is-single]="data.isDayOff">
 
-    <!-- Completed sections, with a gold bar -->
-    <div class="stat">
-      <dt>{{ 'ATTENDANCE.DAILY_SUMMARY.COMPLETED_SECTIONS' | translate }}</dt>
+    <!-- Day off: no section has to be recorded -->
+    @if (!data.isDayOff) {
 
-      <dd class="tabular">
-        {{ data.completedSections }}
-        <small>
-          {{ 'ATTENDANCE.DAILY_SUMMARY.OF_TOTAL' | translate: { total: data.totalSections } }}
-        </small>
-      </dd>
+      <!-- Completed sections, with a gold bar -->
+      <div class="stat">
+        <dt>{{ 'ATTENDANCE.DAILY_SUMMARY.COMPLETED_SECTIONS' | translate }}</dt>
 
-      <div
-        class="progress"
-        role="progressbar"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="data.totalSections"
-        [attr.aria-valuenow]="data.completedSections"
-        [attr.aria-label]="'ATTENDANCE.DAILY_SUMMARY.COMPLETED_SECTIONS' | translate"
-      >
-        <span class="progress-fill" [style.width.%]="completedProgress()"></span>
+        <dd class="tabular">
+          {{ data.completedSections }}
+          <small>
+            {{ 'ATTENDANCE.DAILY_SUMMARY.OF_TOTAL' | translate: { total: data.totalSections } }}
+          </small>
+        </dd>
+
+        <div
+          class="progress"
+          role="progressbar"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="data.totalSections"
+          [attr.aria-valuenow]="data.completedSections"
+          [attr.aria-label]="'ATTENDANCE.DAILY_SUMMARY.COMPLETED_SECTIONS' | translate"
+        >
+          <span class="progress-fill" [style.width.%]="completedProgress()"></span>
+        </div>
       </div>
-    </div>
 
-    <!-- Pending sections -->
-    <div class="stat">
-      <dt>{{ 'ATTENDANCE.DAILY_SUMMARY.PENDING_SECTIONS' | translate }}</dt>
+      <!-- Pending sections -->
+      <div class="stat">
+        <dt>{{ 'ATTENDANCE.DAILY_SUMMARY.PENDING_SECTIONS' | translate }}</dt>
 
-      <dd class="tabular">{{ pendingSections() }}</dd>
-    </div>
+        <dd class="tabular">{{ pendingSections() }}</dd>
+      </div>
+
+    }
 
     <!-- Total absent -->
     <div class="stat">

@@ -8,6 +8,7 @@ const teachers = require('../data/teachers');
 const schoolSettings = require('../data/school-settings');
 const { parents, parentStudents } = require('../data/parents');
 const academicYears = require('../data/academic-years');
+const { getDayOff } = require('../data/special-days');
 
 
 // =====================================================
@@ -80,6 +81,9 @@ const STATUS_ABSENT = 1;
 //    the attendance officer today only (another day: 400).
 //    A teacher who is not the officer gets 403 (backend #43, before: 400).
 //    The date is optional (without it, today is used).
+// 10. A day off (a weekly day off or a holiday, PR #58): POST is 400 for
+//    everyone, PUT still works. sheet, daily-summary and absentees say so
+//    with isDayOff, dayOffNameAr and dayOffNameEn.
 //
 // ASSUMPTIONS (not taken from the real backend):
 // - daily-summary is open to the attendance officer (today only).
@@ -89,7 +93,6 @@ const STATUS_ABSENT = 1;
 //   reads them from StudentAcademicRecord in the term that covers the date).
 // - The daily summary shows only ACTIVE sections of ACTIVE classes
 //   that have at least one active student.
-// - Weekend days are accepted.
 
 
 // =====================================================
@@ -867,6 +870,7 @@ function handleAttendance(req, res, url, pathname) {
       messageEn: 'Attendance sheet retrieved successfully',
       data: {
         date,
+        ...getDayOff(date),
         academicTermId: term.academicTermId,
         classId,
         sectionId,
@@ -969,6 +973,7 @@ function handleAttendance(req, res, url, pathname) {
       messageEn: 'Attendance summary retrieved successfully',
       data: {
         date,
+        ...getDayOff(date),
         academicTermId: term.academicTermId,
         totalSections: summarySections.length,
         completedSections: summarySections.filter(
@@ -1126,6 +1131,7 @@ function handleAttendance(req, res, url, pathname) {
       messageEn: 'Absent students retrieved successfully',
       data: {
         date,
+        ...getDayOff(date),
         academicTermId: term.academicTermId,
         totalAbsent: absentStudents.length,
         students: absentStudents
@@ -1183,6 +1189,26 @@ function handleAttendance(req, res, url, pathname) {
 
 
         if (!checkCanRecord(res, currentUser, date)) {
+          return;
+        }
+
+
+        // Nothing new is recorded on a day off, Admin included.
+        const dayOff = getDayOff(date);
+
+        if (dayOff.isDayOff) {
+
+          sendError(
+            res,
+            400,
+            dayOff.dayOffNameAr
+              ? `لا يمكن تسجيل الحضور في ${date} لأنه يوم عطلة: ${dayOff.dayOffNameAr}.`
+              : `لا يمكن تسجيل الحضور في ${date} لأنه يوم عطلة أسبوعية.`,
+            dayOff.dayOffNameEn
+              ? `Attendance cannot be recorded on ${date}: it is a holiday (${dayOff.dayOffNameEn}).`
+              : `Attendance cannot be recorded on ${date}: it is a weekly day off.`
+          );
+
           return;
         }
 

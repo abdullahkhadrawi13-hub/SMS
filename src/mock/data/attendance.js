@@ -20,13 +20,16 @@
 //
 // Sample history (to try «حضوري», «حضور أبنائي» and the "Attendance" tab
 // of the student page). Every school day (Sunday to Thursday) from the
-// start of the term up to YESTERDAY, so today's sheet still starts empty:
+// start of the term up to YESTERDAY, so today's sheet still starts empty
+// (holidays are left out and extra school days are in, see special-days.js):
 //   - student 2 (the "student" account, and a child of the "parent"
 //     account): the current term with a few absences, a day nobody
 //     recorded and an edited day, plus the whole of the earlier term 4.
 //   - student 8 (the parent's other child): the current term, all present.
 //   - student 7 (graduated, shown to the parent): term 4 only.
 //   - every other active student: the current term, absent about 1 day in 25.
+//   - HOLIDAY_WITH_RECORDS (a holiday): the first 3 students of Class 1 / A,
+//     to try correcting records saved before the day became a holiday.
 // On the last school day before today, to see every state of the daily
 // summary: Class 2 / B is not recorded, and Class 3 / C is recorded for its
 // first 6 students only.
@@ -38,9 +41,13 @@ const academicTerms = require('./academic-terms');
 const sections = require('./sections');
 const students = require('./students');
 const { exampleNumber } = require('./example-values');
+const { isDayOff } = require('./special-days');
 
 // The days nobody recorded in Class 1 / A (positions, see seedHistory).
 const UNRECORDED_IN_SECTION_1 = [11, -3];
+
+// A holiday that has some attendance records (section 1).
+const HOLIDAY_WITH_RECORDS = '2026-12-16';
 
 const attendanceRecords = [];
 
@@ -65,6 +72,23 @@ function seedHistory() {
     addTerm(2, current, yesterday, { absent: [6, 15, 24], unrecorded: UNRECORDED_IN_SECTION_1, edited: [9] });
     addTerm(8, current, yesterday, {});
     addOtherStudents(current, yesterday);
+  }
+
+  if (current && toDate(HOLIDAY_WITH_RECORDS) <= yesterday) {
+    students
+      .filter(s => s.sectionId === 1 && s.isActive && s.studentStatus !== 2)
+      .slice(0, 3)
+      .forEach((student, index) => attendanceRecords.push({
+        attendanceId: 0,
+        studentId: student.studentId,
+        academicTermId: current.academicTermId,
+        date: HOLIDAY_WITH_RECORDS,
+        status: index === 1 ? 1 : 0,
+        recordedByUserId: 1,
+        recordedAt: `${HOLIDAY_WITH_RECORDS}T05:05:12.000`,
+        editedByUserId: null,
+        editedAt: null
+      }));
   }
 
   if (term4) {
@@ -146,7 +170,7 @@ function addTerm(studentId, term, lastDay, { absent = [], unrecorded = [], edite
   }
 }
 
-// The term's school days (Sunday to Thursday), up to lastDay.
+// The term's school days (no weekly day off and no holiday), up to lastDay.
 function schoolDays(term, lastDay) {
 
   const days = [];
@@ -156,7 +180,7 @@ function schoolDays(term, lastDay) {
 
   while (day <= end && day <= lastDay) {
 
-    if (day.getDay() !== 5 && day.getDay() !== 6) {
+    if (!isDayOff(toApiDate(day))) {
       days.push(toApiDate(day));
     }
 

@@ -1,84 +1,85 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, switchMap } from 'rxjs';
 
 import { MatCalendarCellClassFunction } from '@angular/material/datepicker';
 
 import { DEFAULT_WEEKLY_DAYS_OFF } from '../../../core/models/school-settings';
-import { SchoolSettingsService } from '../../../core/services/school-settings';
+import { SchoolCalendar } from '../../../core/models/special-day';
+import { AcademicTermsService } from '../../../core/services/academic-terms';
+import { SpecialDaysService } from '../../../core/services/special-days';
+import { addDays, isDayOff } from '../../../shared/utils/school-days';
 
-import { fromApiDate } from './attendance-shared';
+import { toApiDate, todayApiDate } from './attendance-shared';
+
+// Without a current term: the calendar knows the holidays of the last
+// 60 days (today included).
+const DAYS_BACK = 59;
 
 
-// The school's weekly days off on the attendance page (22 Nov 2026).
-// GET /api/schoolsettings/school (every signed-in user) → weeklyDaysOff,
-// day numbers like Date.getDay() (0 Sunday … 6 Saturday).
+// The days off that the date pickers of the attendance page show in grey:
+// the weekly days off and the holidays of the current term, without the
+// extra school days.
+//   GET /api/academicterms/current   the start of the term
+//   GET /api/specialdays             from there to today
 //
 // Provided by AttendancePage, so the page asks once and the record tab's
 // selector and the day bar (summary, absentees) share the answer.
 //
-// The days off are only marked, never blocked: a day off can still be
-// picked and recorded (a make-up school day).
-//
-//   - The calendar greys the days off. If the request failed, it uses the
-//     backend's default (Friday and Saturday): it is only a look.
-//   - The "day off" note and chip show only when the days off are known
-//     (the request worked), so nothing says "day off" about a day the school
-//     may have made a school day.
+// It is only a look: a day off can still be picked, to read or correct what
+// was recorded. If a day is really a day off is said by the answer of the
+// sheet, the summary and the absentees list (see getDayOff). So a failed
+// request is not an error: the calendar greys the backend's default days
+// (Friday and Saturday).
 @Injectable()
 export class AttendanceDaysOff {
 
-  private readonly schoolSettingsService = inject(SchoolSettingsService);
+  private readonly termsService = inject(AcademicTermsService);
+  private readonly specialDaysService = inject(SpecialDaysService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // The days off from the backend; null while loading or when the request failed.
-  private readonly known = signal<readonly number[] | null>(null);
-
-  // What the calendar greys: the known days, else the default.
-  private readonly calendarDays = computed(
-    () => this.known() ?? DEFAULT_WEEKLY_DAYS_OFF
-  );
+  private readonly calendar = signal<SchoolCalendar>({
+    weeklyDaysOff: DEFAULT_WEEKLY_DAYS_OFF,
+    days: [],
+  });
 
   // [dateClass] of mat-datepicker: 'is-day-off' on the days off of the
   // month view. A new function when the days change, so an open calendar
   // draws its cells again.
   readonly dateClass = computed<MatCalendarCellClassFunction<Date>>(() => {
-    const days = this.calendarDays();
+    const calendar = this.calendar();
 
     return (date, view) =>
-      view === 'month' && days.includes(date.getDay()) ? 'is-day-off' : '';
+      view === 'month' && isDayOff(calendar, toApiDate(date)) ? 'is-day-off' : '';
   });
 
 
   constructor() {
-    this.schoolSettingsService
-      .getSchoolInfo()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+
+    const today = todayApiDate();
+
+    this.termsService
+      .getCurrentTerm()
+      .pipe(
+        catchError(() => of(null)),
+        switchMap(response => {
+          const start = response?.data?.startDate.slice(0, 10);
+
+          return this.specialDaysService.getCalendar(
+            start && start <= today ? start : addDays(today, -DAYS_BACK),
+            today
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe({
         next: (response) => {
-          if (response.success && response.data) {
-            this.known.set(response.data.weeklyDaysOff);
+          if (response.success) {
+            this.calendar.set(response.data);
           }
         },
-
-        // Not an error for the user: the calendar keeps the default,
-        // and no "day off" note shows.
-        error: (error) => console.error('Failed to load the weekly days off:', error),
+        error: (error) => console.error('Failed to load the days off:', error),
       });
-  }
-
-
-  // The day number (0 … 6) when this date ("YYYY-MM-DD") is a known
-  // day off, otherwise null.
-  dayOff(date: string): number | null {
-    const days = this.known();
-
-    if (days === null) {
-      return null;
-    }
-
-    const day = fromApiDate(date).getDay();
-
-    return days.includes(day) ? day : null;
   }
 
 }

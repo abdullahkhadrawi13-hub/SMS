@@ -35,9 +35,22 @@ export interface AttendanceSheetStudent {
 }
 
 
-// GET /api/attendance/sheet
-export interface AttendanceSheet {
+// The day of the sheet, the daily summary and the absentees list (PR #58):
+//   a holiday             isDayOff true, with its names
+//   a weekly day off      isDayOff true, both names null
+//   a school day          isDayOff false, both names null
+// Nothing new can be recorded on a day off (400 for everyone). What is
+// already recorded can still be corrected.
+export interface AttendanceDay {
   date: string;
+  isDayOff: boolean;
+  dayOffNameAr: string | null;
+  dayOffNameEn: string | null;
+}
+
+
+// GET /api/attendance/sheet
+export interface AttendanceSheet extends AttendanceDay {
   academicTermId: number;
   classId: number;
   sectionId: number;
@@ -104,8 +117,7 @@ export interface AttendanceSummarySection {
   isComplete: boolean;
 }
 
-export interface AttendanceDailySummary {
-  date: string;
+export interface AttendanceDailySummary extends AttendanceDay {
   academicTermId: number;
   totalSections: number;
   completedSections: number;
@@ -120,8 +132,7 @@ export interface AttendanceDailySummary {
 // The students marked absent on one day, with their parents' phone numbers,
 // so the school can call home.
 // Students are sorted by class, then section, then name.
-export interface AttendanceAbsentees {
-  date: string;
+export interface AttendanceAbsentees extends AttendanceDay {
   academicTermId: number;
   totalAbsent: number;
   students: AbsentStudent[];

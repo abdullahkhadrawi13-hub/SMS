@@ -52,15 +52,18 @@
   font-size: 18px;
 }
 
-/* A weekly day off: a small grey chip after the day in words */
+/* A day off: a small grey chip after the day in words. A long holiday name
+   goes on a second line instead of leaving the screen. */
 .day-off-chip {
   display: inline-flex;
   align-items: center;
 
   gap: var(--sp-1);
 
-  height: 24px;
-  padding-inline: var(--sp-2);
+  min-height: 24px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px var(--sp-2);
 
   border: 1px solid var(--border);
   border-radius: var(--r-pill);
@@ -70,10 +73,12 @@
 
   font-size: var(--fs-12);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.4;
 }
 
 .day-off-chip mat-icon {
+  flex-shrink: 0;
+
   width: 15px;
   height: 15px;
 

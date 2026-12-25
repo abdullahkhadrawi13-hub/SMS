@@ -1,0 +1,58 @@
+/* ================================
+   Holidays and special days: the list, and the month beside it
+   (above it under 1200px).
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+.read-only-badge {
+  display: inline-flex;
+  align-items: center;
+
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 10px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+
+  background: var(--raised);
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.term-select {
+  width: 310px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  align-items: start;
+
+  gap: var(--sp-4);
+}
+
+@media (max-width: 1199.98px) {
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columns app-special-days-month {
+    order: -1;
+  }
+
+}
+
+@media (max-width: 719.98px) {
+
+  .term-select {
+    flex: 1 1 100%;
+
+    width: auto;
+  }
+
+}

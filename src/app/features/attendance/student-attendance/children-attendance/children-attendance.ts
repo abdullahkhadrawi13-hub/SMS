@@ -22,14 +22,12 @@ import {
   AttendanceTermSummary,
 } from '../../../../core/models/attendance';
 import { StudentDashboardCard } from '../../../../core/models/dashboard';
-import { DEFAULT_WEEKLY_DAYS_OFF } from '../../../../core/models/school-settings';
 import { StudentStatus } from '../../../../core/models/student';
 import { ApiResponse } from '../../../../core/models/api-response';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { AttendanceService } from '../../../../core/services/attendance';
 import { DashboardService } from '../../../../core/services/dashboard';
 import { Language } from '../../../../core/services/language';
-import { SchoolSettingsService } from '../../../../core/services/school-settings';
 import {
   ChildPicker,
   ChildPickerCard,
@@ -45,7 +43,6 @@ import {
   getDefaultTermId,
   getTermLabelParams,
   getTermOptions,
-  loadWeeklyDaysOff,
 } from '../student-attendance';
 
 
@@ -63,7 +60,7 @@ interface ChildAttendance {
 //   2. Picking a child → GET /api/attendance/by-student/{id} and
 //      GET /api/attendance/summary/by-student/{id}, together. Each child is
 //      loaded once while the page is open.
-//   3. GET /api/schoolsettings/school for the weekly days off (never an error).
+//   3. The days off of the calendar are loaded by app-term-attendance.
 //
 // The picked child is kept in ?child=<studentId> (also the link from the
 // Parent dashboard), so a refresh keeps it.
@@ -89,7 +86,6 @@ export class ChildrenAttendance implements OnInit {
 
   private readonly dashboardService = inject(DashboardService);
   private readonly attendanceService = inject(AttendanceService);
-  private readonly schoolSettingsService = inject(SchoolSettingsService);
   private readonly apiMessageService = inject(ApiMessageService);
   private readonly language = inject(Language);
   private readonly destroyRef = inject(DestroyRef);
@@ -119,8 +115,6 @@ export class ChildrenAttendance implements OnInit {
 
   // false after a 403: the error card shows no "Retry".
   readonly attendanceRetryable = signal(true);
-
-  readonly weeklyDaysOff = signal<readonly number[]>(DEFAULT_WEEKLY_DAYS_OFF);
 
   // The request of the child being loaded (cancelled when another is picked).
   private attendanceRequest: Subscription | null = null;
@@ -241,10 +235,6 @@ export class ChildrenAttendance implements OnInit {
           this.select(studentId, false);
         }
       });
-
-    loadWeeklyDaysOff(this.schoolSettingsService)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(days => this.weeklyDaysOff.set(days));
   }
 
 

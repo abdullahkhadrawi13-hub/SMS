@@ -1,5 +1,5 @@
-<!-- The day: sections recorded so far, and the next one -->
-@if (daySummary(); as summary) {
+<!-- The day: sections recorded so far, and the next one (not on a day off) -->
+@if (dayOff() === null && daySummary(); as summary) {
   <app-record-progress
     [summary]="summary"
     [nextName]="nextSectionName()"
@@ -26,20 +26,27 @@
   (dateChange)="onDateChange($event)"
 ></app-record-selector>
 
+<!-- A day off, with nothing to correct in the chosen section -->
+@if (showDayOffCard()) {
+  <app-day-off-card [dayOff]="dayOff()!" [hasRecords]="dayOffHasRecords()" />
+}
+
 <!-- Attendance Sheet (error / loading / empty state / table) -->
-<app-record-sheet
-  [sheet]="sheet()"
-  [draft]="draft()"
-  [stats]="stats()"
-  [className]="selectedClassName()"
-  [sectionName]="selectedSectionName()"
-  [loading]="sheetLoading()"
-  [saving]="saving()"
-  [nextName]="saveAndNext() ? nextSectionName() : null"
-  [errorMessage]="sheetError()"
-  (statusChange)="onStatusChange($event)"
-  (markRemainingPresent)="markRemainingPresent()"
-  (reset)="resetChanges()"
-  (save)="saveAttendance()"
-  (retry)="retry()"
-></app-record-sheet>
+@else {
+  <app-record-sheet
+    [sheet]="sheet()"
+    [draft]="draft()"
+    [stats]="stats()"
+    [className]="selectedClassName()"
+    [sectionName]="selectedSectionName()"
+    [loading]="sheetLoading()"
+    [saving]="saving()"
+    [nextName]="saveAndNext() ? nextSectionName() : null"
+    [errorMessage]="sheetError()"
+    (statusChange)="onStatusChange($event)"
+    (markRemainingPresent)="markRemainingPresent()"
+    (reset)="resetChanges()"
+    (save)="saveAttendance()"
+    (retry)="retry()"
+  ></app-record-sheet>
+}

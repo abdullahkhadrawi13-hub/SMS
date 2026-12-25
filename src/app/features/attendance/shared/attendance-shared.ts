@@ -1,4 +1,4 @@
-import { AttendanceStatus } from '../../../core/models/attendance';
+import { AttendanceDay, AttendanceStatus } from '../../../core/models/attendance';
 import { fromApiDateTime } from '../../../shared/utils/date-time';
 
 // The models sent to / received from the API are in core/models/attendance.ts.
@@ -23,7 +23,13 @@ export interface AttendanceSheetStats {
   total: number;
   present: number;
   absent: number;
+
+  // Still to be marked before saving.
   unmarked: number;
+
+  // Day off only: not recorded, and cannot be recorded any more.
+  unrecorded: number;
+
   changes: number;
 }
 
@@ -87,6 +93,34 @@ export function fromApiDate(value: string): Date {
 
 export function todayApiDate(): string {
   return toApiDate(new Date());
+}
+
+
+// =====================================================
+// Day off (a weekly day off or a holiday)
+// =====================================================
+
+// A day with no school. The names are null on an ordinary weekly day off.
+export interface DayOff {
+  date: string;
+  nameAr: string | null;
+  nameEn: string | null;
+}
+
+// The day off of this date, read from the sheet, the daily summary or the
+// absentees list. null = a school day, or the answer is not here yet (the
+// old answer of another date stays on the screen while the new one loads).
+export function getDayOff(answer: AttendanceDay | null, date: string): DayOff | null {
+  return answer?.isDayOff && answer.date === date
+    ? { date, nameAr: answer.dayOffNameAr, nameEn: answer.dayOffNameEn }
+    : null;
+}
+
+// The name of the holiday, or null for an ordinary weekly day off.
+export function getDayOffName(dayOff: DayOff, isArabic: boolean): string | null {
+  return (isArabic
+    ? dayOff.nameAr || dayOff.nameEn
+    : dayOff.nameEn || dayOff.nameAr) || null;
 }
 
 // "YYYY-MM-DD" -> "الخميس، 08/10/2026" or "Thursday, 08/10/2026".

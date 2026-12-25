@@ -64,6 +64,15 @@ export class SettingsPage {
     },
 
     {
+      title: 'SETTINGS.OPTIONS.SPECIAL_DAYS.TITLE',
+      description: 'SETTINGS.OPTIONS.SPECIAL_DAYS.DESCRIPTION',
+      icon: 'event_busy',
+      route: 'special-days',
+      visible: this.permissions.canViewSpecialDays,
+      readOnly: computed(() => !this.permissions.canManageSpecialDays())
+    },
+
+    {
       title: 'SETTINGS.OPTIONS.ATTENDANCE_OFFICER.TITLE',
       description: 'SETTINGS.OPTIONS.ATTENDANCE_OFFICER.DESCRIPTION',
       icon: 'how_to_reg',
@@ -82,7 +91,7 @@ export class SettingsPage {
   ];
 
   // Only the options the current user may open
-  // (the AssistantPrincipal sees the academic years only).
+  // (the AssistantPrincipal sees the "View only" ones).
   readonly options = computed(() =>
     this.allOptions.filter(option => option.visible())
   );
