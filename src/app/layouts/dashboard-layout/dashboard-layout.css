@@ -154,6 +154,12 @@
    Phone (under 720px)
    ============================== */
 
+/* The unsaved-changes bar floats over the end of the page: moving to a field
+   (Enter, Tab) keeps it above the bar. */
+.content-area:has(app-save-bar) {
+  scroll-padding-block-end: 128px;
+}
+
 @media (max-width: 719.98px) {
 
   .content-area {

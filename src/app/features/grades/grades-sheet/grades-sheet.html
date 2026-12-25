@@ -76,11 +76,26 @@
         <p>{{ 'GRADES.SHEET.EMPTY.NO_STUDENTS_MESSAGE' | translate }}</p>
       </div>
 
+    } @else if (isNarrow() && phoneRows().length > 0) {
+
+      <!-- Phone: one assessment at a time -->
+      <app-grades-sheet-phone
+        [groups]="phoneGroups()"
+        [assessmentId]="phoneAssessmentId()"
+        [rows]="phoneRows()"
+        [editable]="editable()"
+        [saving]="saving()"
+        (assessmentChange)="phoneAssessmentId.set($event)"
+        (markInput)="onPhoneInput($event.studentId, $event.text)"
+        (markPaste)="onPhonePaste($event.studentId, $event.event)"
+        (openHistory)="openPhoneHistory($event)"
+      />
+
     } @else {
 
       <!-- Marks table: scrolls sideways inside the card when the assessments
            do not fit. The student stays at the start, the total and the
-           result at the end. -->
+           result at the end, and the header at the top. -->
       <div class="table-wrapper">
 
         <table class="grades-table">
@@ -203,6 +218,7 @@
                             [attr.aria-invalid]="cellState(row, column) === 'invalid' ? 'true' : null"
                             [attr.aria-describedby]="cellState(row, column) === 'invalid' ? errorId(row, column) : null"
                             (input)="onInput(row, column, $event)"
+                            (paste)="onPaste(row, column, $event)"
                             (keydown)="onKeydown($event, column)"
                           />
 
