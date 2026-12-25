@@ -790,6 +790,9 @@
   },
 
   "SHARED": {
+    "TOAST": {
+      "CLOSE": "إغلاق"
+    },
     "SAVE_OFFLINE": "لا يوجد اتصال بالخادم، فلم يتأكد الحفظ. ما أدخلته ما زال على الشاشة: تحقق من الإنترنت ثم احفظ مرة أخرى.",
     "RESTORED": "انتهت الجلسة قبل الحفظ، فأعدنا ما أدخلته. تغييرات غير محفوظة: {{count}}. راجعها ثم احفظ.",
     "SAVE_BAR": {
@@ -1751,6 +1754,14 @@
   },
 
   "ATTENDANCE": {
+    "RECORD_PROGRESS": {
+      "COUNT": "سُجّلت {{completed}} من {{total}} شعبة",
+      "START": "ابدأ: {{name}}",
+      "NEXT": "التالية: {{name}}",
+      "COMPLETE": "اكتمل تسجيل كل الشعب ({{total}})",
+      "ABSENT": "الغائبون في هذا اليوم: {{count}}",
+      "SHOW_ABSENTEES": "عرض الغائبين"
+    },
     "LEAVE": {
       "TITLE": "المغادرة دون حفظ؟",
       "MESSAGE": "لم يُحفظ كشف الحضور بعد. تغييرات غير محفوظة: {{count}}. إذا غادرت الصفحة ستضيع.",
@@ -1796,6 +1807,9 @@
     },
 
     "RECORD_SHEET": {
+      "SAVE_AND_NEXT": "حفظ والتالية",
+      "NEXT_HINT": "بعدها: {{name}}",
+      "SAVED_SECTION": "حُفظت {{name}}. الغائبون: {{absent}}",
       "TITLE": "{{className}} · شعبة {{sectionName}}",
       "TOTAL": "الإجمالي",
       "MARK_REMAINING_PRESENT": "الباقون حاضرون",

@@ -1,0 +1,72 @@
+/* One line: ✓ in a green circle · the message · ✕ */
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* The same green circle as the success dialog, smaller */
+.toast-icon {
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+
+  border-radius: 50%;
+
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.toast-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-close {
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  width: var(--h-control);
+  height: var(--h-control);
+  padding: 0;
+
+  border: 0;
+  border-radius: var(--r-control);
+
+  background: transparent;
+  color: var(--muted);
+
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  background: var(--hover);
+}
+
+@media (max-width: 719.98px) {
+
+  .toast-close {
+    width: var(--h-touch);
+    height: var(--h-touch);
+  }
+
+}

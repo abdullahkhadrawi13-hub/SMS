@@ -68,7 +68,7 @@
 
     <!-- Record attendance: class / section / date, then the sheet -->
     <div [hidden]="activeTab() !== 'record'">
-      <app-record-tab></app-record-tab>
+      <app-record-tab (showAbsentees)="selectTab('absentees')"></app-record-tab>
     </div>
 
     <!-- Daily summary: sections recorded and absent students per section -->

@@ -1,3 +1,15 @@
+<!-- The day: sections recorded so far, and the next one -->
+@if (daySummary(); as summary) {
+  <app-record-progress
+    [summary]="summary"
+    [nextName]="nextSectionName()"
+    [starting]="sectionId() === null"
+    [locked]="selectionLocked()"
+    (openNext)="openNextSection()"
+    (showAbsentees)="showAbsentees.emit()"
+  ></app-record-progress>
+}
+
 <!-- Class / Section / Date -->
 <app-record-selector
   [classes]="classes()"
@@ -23,6 +35,7 @@
   [sectionName]="selectedSectionName()"
   [loading]="sheetLoading()"
   [saving]="saving()"
+  [nextName]="saveAndNext() ? nextSectionName() : null"
   [errorMessage]="sheetError()"
   (statusChange)="onStatusChange($event)"
   (markRemainingPresent)="markRemainingPresent()"

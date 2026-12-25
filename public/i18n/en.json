@@ -791,6 +791,9 @@
   },
 
   "SHARED": {
+    "TOAST": {
+      "CLOSE": "Close"
+    },
     "SAVE_OFFLINE": "Cannot reach the server, so saving is not confirmed. What you entered is still on the screen: check your internet connection, then save again.",
     "RESTORED": "Your session ended before saving, so we brought back what you entered. Unsaved changes: {{count}}. Check them, then save.",
     "SAVE_BAR": {
@@ -1752,6 +1755,14 @@
   },
 
   "ATTENDANCE": {
+    "RECORD_PROGRESS": {
+      "COUNT": "{{completed}} of {{total}} sections recorded",
+      "START": "Start: {{name}}",
+      "NEXT": "Next: {{name}}",
+      "COMPLETE": "Every section is recorded ({{total}})",
+      "ABSENT": "Absent on this day: {{count}}",
+      "SHOW_ABSENTEES": "Show absentees"
+    },
     "LEAVE": {
       "TITLE": "Leave without saving?",
       "MESSAGE": "The attendance sheet is not saved yet. Unsaved changes: {{count}}. They will be lost if you leave this page.",
@@ -1797,6 +1808,9 @@
     },
 
     "RECORD_SHEET": {
+      "SAVE_AND_NEXT": "Save and next",
+      "NEXT_HINT": "Then: {{name}}",
+      "SAVED_SECTION": "{{name}} saved. Absent: {{absent}}",
       "TITLE": "{{className}} · Section {{sectionName}}",
       "TOTAL": "Total",
       "MARK_REMAINING_PRESENT": "Mark the rest present",

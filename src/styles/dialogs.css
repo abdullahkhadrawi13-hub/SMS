@@ -436,3 +436,52 @@ html {
     flex: 1;
   }
 }
+
+
+/* ---------- Success toast (shared/components/success-toast) ----------
+   White, 10px corners and the floating shadow, like everything that floats.
+   On the phone it is as wide as the screen, 16px from the edges. */
+
+.mat-mdc-snack-bar-container.success-toast {
+  --mat-snack-bar-container-color: var(--overlay);
+  --mat-snack-bar-container-shape: var(--r-card);
+
+  margin: var(--sp-4);
+}
+
+.success-toast .mdc-snackbar__surface {
+  min-width: 320px;
+  padding: 0;
+
+  border: 1px solid var(--ok-line);
+
+  box-shadow: var(--shadow-pop);
+}
+
+.success-toast .mat-mdc-snack-bar-label {
+  padding: 10px 10px 10px 10px;
+  padding-inline-start: 14px;
+}
+
+@media (max-width: 719.98px) {
+
+  .success-toast .mdc-snackbar__surface {
+    width: 100%;
+    min-width: 0;
+  }
+
+}
+
+/* Over the unsaved-changes bar, never on its buttons: the next sheet can be
+   ready to save while the message of the last one is still shown. */
+body:has(app-save-bar) .mat-mdc-snack-bar-container.success-toast {
+  margin-block-end: 96px;
+}
+
+@media (max-width: 719.98px) {
+
+  body:has(app-save-bar) .mat-mdc-snack-bar-container.success-toast {
+    margin-block-end: 132px;
+  }
+
+}

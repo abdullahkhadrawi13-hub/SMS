@@ -1,10 +1,14 @@
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   HostListener,
   inject,
+  Injector,
   OnInit,
+  output,
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -16,6 +20,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, forkJoin, map, Observable, of, Subscription } from 'rxjs';
 
+import { RecordProgress } from '../record-progress/record-progress';
 import { RecordSelector } from '../record-selector/record-selector';
 import { RecordSheet } from '../record-sheet/record-sheet';
 
@@ -24,6 +29,7 @@ import {
   AttendanceSheetStats,
   AttendanceSheetTarget,
   AttendanceStatusChange,
+  SectionName,
   fromApiDate,
   toApiDate,
   todayApiDate
@@ -46,8 +52,10 @@ import { SchoolClassSimpleDto } from '../../../../core/models/school-class';
 import { ActiveSectionDto } from '../../../../core/models/section';
 import {
   ATTENDANCE_PRESENT,
+  AttendanceDailySummary,
   AttendanceEntry,
-  AttendanceSheet as AttendanceSheetData
+  AttendanceSheet as AttendanceSheetData,
+  AttendanceSummarySection
 } from '../../../../core/models/attendance';
 
 // The result of one save request (one POST or one PUT).
@@ -81,6 +89,7 @@ interface AttendanceSaveResult {
 @Component({
   selector: 'app-record-tab',
   imports: [
+    RecordProgress,
     RecordSelector,
     RecordSheet
   ],
@@ -105,6 +114,8 @@ export class RecordTab implements OnInit {
   private readonly router = inject(Router);
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   // Today in the API format (YYYY-MM-DD). Future dates are not allowed.
   readonly today = todayApiDate();
@@ -217,10 +228,70 @@ export class RecordTab implements OnInit {
   });
 
 
+  // =========================
+  // The sections of the day
+  // =========================
+
+  // "Show the absentees" once every section is recorded (the page opens the tab).
+  readonly showAbsentees = output<void>();
+
+  // Which sections are recorded on the selected day (daily summary).
+  // null = not loaded, or it failed: the tab then works without the
+  // progress line, and Save stays on the same section.
+  readonly daySummary = signal<AttendanceDailySummary | null>(null);
+
+  // The next section to record after the open one, in the order of the daily
+  // summary. After the last one it starts again from the first.
+  private readonly nextSection = computed<AttendanceSummarySection | null>(() => {
+
+    const summary = this.daySummary();
+
+    if (!summary || summary.date !== this.date()) {
+      return null;
+    }
+
+    const current = summary.sections.findIndex(
+      s => s.sectionId === this.sectionId()
+    );
+
+    return [
+      ...summary.sections.slice(current + 1),
+      ...summary.sections.slice(0, Math.max(current, 0))
+    ].find(s => !s.isComplete) ?? null;
+  });
+
+  // Its names, for the text "Grade 1 · section B" (null = none left).
+  readonly nextSectionName = computed<SectionName | null>(() => {
+
+    const section = this.nextSection();
+
+    if (!section) {
+      return null;
+    }
+
+    return {
+      className: this.isArabic() ? section.classNameAr : section.classNameEn,
+      sectionName: this.isArabic() ? section.sectionAr : section.sectionEn
+    };
+  });
+
+  // Save opens the next section when this sheet is being recorded for the
+  // first time. Correcting a recorded sheet stays on it.
+  readonly saveAndNext = computed(() =>
+    this.nextSection() !== null
+    && (this.sheet()?.students ?? []).some(s => s.attendanceId === null)
+  );
+
+
   // Running requests. A new request cancels the previous one,
   // so an old response never replaces a newer selection.
   private sectionsRequest?: Subscription;
   private sheetRequest?: Subscription;
+  private summaryRequest?: Subscription;
+
+  // The sheet that is loading was opened by a button ("Next", "Save and
+  // next", another tab), not by the fields: show it once it is loaded.
+  private showSheetWhenLoaded = false;
 
 
   constructor() {
@@ -242,6 +313,7 @@ export class RecordTab implements OnInit {
 
   ngOnInit(): void {
     this.loadClasses();
+    this.loadDaySummary();
   }
 
 
@@ -323,7 +395,10 @@ export class RecordTab implements OnInit {
       return;
     }
 
-    this.date.set(date);
+    if (date !== this.date()) {
+      this.date.set(date);
+      this.loadDaySummary();
+    }
 
     // Same class and its sections are already loaded: only the section
     // or the date changed.
@@ -522,6 +597,7 @@ export class RecordTab implements OnInit {
     }
 
     this.date.set(date);
+    this.loadDaySummary();
     this.loadSheet();
     this.syncUrl(true);
   }
@@ -547,6 +623,49 @@ export class RecordTab implements OnInit {
 
 
   // =========================
+  // The sections of the day
+  // =========================
+
+  // GET /api/attendance/daily-summary, in the background: the old numbers
+  // stay until the new ones arrive, and a failure shows no error (the sheet
+  // does not need it).
+  private loadDaySummary(): void {
+
+    const date = this.date();
+
+    this.summaryRequest?.unsubscribe();
+
+    this.summaryRequest = this.attendanceService
+      .getDailySummary(date)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.daySummary.set(response.success ? response.data : null);
+        },
+
+        error: (error: HttpErrorResponse) => {
+          console.error('Failed to load the sections of the day:', error);
+          this.daySummary.set(null);
+        }
+      });
+  }
+
+  // "Start" / "Next" on the progress line, and after "Save and next".
+  openNextSection(): void {
+
+    const next = this.nextSection();
+
+    if (next) {
+      this.openSheet({
+        classId: next.classId,
+        sectionId: next.sectionId,
+        date: this.date()
+      });
+    }
+  }
+
+
+  // =========================
   // Open a sheet from another tab
   // =========================
 
@@ -567,6 +686,13 @@ export class RecordTab implements OnInit {
     }
 
     const date = this.todayOnly() ? this.today : target.date;
+
+    this.showSheetWhenLoaded = true;
+
+    // It failed to load before: try again.
+    if (this.daySummary() === null) {
+      this.loadDaySummary();
+    }
 
     // The same sheet is already open: the URL will not change it,
     // so load it again here (fresh from the backend).
@@ -664,6 +790,11 @@ export class RecordTab implements OnInit {
           this.sheet.set(response.data);
           this.draft.set(draft);
 
+          if (this.showSheetWhenLoaded) {
+            this.showSheetWhenLoaded = false;
+            this.showSheet();
+          }
+
           if (restored && this.stats().changes > 0) {
             this.actionResult.show(
               'info',
@@ -687,6 +818,24 @@ export class RecordTab implements OnInit {
           this.sheetError.set(this.apiMessageService.getErrorMessage(error));
         }
       });
+  }
+
+  // Moves to the sheet's title: the focus, and on the phone the scroll too
+  // (the fields above the sheet fill the whole screen there).
+  private showSheet(): void {
+
+    afterNextRender(() => {
+
+      const title = this.host.nativeElement
+        .querySelector<HTMLElement>('#attendance-sheet-title');
+
+      title?.focus({ preventScroll: true });
+
+      title?.closest('section')?.scrollIntoView({
+        block: matchMedia('(max-width: 719.98px)').matches ? 'start' : 'nearest'
+      });
+
+    }, { injector: this.injector });
   }
 
   onStatusChange(change: AttendanceStatusChange): void {
@@ -742,6 +891,9 @@ export class RecordTab implements OnInit {
     }
 
     const draft = this.draft();
+
+    // Decided now: after saving, this section is recorded.
+    const saveAndNext = this.saveAndNext();
 
     const newEntries: AttendanceEntry[] = [];
     const requests: Observable<AttendanceSaveResult>[] = [];
@@ -813,6 +965,28 @@ export class RecordTab implements OnInit {
               : firstError.message
           );
 
+        } else if (saveAndNext) {
+
+          // Saved: name the section, because the next one opens now.
+          this.actionResult.show(
+            'success',
+            this.translate.instant('ATTENDANCE.RECORD_SHEET.SAVED_SECTION', {
+              name: this.translate.instant('ATTENDANCE.RECORD_SHEET.TITLE', {
+                className: this.selectedClassName(),
+                sectionName: this.selectedSectionName()
+              }),
+              absent: stats.absent
+            })
+          );
+
+          // Nothing is unsaved any more: leave this sheet.
+          this.sheet.set(null);
+          this.draft.set({});
+
+          this.openNextSection();
+          this.loadDaySummary();
+          return;
+
         } else if (results.length === 1) {
 
           // One request only: show the message the backend sent for it.
@@ -832,6 +1006,8 @@ export class RecordTab implements OnInit {
             this.translate.instant('ATTENDANCE.RECORD_SHEET.SAVE_SUCCESS')
           );
         }
+
+        this.loadDaySummary();
 
         // Refresh the screen from the backend. Anything that was not
         // saved stays on the screen as an unsaved change.

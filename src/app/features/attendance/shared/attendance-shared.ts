@@ -31,6 +31,13 @@ export interface AttendanceSheetStats {
 // /attendance (record), /attendance?tab=summary, /attendance?tab=absentees.
 export type AttendanceTab = 'record' | 'summary' | 'absentees';
 
+// The names of a section in the current language, as the parameters of
+// ATTENDANCE.RECORD_SHEET.TITLE ("Grade 1 · section B").
+export interface SectionName {
+  className: string;
+  sectionName: string;
+}
+
 // One section in the absentees tab (its class and section names).
 // Kept by the absentees tab when the user picks a section, so the section stays
 // selected (with 0 absent) when another date has no absent students in it.
