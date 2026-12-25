@@ -101,9 +101,21 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
   readonly activeTab = signal<TimetableTab>('periods');
 
+  // The page opened with no tab in the address (from the sidebar): the Admin
+  // starts at the drafts if there are any, and at the first tab if not.
+  // true until that is known.
+  private readonly isTabPending = signal(false);
+
+  readonly isChoosingTab = computed(() =>
+    this.isTabPending()
+    && !this.store.errorMessage()
+    && (this.store.isLoading() || this.store.inputs() !== null)
+  );
+
   // The class picked in the subject periods tab (null: the tab chooses one).
   readonly classId = signal<number | null>(null);
 
+  private readonly generateTab = viewChild(GenerateTab);
   private readonly periodTimesTab = viewChild(PeriodTimesTab);
   private readonly schoolDaysTab = viewChild(SchoolDaysTab);
   private readonly subjectPeriodsTab = viewChild(SubjectPeriodsTab);
@@ -163,7 +175,7 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     //   - after that, every tab, term or class the user picks is a new step
     effect(() => {
 
-      if (!this.store.isReady()) {
+      if (!this.store.isReady() || this.isChoosingTab()) {
         return;
       }
 
@@ -193,6 +205,7 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
     const params = this.route.snapshot.queryParamMap;
 
+    this.isTabPending.set(this.canManage() && !this.hasTab(params));
     this.activeTab.set(this.readTab(params));
     this.classId.set(this.readId(params, 'classId'));
     this.store.load(this.readId(params, 'termId'));
@@ -200,7 +213,19 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
 
   selectTab(tab: TimetableTab): void {
+    this.isTabPending.set(false);
     this.activeTab.set(tab);
+  }
+
+  isActive(tab: TimetableTab): boolean {
+    return this.activeTab() === tab && !this.isChoosingTab();
+  }
+
+  // The generate tab knows whether the term has drafts.
+  onJobChecked(hasJob: boolean): void {
+    if (this.isTabPending()) {
+      this.selectTab(hasJob ? 'generate' : 'periods');
+    }
   }
 
   // "Next" under a tab, or "Fix" beside a problem (with its class): the
@@ -281,10 +306,18 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     this.store.selectTerm(termId);
   }
 
-  private readTab(params: ParamMap): TimetableTab {
-    const tab = params.get('tab') as TimetableTab | null;
+  private hasTab(params: ParamMap): boolean {
+    return TIMETABLE_TABS.includes(params.get('tab') as TimetableTab);
+  }
 
-    return tab && TIMETABLE_TABS.includes(tab) ? tab : 'periods';
+  private readTab(params: ParamMap): TimetableTab {
+
+    if (this.hasTab(params)) {
+      return params.get('tab') as TimetableTab;
+    }
+
+    // The link in the sidebar, while the page is open.
+    return this.generateTab()?.drafts().length ? 'generate' : 'periods';
   }
 
   private readId(params: ParamMap, name: 'termId' | 'classId'): number | null {

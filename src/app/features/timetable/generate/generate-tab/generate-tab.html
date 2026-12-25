@@ -1,136 +1,123 @@
-<!-- ===== The check of the inputs, and generating ===== -->
-<section class="data-card check-card">
+<!-- ===== The check of the inputs, and generating =====
+     With drafts and nothing to fix, it is only a line in their bar. -->
+@if (showsCheck()) {
 
-  @if (isRunning()) {
-    <mat-progress-bar class="data-refresh" mode="indeterminate" aria-hidden="true" />
-  }
+  <section class="data-card check-card">
 
-  <div class="check">
+    @if (isRunning()) {
+      <mat-progress-bar class="data-refresh" mode="indeterminate" aria-hidden="true" />
+    }
 
-    <div class="check-status" role="status">
+    <div class="check">
 
-      @if (isRunning()) {
+      <div class="check-status" role="status">
 
-        <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
-        <div>
-          <h2>{{ jobMessage() }}</h2>
-          <p>{{ 'TIMETABLE.GENERATE.RUNNING_HINT' | translate }}</p>
-        </div>
+        @if (isRunning()) {
 
-      } @else if (store.readinessError()) {
-
-        <mat-icon class="is-bad" aria-hidden="true">error</mat-icon>
-        <div>
-          <h2>{{ 'TIMETABLE.GENERATE.CHECK_FAILED' | translate }}</h2>
-          <p>{{ store.readinessError() }}</p>
-          <button mat-stroked-button type="button" (click)="store.loadReadiness()">
-            <mat-icon aria-hidden="true">refresh</mat-icon>
-            {{ 'SHARED.STATE_CARD.RETRY' | translate }}
-          </button>
-        </div>
-
-      } @else if (store.readiness(); as readiness) {
-
-        @if (readiness.isReady) {
-
-          <mat-icon class="is-ok" aria-hidden="true">check_circle</mat-icon>
+          <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
           <div>
-            <h2>{{ 'TIMETABLE.GENERATE.READY' | translate }}</h2>
-            <p>
-              {{ 'TIMETABLE.GENERATE.SUMMARY' | translate: {
-                sections: (pluralKey('TIMETABLE.SECTIONS', summary().sections) | translate: { count: summary().sections }),
-                periods: (pluralKey('TIMETABLE.GENERATE.PERIODS', summary().periods) | translate: { count: summary().periods }),
-                teachers: (pluralKey('TIMETABLE.GENERATE.TEACHERS', summary().teachers) | translate: { count: summary().teachers })
-              } }}
-            </p>
+            <h2>{{ jobMessage() }}</h2>
+            <p>{{ 'TIMETABLE.GENERATE.RUNNING_HINT' | translate }}</p>
           </div>
 
-        } @else {
+        } @else if (store.readinessError()) {
 
           <mat-icon class="is-bad" aria-hidden="true">error</mat-icon>
           <div>
-            <h2>
-              {{ 'TIMETABLE.GENERATE.NOT_READY' | translate: {
-                problems: (pluralKey('TIMETABLE.PROBLEMS', readiness.errorCount) | translate: { count: readiness.errorCount })
-              } }}
-            </h2>
-            <p>
-              {{ (readOnly() ? 'TIMETABLE.GENERATE.NOT_READY_HINT_READ_ONLY' : 'TIMETABLE.GENERATE.NOT_READY_HINT') | translate }}
-            </p>
+            <h2>{{ 'TIMETABLE.GENERATE.CHECK_FAILED' | translate }}</h2>
+            <p>{{ store.readinessError() }}</p>
+            <button mat-stroked-button type="button" (click)="store.loadReadiness()">
+              <mat-icon aria-hidden="true">refresh</mat-icon>
+              {{ 'SHARED.STATE_CARD.RETRY' | translate }}
+            </button>
+          </div>
+
+        } @else if (store.readiness(); as readiness) {
+
+          @if (readiness.isReady) {
+
+            <mat-icon class="is-ok" aria-hidden="true">check_circle</mat-icon>
+            <div>
+              <h2>{{ 'TIMETABLE.GENERATE.READY' | translate }}</h2>
+              <p>
+                {{ 'TIMETABLE.GENERATE.SUMMARY' | translate: summaryTexts() }}
+              </p>
+            </div>
+
+          } @else {
+
+            <mat-icon class="is-bad" aria-hidden="true">error</mat-icon>
+            <div>
+              <h2>
+                {{ 'TIMETABLE.GENERATE.NOT_READY' | translate: {
+                  problems: (pluralKey('TIMETABLE.PROBLEMS', readiness.errorCount) | translate: { count: readiness.errorCount })
+                } }}
+              </h2>
+              <p>
+                {{ (readOnly() ? 'TIMETABLE.GENERATE.NOT_READY_HINT_READ_ONLY' : 'TIMETABLE.GENERATE.NOT_READY_HINT') | translate }}
+              </p>
+            </div>
+
+          }
+
+        } @else {
+
+          <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+          <div>
+            <h2>{{ 'TIMETABLE.GENERATE.CHECKING' | translate }}</h2>
           </div>
 
         }
 
-      } @else {
+      </div>
 
-        <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
-        <div>
-          <h2>{{ 'TIMETABLE.GENERATE.CHECKING' | translate }}</h2>
+      @if (!readOnly()) {
+
+        <div class="controls">
+
+          <app-draft-count
+            name="timetable-draft-count"
+            [disabled]="isRunning() || isStarting()"
+            [(count)]="draftCount"
+          />
+
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="!canGenerate()"
+            (click)="generate()"
+          >
+            <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+            {{ 'TIMETABLE.GENERATE.GENERATE' | translate }}
+          </button>
+
         </div>
 
       }
 
     </div>
 
-    @if (!readOnly()) {
-
-      <div class="controls">
-
-        <div>
-          <span class="field-label" id="draft-count-label">{{ 'TIMETABLE.GENERATE.DRAFT_COUNT' | translate }}</span>
-
-          <div class="choice-switch draft-count" role="radiogroup" aria-labelledby="draft-count-label">
-            @for (count of draftCounts; track count) {
-              <label class="choice-option">
-                <input
-                  type="radio"
-                  name="timetable-draft-count"
-                  [value]="count"
-                  [checked]="draftCount() === count"
-                  [disabled]="isRunning() || isStarting()"
-                  (change)="draftCount.set(count)"
-                />
-                <span class="choice-face">{{ count }}</span>
-              </label>
-            }
-          </div>
-        </div>
-
-        <button
-          mat-flat-button
-          type="button"
-          [disabled]="!canGenerate()"
-          (click)="generate()"
-        >
-          <mat-icon aria-hidden="true">auto_awesome</mat-icon>
-          {{ (drafts().length > 0 ? 'TIMETABLE.GENERATE.GENERATE_AGAIN' : 'TIMETABLE.GENERATE.GENERATE') | translate }}
-        </button>
-
-      </div>
-
+    @if (hasUnsavedInputs()) {
+      <p class="unsaved">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        {{ 'TIMETABLE.GENERATE.UNSAVED' | translate }}
+      </p>
     }
 
-  </div>
-
-  @if (hasUnsavedInputs()) {
-    <p class="unsaved">
-      <mat-icon aria-hidden="true">info</mat-icon>
-      {{ 'TIMETABLE.GENERATE.UNSAVED' | translate }}
-    </p>
-  }
-
-  @if (!isRunning() && store.readiness(); as readiness) {
-    @if (readiness.problems.length > 0) {
-      <app-problems-list
-        [problems]="readiness.problems"
-        [termId]="inputs().academicTermId"
-        [readOnly]="readOnly()"
-        (openTab)="openTab.emit($event)"
-      />
+    @if (!isRunning() && store.readiness(); as readiness) {
+      @if (readiness.problems.length > 0) {
+        <app-problems-list
+          [problems]="readiness.problems"
+          [termId]="inputs().academicTermId"
+          [readOnly]="readOnly()"
+          (openTab)="openTab.emit($event)"
+        />
+      }
     }
-  }
 
-</section>
+  </section>
+
+}
 
 
 <!-- ===== The last generation (Admin) ===== -->
@@ -139,7 +126,6 @@
   @if (jobLoading()) {
 
     <app-state-card
-      class="block"
       type="loading"
       [message]="'TIMETABLE.GENERATE.LOADING_DRAFTS' | translate"
     />
@@ -153,7 +139,7 @@
       (retry)="loadLatestJob()"
     />
 
-  } @else if (!isRunning()) {
+  } @else {
 
     @if (isFailed()) {
       <div class="note block" data-tone="bad" role="status">
@@ -174,22 +160,75 @@
 
     @if (drafts().length > 0) {
 
-      <app-drafts-table
+      <app-drafts-bar
         class="block"
         [drafts]="drafts()"
-        [generatedAt]="job()?.finishedAt ?? null"
-        [cellCount]="cellCount()"
-        [isStale]="isStale()"
         [selectedId]="draftId()"
+        [isStale]="isStale()"
+        [isRunning]="isRunning()"
+        [showGenerate]="!showsCheck() && !readOnly()"
+        [canGenerate]="canGenerate()"
+        [(count)]="draftCount"
         (draftSelect)="draftId.set($event)"
-      />
+        (generate)="generate()"
+      >
+
+        <p class="bar-line" [class.is-info]="isRunning() || hasUnsavedInputs()" role="status">
+
+          @if (isRunning()) {
+
+            {{ jobMessage() }}
+            {{ 'TIMETABLE.GENERATE.RUNNING_KEEPS' | translate }}
+
+          } @else if (hasUnsavedInputs()) {
+
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>{{ 'TIMETABLE.GENERATE.UNSAVED' | translate }}</span>
+
+          } @else {
+
+            @if (store.readiness()?.isReady) {
+              <mat-icon class="is-ok" aria-hidden="true">check_circle</mat-icon>
+              <span>
+                {{ 'TIMETABLE.GENERATE.READY' | translate }}:
+                {{ 'TIMETABLE.GENERATE.SUMMARY' | translate: summaryTexts() }}
+                {{ generatedText() }}
+              </span>
+            } @else {
+              <span>{{ generatedText() }}</span>
+            }
+
+          }
+
+        </p>
+
+        <!-- Warnings do not stop the generation: they open on demand -->
+        @if (!showsCheck() && !isRunning() && store.readiness()?.warningCount; as warnings) {
+
+          <div class="warnings">
+            <button mat-button type="button" [attr.aria-expanded]="showsWarnings()" (click)="showsWarnings.set(!showsWarnings())">
+              {{ (showsWarnings() ? 'TIMETABLE.GENERATE.HIDE_WARNINGS' : 'TIMETABLE.GENERATE.SHOW_WARNINGS') | translate: { count: warnings } }}
+            </button>
+          </div>
+
+          @if (showsWarnings()) {
+            <app-problems-list
+              [problems]="store.readiness()!.problems"
+              [termId]="inputs().academicTermId"
+              [readOnly]="readOnly()"
+              (openTab)="openTab.emit($event)"
+            />
+          }
+
+        }
+
+      </app-drafts-bar>
 
       @if (version(); as current) {
 
         <app-draft-view
           class="block"
           [version]="current"
-          [draftNumber]="draftNumber()"
           [isRefreshing]="versionLoading()"
         />
 
@@ -204,7 +243,7 @@
 
       }
 
-    } @else if (!isFailed()) {
+    } @else if (!isFailed() && !isRunning()) {
 
       <app-state-card
         class="block"

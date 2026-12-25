@@ -1,82 +1,50 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { TimetableLesson, TimetableVersion } from '../../../../core/models/timetable';
+import { TimetableVersion } from '../../../../core/models/timetable';
 import { Language } from '../../../../core/services/language';
 import { pluralKey } from '../../../../shared/utils/plural';
 
-import { formatTime, getBreakAfter, getShortName, toPeriodDrafts } from '../../shared/timetable-shared';
-import { DraftLegend, LegendItem } from '../draft-legend/draft-legend';
+import { DraftDayList } from '../draft-day-list/draft-day-list';
+import { DraftPicker, SectionChoice, TeacherChoice } from '../draft-picker/draft-picker';
+import {
+  countGaps,
+  DraftLesson,
+  DraftViewMode,
+  toDraftLessons,
+  toPeriodColumns,
+} from '../draft-shared';
+import { DraftWeek } from '../draft-week/draft-week';
+import { DraftWholeDay } from '../draft-whole-day/draft-whole-day';
 
 
-type DraftViewMode = 'section' | 'teacher';
-
-// A lesson with the names of its section: the teacher's week needs them.
-interface DraftLesson extends TimetableLesson {
-  sectionId: number;
-  sectionName: string;
-}
-
-interface Choice {
-  id: number;
-  name: string;
-}
-
-// What a lesson shows. In the week of a section: the subject, then the
-// teacher. In the week of a teacher: the section, then the subject.
-interface LessonBox {
-  assignmentId: number;
-  title: string;
-  detail: string;
-
-  // The full name of the teacher, when detail is the short one.
-  fullDetail: string;
-
-  isDouble: boolean;
-}
-
-// Why a cell has no lesson (TIMETABLE.DRAFT_VIEW.EMPTY.<reason>).
-type EmptyReason = 'DAY_ENDED' | 'DAY_OFF' | 'GAP' | 'FREE';
-
-interface DayCell {
-  day: number;
-  lesson: LessonBox | null;
-  empty: EmptyReason;
-
-  // A double lesson is one cell of 2 rows: the second half is not drawn.
-  rowSpan: 1 | 2;
-  isCovered: boolean;
-}
-
-interface PeriodRow {
-  number: number;
-  time: string;
-  breakAfter: number;
-  cells: DayCell[];
-}
-
-
-// The week of one section or one teacher in a draft.
+// The chosen draft: the week of one section or one teacher, or every section
+// on one day.
+//   - draft-picker:    which one (beside the week)
+//   - draft-week:      the week, a row for every day (computer)
+//   - draft-day-list:  one day of it (phone)
+//   - draft-whole-day: every section on one day
 //
-// Computer: a table of days and periods, with a list beside it: pressing a
-// subject (or a section of the teacher) marks its lessons in the week.
-// Phone: one day at a time.
+// Pressing a lesson marks the ones like it (the same subject, or the same
+// teacher in a whole day), with a button to the week of its teacher or
+// section. On the phone, where one day shows, it opens that week directly.
 //
-// The chosen section, teacher and day stay when another draft opens, so the
-// same week can be compared between the drafts.
+// What the user picked stays when another draft opens, so the same week can
+// be compared between the drafts.
 @Component({
   selector: 'app-draft-view',
   imports: [
-    NgTemplateOutlet,
+    MatButtonModule,
     MatIconModule,
-    MatTooltipModule,
     TranslatePipe,
-    DraftLegend,
+    DraftDayList,
+    DraftPicker,
+    DraftWeek,
+    DraftWholeDay,
   ],
   templateUrl: './draft-view.html',
   styleUrl: './draft-view.css',
@@ -86,7 +54,6 @@ export class DraftView {
   private readonly language = inject(Language);
 
   readonly version = input.required<TimetableVersion>();
-  readonly draftNumber = input.required<number>();
 
   // Another draft is loading: this one is faded.
   readonly isRefreshing = input(false);
@@ -104,52 +71,48 @@ export class DraftView {
   private readonly pickedTeacherId = signal<number | null>(null);
   private readonly pickedDay = signal<number | null>(null);
 
-  // The assignment marked in the week (null: none).
-  readonly highlightedId = signal<number | null>(null);
+  // The pressed lesson (null: none).
+  private readonly marked = signal<DraftLesson | null>(null);
 
 
   // ===== Lists =====
 
-  private readonly lessons = computed<DraftLesson[]>(() =>
-    this.version().sections.flatMap(section => {
-
-      const sectionName = this.isArabic()
-        ? `${section.classNameAr} · ${section.sectionAr}`
-        : `${section.classNameEn} · ${section.sectionEn}`;
-
-      return section.lessons.map(lesson => ({
-        ...lesson,
-        sectionId: section.sectionId,
-        sectionName,
-      }));
-    })
-  );
+  readonly lessons = computed(() => toDraftLessons(this.version(), this.isArabic()));
 
   // In the order of the backend (class, then section).
-  private readonly sections = computed<Choice[]>(() =>
-    this.unique(this.lessons().map(l => ({ id: l.sectionId, name: l.sectionName })))
+  readonly sections = computed<SectionChoice[]>(() =>
+    [...new Map(this.lessons().map(l => [l.sectionId, l])).values()].map(l => ({
+      id: l.sectionId,
+      name: l.sectionName,
+      className: l.className,
+      letter: l.sectionLetter,
+    }))
   );
 
-  private readonly teachers = computed<Choice[]>(() =>
-    this.unique(this.lessons().map(l => ({ id: l.teacherId, name: this.getTeacherName(l) })))
-      .sort((a, b) => a.name.localeCompare(b.name, this.isArabic() ? 'ar' : 'en'))
-  );
+  // The ones with the most gaps first: they are what a draft is judged by.
+  readonly teachers = computed<TeacherChoice[]>(() => {
 
-  readonly choices = computed(() =>
-    this.mode() === 'section' ? this.sections() : this.teachers()
-  );
+    const byTeacher = new Map<number, DraftLesson[]>();
 
-  // The picked one, or the first when this draft does not have it.
-  readonly current = computed<Choice | null>(() => {
+    for (const lesson of this.lessons()) {
+      byTeacher.set(lesson.teacherId, [...byTeacher.get(lesson.teacherId) ?? [], lesson]);
+    }
 
-    const id = this.mode() === 'section' ? this.pickedSectionId() : this.pickedTeacherId();
-
-    return this.choices().find(c => c.id === id) ?? this.choices()[0] ?? null;
+    return [...byTeacher]
+      .map(([id, lessons]) => ({
+        id,
+        name: lessons[0].teacherName,
+        shortName: lessons[0].teacherShortName,
+        gaps: countGaps(lessons),
+      }))
+      .sort((a, b) =>
+        b.gaps - a.gaps || a.name.localeCompare(b.name, this.isArabic() ? 'ar' : 'en')
+      );
   });
 
   // Every day with lessons in the draft, so all the weeks have the same shape.
   readonly days = computed(() =>
-    [...new Set(this.lessons().map(l => l.dayOfWeek))].sort((a, b) => a - b)
+    [...new Set(this.lessons().map(l => l.day))].sort((a, b) => a - b)
   );
 
   readonly day = computed(() => {
@@ -158,88 +121,66 @@ export class DraftView {
     return day !== null && this.days().includes(day) ? day : this.days()[0] ?? 0;
   });
 
+  // What the arrows and the phone list go through.
+  readonly choices = computed<{ id: number; name: string }[]>(() =>
+    this.mode() === 'teacher' ? this.teachers() : this.sections()
+  );
+
+  // The picked one, or the first when this draft does not have it.
+  readonly current = computed(() => {
+
+    const id = this.mode() === 'teacher' ? this.pickedTeacherId() : this.pickedSectionId();
+
+    return this.choices().find(c => c.id === id) ?? this.choices()[0] ?? null;
+  });
+
 
   // ===== The week =====
 
-  private readonly weekLessons = computed(() => {
+  readonly weekLessons = computed(() => {
 
     const id = this.current()?.id;
 
-    return this.lessons().filter(l =>
-      (this.mode() === 'section' ? l.sectionId : l.teacherId) === id
-    );
+    switch (this.mode()) {
+      case 'section': return this.lessons().filter(l => l.sectionId === id);
+      case 'teacher': return this.lessons().filter(l => l.teacherId === id);
+      case 'day': return this.lessons();
+    }
   });
 
-  readonly periodCount = computed(() => this.weekLessons().length);
+  readonly columns = computed(() => toPeriodColumns(this.version(), this.weekLessons()));
 
-  readonly rows = computed<PeriodRow[]>(() => {
+  readonly gapCount = computed(() => countGaps(this.weekLessons()));
 
-    const lessons = this.weekLessons();
-    const periods = toPeriodDrafts(this.version().periods);
 
-    // Periods that no class reaches are left out.
-    const lastPeriod = Math.max(0, ...this.lessons().map(l => l.periodNumber));
+  // ===== The marked lessons =====
 
-    const find = (day: number, period: number) =>
-      lessons.find(l => l.dayOfWeek === day && l.periodNumber === period);
+  // The marked one, as it is in this draft and language (null: none here).
+  readonly markedLesson = computed(() => {
 
-    return periods.slice(0, lastPeriod).map((period, index) => {
+    const marked = this.marked();
 
-      const number = index + 1;
-
-      return {
-        number,
-        time: `${formatTime(period.start)} – ${formatTime(period.end)}`,
-        breakAfter: number < lastPeriod ? getBreakAfter(periods, index) : 0,
-
-        cells: this.days().map<DayCell>(day => {
-
-          const lesson = find(day, number);
-
-          // A break has its own row, so a cell cannot go over it.
-          const joins = (a?: DraftLesson, b?: DraftLesson, gap = 0) =>
-            !!a && !!b && gap === 0 && this.isSameDouble(a, b);
-
-          return {
-            day,
-            lesson: lesson ? this.toBox(lesson) : null,
-            empty: this.getEmptyReason(lessons, day, number),
-            rowSpan: joins(lesson, find(day, number + 1), getBreakAfter(periods, index)) ? 2 : 1,
-            isCovered: joins(find(day, number - 1), lesson, index > 0 ? getBreakAfter(periods, index - 1) : 0),
-          };
-        }),
-      };
-    });
+    return marked && (this.shownLessons().find(l => this.isLikeMarked(l, marked)) ?? null);
   });
 
-  // The phone: the same rows, with the cell of the chosen day.
-  readonly dayRows = computed(() =>
-    this.rows().map(row => ({
-      ...row,
-      cell: row.cells.find(cell => cell.day === this.day()) ?? null,
-    }))
+  readonly markedCount = computed(() => {
+
+    const marked = this.markedLesson();
+
+    return marked ? this.shownLessons().filter(l => this.isLikeMarked(l, marked)).length : 0;
+  });
+
+  private readonly shownLessons = computed(() =>
+    this.mode() === 'day'
+      ? this.weekLessons().filter(l => l.day === this.day())
+      : this.weekLessons()
   );
 
-  // The subjects of the section, or the sections of the teacher: the ones
-  // with the most periods first.
-  readonly legend = computed<LegendItem[]>(() => {
-
-    const items = new Map<number, LegendItem>();
-
-    for (const lesson of this.weekLessons()) {
-
-      const { assignmentId, title, detail } = this.toBox(lesson);
-      const item = items.get(assignmentId);
-
-      if (item) {
-        item.count++;
-      } else {
-        items.set(assignmentId, { assignmentId, title, detail, count: 1 });
-      }
-    }
-
-    return [...items.values()].sort((a, b) => b.count - a.count);
-  });
+  private isLikeMarked(lesson: DraftLesson, marked: DraftLesson): boolean {
+    return this.mode() === 'day'
+      ? lesson.teacherId === marked.teacherId
+      : lesson.assignmentId === marked.assignmentId;
+  }
 
   readonly pluralKey = pluralKey;
 
@@ -250,75 +191,66 @@ export class DraftView {
 
   selectMode(mode: DraftViewMode): void {
     this.mode.set(mode);
-    this.highlightedId.set(null);
+    this.marked.set(null);
   }
 
-  selectChoice(value: string): void {
+  selectChoice(id: number): void {
 
-    const id = Number(value);
-
-    if (this.mode() === 'section') {
-      this.pickedSectionId.set(id);
-    } else {
+    if (this.mode() === 'teacher') {
       this.pickedTeacherId.set(id);
+    } else {
+      this.pickedSectionId.set(id);
     }
 
-    this.highlightedId.set(null);
+    this.marked.set(null);
   }
 
   selectDay(day: number): void {
     this.pickedDay.set(day);
   }
 
-  // Pressing the marked one again clears it.
-  toggleHighlight(assignmentId: number): void {
-    this.highlightedId.update(id => id === assignmentId ? null : assignmentId);
-  }
+  // The arrows: the next (1) or previous (-1) section, teacher or day.
+  // After the last one comes the first.
+  step(by: 1 | -1): void {
 
-
-  // =========================
-  // Helpers
-  // =========================
-
-  private toBox(lesson: DraftLesson): LessonBox {
-
-    const subject = this.isArabic() ? lesson.subjectAr : lesson.subjectEn;
-    const teacher = this.getTeacherName(lesson);
-    const isSection = this.mode() === 'section';
-
-    return {
-      assignmentId: lesson.teacherAssignmentId,
-      title: isSection ? subject : lesson.sectionName,
-      detail: isSection ? getShortName(teacher) : subject,
-      fullDetail: isSection ? teacher : '',
-      isDouble: lesson.doubleGroup !== null,
-    };
-  }
-
-  private getTeacherName(lesson: TimetableLesson): string {
-    return this.isArabic() ? lesson.teacherNameAr : lesson.teacherNameEn;
-  }
-
-  private isSameDouble(a: DraftLesson, b: DraftLesson): boolean {
-    return a.doubleGroup !== null
-      && a.doubleGroup === b.doubleGroup
-      && a.teacherAssignmentId === b.teacherAssignmentId;
-  }
-
-  // A section has lessons from period 1 to the end of its day. A teacher can
-  // be free before, between or after the lessons: between is a gap.
-  private getEmptyReason(lessons: DraftLesson[], day: number, period: number): EmptyReason {
-
-    const periods = lessons.filter(l => l.dayOfWeek === day).map(l => l.periodNumber);
-
-    if (this.mode() === 'section') {
-      return periods.length > 0 ? 'DAY_ENDED' : 'DAY_OFF';
+    if (this.mode() === 'day') {
+      this.selectDay(this.next(this.days(), this.day(), by));
+      return;
     }
 
-    return period > Math.min(...periods) && period < Math.max(...periods) ? 'GAP' : 'FREE';
+    const id = this.current()?.id;
+
+    if (id !== undefined) {
+      this.selectChoice(this.next(this.choices().map(c => c.id), id, by));
+    }
   }
 
-  private unique(choices: Choice[]): Choice[] {
-    return [...new Map(choices.map(c => [c.id, c])).values()];
+  private next(ids: number[], id: number, by: number): number {
+    return ids[(ids.indexOf(id) + by + ids.length) % ids.length];
+  }
+
+  // Pressing a marked one again clears it.
+  toggleMark(lesson: DraftLesson): void {
+
+    const marked = this.markedLesson();
+
+    this.marked.set(marked && this.isLikeMarked(lesson, marked) ? null : lesson);
+  }
+
+  clearMark(): void {
+    this.marked.set(null);
+  }
+
+  // The other week of a lesson: of its teacher, or of its section when the
+  // week of the teacher is open.
+  openOther(lesson: DraftLesson): void {
+
+    if (this.mode() === 'teacher') {
+      this.selectMode('section');
+      this.selectChoice(lesson.sectionId);
+    } else {
+      this.selectMode('teacher');
+      this.selectChoice(lesson.teacherId);
+    }
   }
 }

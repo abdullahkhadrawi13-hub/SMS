@@ -1,189 +1,170 @@
-<!-- One lesson: used by the table and by the phone list -->
-<ng-template #lessonBox let-lesson>
-  <div
-    class="lesson"
-    [class.is-highlighted]="highlightedId() === lesson.assignmentId"
-    [class.is-dimmed]="highlightedId() !== null && highlightedId() !== lesson.assignmentId"
-  >
-    <span class="lesson-title">{{ lesson.title }}</span>
-    <span class="lesson-detail" [matTooltip]="lesson.fullDetail">{{ lesson.detail }}</span>
-
-    @if (lesson.isDouble) {
-      <span class="lesson-double">{{ 'TIMETABLE.DRAFT_VIEW.BACK_TO_BACK' | translate }}</span>
-    }
-  </div>
-</ng-template>
-
-
 @if (current(); as choice) {
 
   <section
     class="data-card"
     aria-labelledby="draft-view-title"
+    [class.is-day]="mode() === 'day'"
     [class.is-loading]="isRefreshing()"
     [attr.aria-busy]="isRefreshing()"
   >
 
-    <header>
-
-      <div>
-        <h2 id="draft-view-title">{{ choice.name }}</h2>
-        <p>
-          {{ 'TIMETABLE.DRAFT_VIEW.SUBTITLE' | translate: {
-            number: draftNumber(),
-            periods: (pluralKey('TIMETABLE.GENERATE.PERIODS', periodCount()) | translate: { count: periodCount() })
-          } }}
-        </p>
-      </div>
-
-      <div class="controls">
-
-        <div class="choice-switch" role="radiogroup" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.VIEW' | translate">
-          <label class="choice-option">
-            <input
-              type="radio"
-              name="timetable-draft-view"
-              [checked]="mode() === 'section'"
-              (change)="selectMode('section')"
-            />
-            <span class="choice-face">{{ 'TIMETABLE.DRAFT_VIEW.BY_SECTION' | translate }}</span>
-          </label>
-
-          <label class="choice-option">
-            <input
-              type="radio"
-              name="timetable-draft-view"
-              [checked]="mode() === 'teacher'"
-              (change)="selectMode('teacher')"
-            />
-            <span class="choice-face">{{ 'TIMETABLE.DRAFT_VIEW.BY_TEACHER' | translate }}</span>
-          </label>
-        </div>
-
-        <div class="field-box is-select">
-          <select
-            [attr.aria-label]="(mode() === 'section' ? 'TIMETABLE.DRAFT_VIEW.SECTION' : 'TIMETABLE.DRAFT_VIEW.TEACHER') | translate"
-            (change)="selectChoice($any($event.target).value)"
-          >
-            @for (option of choices(); track option.id) {
-              <option [value]="option.id" [selected]="option.id === choice.id">{{ option.name }}</option>
-            }
-          </select>
-
-          <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
-        </div>
-
-      </div>
-
-    </header>
+    <app-draft-picker
+      [mode]="mode()"
+      [sections]="sections()"
+      [teachers]="teachers()"
+      [days]="days()"
+      [selectedId]="choice.id"
+      [day]="day()"
+      (modeSelect)="selectMode($event)"
+      (choiceSelect)="selectChoice($event)"
+      (daySelect)="selectDay($event)"
+    />
 
 
-    <div class="body">
+    <div class="content">
 
-      <!-- ===== Computer: the whole week ===== -->
-      <div class="week">
-        <table>
+      <header>
 
-          <thead>
-            <tr>
-              <th scope="col">{{ 'TIMETABLE.DRAFT_VIEW.PERIOD' | translate }}</th>
-              @for (day of days(); track day) {
-                <th scope="col">{{ 'SCHOOL_INFO.DAYS.' + day | translate }}</th>
+        <!-- Phone: a list instead of the picker -->
+        @if (mode() !== 'day') {
+          <div class="field-box is-select phone-list">
+            <select
+              [attr.aria-label]="(mode() === 'section' ? 'TIMETABLE.DRAFT_VIEW.SECTION' : 'TIMETABLE.DRAFT_VIEW.TEACHER') | translate"
+              (change)="selectChoice(+$any($event.target).value)"
+            >
+              @for (option of choices(); track option.id) {
+                <option [value]="option.id" [selected]="option.id === choice.id">{{ option.name }}</option>
               }
-            </tr>
-          </thead>
+            </select>
 
-          <tbody>
-            @for (row of rows(); track row.number) {
+            <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+          </div>
+        }
 
-              <tr>
-                <th scope="row">
-                  <span class="period-number">{{ row.number }}</span>
-                  <bdi dir="ltr">{{ row.time }}</bdi>
-                </th>
+        <div class="title">
+          <h2 id="draft-view-title">
+            {{ mode() === 'day' ? ('SCHOOL_INFO.DAYS.' + day() | translate) : choice.name }}
+          </h2>
 
-                @for (cell of row.cells; track cell.day) {
-                  @if (!cell.isCovered) {
-                    <td [attr.rowspan]="cell.rowSpan === 2 ? 2 : null">
-                      @if (cell.lesson) {
-                        <ng-container [ngTemplateOutlet]="lessonBox" [ngTemplateOutletContext]="{ $implicit: cell.lesson }" />
-                      } @else {
-                        <span class="empty" [class.is-gap]="cell.empty === 'GAP'">
-                          {{ 'TIMETABLE.DRAFT_VIEW.EMPTY.' + cell.empty | translate }}
-                        </span>
-                      }
-                    </td>
-                  }
-                }
-              </tr>
+          <p role="status">
+            @if (markedLesson(); as lesson) {
 
-              @if (row.breakAfter > 0) {
-                <tr class="break">
-                  <td [attr.colspan]="days().length + 1">
-                    {{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}
-                    ·
-                    {{ pluralKey('TIMETABLE.MINUTES', row.breakAfter) | translate: { count: row.breakAfter } }}
-                  </td>
-                </tr>
+              @let count = pluralKey('TIMETABLE.GENERATE.PERIODS', markedCount()) | translate: { count: markedCount() };
+
+              @if (mode() === 'day') {
+                {{ 'TIMETABLE.DRAFT_VIEW.MARKED_TEACHER' | translate: { teacher: lesson.teacherName, periods: count } }}
+              } @else {
+                {{ 'TIMETABLE.DRAFT_VIEW.MARKED' | translate: {
+                  subject: lesson.subject,
+                  name: mode() === 'section' ? lesson.teacherName : lesson.sectionName,
+                  periods: count
+                } }}
               }
 
+            } @else if (mode() === 'day') {
+
+              {{ 'TIMETABLE.DRAFT_VIEW.DAY_HELP' | translate }}
+
+            } @else {
+
+              {{ 'TIMETABLE.DRAFT_VIEW.IN_WEEK' | translate: {
+                periods: (pluralKey('TIMETABLE.GENERATE.PERIODS', weekLessons().length) | translate: { count: weekLessons().length })
+              } }}
+              @if (mode() === 'teacher') {
+                · {{ pluralKey('TIMETABLE.DRAFT_VIEW.GAPS', gapCount()) | translate: { count: gapCount() } }}
+              }
+              <span class="mark-help">· {{ 'TIMETABLE.DRAFT_VIEW.MARK_HELP.' + mode() | translate }}</span>
+              <span class="open-help">· {{ 'TIMETABLE.DRAFT_VIEW.OPEN_HELP.' + mode() | translate }}</span>
+
             }
-          </tbody>
+          </p>
+        </div>
 
-        </table>
-      </div>
+        <div class="actions">
 
+          @if (markedLesson(); as lesson) {
+            <button mat-stroked-button type="button" (click)="openOther(lesson)">
+              {{ (mode() === 'teacher' ? 'TIMETABLE.DRAFT_VIEW.OPEN_SECTION' : 'TIMETABLE.DRAFT_VIEW.OPEN_TEACHER') | translate }}
+            </button>
 
-      <!-- ===== Phone: one day ===== -->
-      <div class="one-day">
-
-        <div class="day-buttons" role="group" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.DAYS' | translate">
-          @for (option of days(); track option) {
-            <button type="button" [attr.aria-pressed]="option === day()" (click)="selectDay(option)">
-              {{ 'SCHOOL_INFO.DAYS.' + option | translate }}
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.CLEAR_MARK' | translate"
+              (click)="clearMark()"
+            >
+              <mat-icon aria-hidden="true">close</mat-icon>
             </button>
           }
+
+          <button
+            mat-icon-button
+            type="button"
+            class="arrow"
+            [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.PREVIOUS' | translate"
+            (click)="step(-1)"
+          >
+            <mat-icon class="flip" aria-hidden="true">chevron_left</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            type="button"
+            class="arrow"
+            [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.NEXT' | translate"
+            (click)="step(1)"
+          >
+            <mat-icon class="flip" aria-hidden="true">chevron_right</mat-icon>
+          </button>
+
         </div>
 
-        <ol>
-          @for (row of dayRows(); track row.number) {
+      </header>
 
-            <li>
-              <div class="day-period">
-                <span class="period-number">{{ 'TIMETABLE.DRAFT_VIEW.PERIOD' | translate }} {{ row.number }}</span>
-                <bdi dir="ltr">{{ row.time }}</bdi>
-              </div>
 
-              @if (row.cell?.lesson; as lesson) {
-                <ng-container [ngTemplateOutlet]="lessonBox" [ngTemplateOutletContext]="{ $implicit: lesson }" />
-              } @else if (row.cell) {
-                <span class="empty" [class.is-gap]="row.cell.empty === 'GAP'">
-                  {{ 'TIMETABLE.DRAFT_VIEW.EMPTY.' + row.cell.empty | translate }}
-                </span>
-              }
-            </li>
+      @if (mode() === 'day') {
 
-            @if (row.breakAfter > 0) {
-              <li class="break">
-                {{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}
-                ·
-                {{ pluralKey('TIMETABLE.MINUTES', row.breakAfter) | translate: { count: row.breakAfter } }}
-              </li>
+        <app-draft-whole-day
+          [lessons]="lessons()"
+          [columns]="columns()"
+          [day]="day()"
+          [markedId]="markedLesson()?.teacherId ?? null"
+          (lessonSelect)="toggleMark($event)"
+        />
+
+      } @else {
+
+        <app-draft-week
+          class="on-computer"
+          [lessons]="weekLessons()"
+          [columns]="columns()"
+          [days]="days()"
+          [mode]="mode()"
+          [markedId]="markedLesson()?.assignmentId ?? null"
+          (lessonSelect)="toggleMark($event)"
+        />
+
+        <div class="on-phone">
+
+          <div class="day-buttons" role="group" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.DAYS' | translate">
+            @for (option of days(); track option) {
+              <button type="button" [attr.aria-pressed]="option === day()" (click)="selectDay(option)">
+                {{ 'SCHOOL_INFO.DAYS.' + option | translate }}
+              </button>
             }
+          </div>
 
-          }
-        </ol>
+          <app-draft-day-list
+            [lessons]="weekLessons()"
+            [columns]="columns()"
+            [day]="day()"
+            [mode]="mode()"
+            (lessonSelect)="openOther($event)"
+          />
 
-      </div>
+        </div>
 
-
-      <!-- ===== The subjects (or sections): press one to mark it ===== -->
-      <app-draft-legend
-        [items]="legend()"
-        [title]="(mode() === 'section' ? 'TIMETABLE.DRAFT_VIEW.SUBJECTS' : 'TIMETABLE.DRAFT_VIEW.SECTIONS') | translate"
-        [selectedId]="highlightedId()"
-        (itemSelect)="toggleHighlight($event)"
-      />
+      }
 
     </div>
 

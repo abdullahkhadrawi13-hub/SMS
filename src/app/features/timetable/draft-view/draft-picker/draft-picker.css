@@ -1,0 +1,223 @@
+/* ================================
+   Which week of the draft: beside it, or above it for a whole day
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: flex;
+  flex-direction: column;
+
+  gap: 14px;
+
+  box-sizing: border-box;
+  padding: var(--sp-4) var(--sp-3);
+}
+
+.choice-switch {
+  grid-template-columns: repeat(3, auto);
+
+  flex: none;
+}
+
+.choice-face {
+  padding-inline: var(--sp-1);
+
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+
+p {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+
+/* ---------- Every button of the lists ---------- */
+
+button {
+  min-height: var(--h-control);
+  padding: var(--sp-1) 10px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: 600 var(--fs-13) / 1.4 var(--font);
+
+  cursor: pointer;
+
+  transition: background-color var(--dur);
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button[aria-pressed='true'] {
+  border-color: var(--accent);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+
+/* ---------- Sections ---------- */
+
+.classes {
+  display: grid;
+
+  gap: var(--sp-3);
+}
+
+.class-name {
+  display: block;
+
+  margin-block-end: var(--sp-1);
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 6px;
+}
+
+
+/* ---------- Teachers ---------- */
+
+.search {
+  flex: none;
+}
+
+/* As tall as the week beside it, not as long as the list.
+   2px: room for the focus ring. */
+.teachers {
+  flex: 1 1 0;
+
+  min-height: 340px;
+  padding: 2px;
+
+  overflow-y: auto;
+}
+
+.teachers button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--sp-2);
+
+  width: 100%;
+
+  text-align: start;
+}
+
+.teachers button:not([aria-pressed='true']) {
+  border-color: transparent;
+}
+
+.gaps {
+  flex: none;
+
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+.gaps.is-many {
+  color: var(--warn-ink);
+}
+
+
+/* ---------- A whole day: one line above the table ---------- */
+
+:host(.is-day) {
+  flex-flow: row wrap;
+
+  padding: var(--sp-3) var(--sp-4);
+}
+
+:host(.is-day) .choice-switch {
+  width: 232px;
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 6px;
+}
+
+.days button {
+  padding-inline: 14px;
+}
+
+
+/* ---------- Narrow screens: above the week ---------- */
+
+@media (max-width: 1099.98px) {
+
+  .classes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .teachers {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+
+    min-height: 0;
+    max-height: 180px;
+  }
+
+}
+
+
+/* ---------- Phone: the page has a list for the sections and teachers ---------- */
+
+@media (max-width: 719.98px) {
+
+  :host,
+  :host(.is-day) {
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .classes,
+  .search,
+  p,
+  .teachers {
+    display: none;
+  }
+
+  :host(.is-day) .choice-switch,
+  .days {
+    width: 100%;
+  }
+
+  .days button {
+    flex: 1 0 auto;
+
+    min-height: var(--h-touch);
+    padding-inline: var(--sp-1);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  button {
+    transition: none;
+  }
+
+}

@@ -2777,15 +2777,19 @@
         "OTHER": "{{count}} teachers"
       },
       "RUNNING_HINT": "You can leave this page and come back. The generation goes on.",
+      "RUNNING_KEEPS": "These drafts stay here until the new ones are ready.",
       "DRAFT_COUNT": "Drafts",
       "GENERATE": "Generate",
       "GENERATE_AGAIN": "Generate again",
+      "REPLACES": "The new drafts replace these when the generation ends.",
       "UNSAVED": "You have unsaved changes. Save them before generating.",
       "FIX": "Fix",
       "VIEW": "View",
       "ASSIGNMENTS": "Teacher assignments",
       "TEACHERS_PAGE": "Teachers page",
       "SHOW_ALL": "Show all ({{count}})",
+      "SHOW_WARNINGS": "Show warnings ({{count}})",
+      "HIDE_WARNINGS": "Hide warnings",
       "WARNING": "Warning:",
       "ERROR": "Problem:",
       "ADVICE": {
@@ -2798,40 +2802,61 @@
       "LOADING_DRAFTS": "Loading the drafts…",
       "DRAFTS": {
         "TITLE": "Drafts",
-        "DESCRIPTION": "None has a conflict. Fewer gaps and repeats are better.",
-        "GENERATED_AT": "Generated {{time}}",
+        "GENERATED_AT": "Drafts generated {{time}}.",
         "STALE": "The inputs changed after these drafts were made. Generate again to include the changes.",
-        "DRAFT": "Draft",
         "DRAFT_NUMBER": "Draft {{number}}",
         "GAPS": "Teacher gaps",
         "REPEATS": "Same-day repeats",
-        "DIFFERENCE": "Differs from the closest",
         "LOWEST": "lowest",
-        "OF_CELLS": "of {{total}} cells",
         "GAPS_HELP": "Free periods between a teacher's lessons, for all teachers over the week.",
-        "REPEATS_HELP": "How often a subject comes back to a section on the same day.",
-        "DIFFERENCE_HELP": "Cells that differ from the closest draft before it."
+        "REPEATS_HELP": "How often a subject comes back to a section on the same day."
       }
     },
     "DRAFT_VIEW": {
       "LOADING": "Loading the draft…",
-      "SUBTITLE": "Draft {{number}} · {{periods}} a week",
       "VIEW": "View",
-      "BY_SECTION": "By section",
-      "BY_TEACHER": "By teacher",
+      "MODES": {
+        "section": "Sections",
+        "teacher": "Teachers",
+        "day": "Whole day"
+      },
       "SECTION": "Section",
       "TEACHER": "Teacher",
-      "PERIOD": "Period",
       "DAYS": "Day",
+      "PERIOD_NUMBER": "Period {{number}}",
+      "PREVIOUS": "Previous",
+      "NEXT": "Next",
+      "SEARCH_TEACHER": "Search for a teacher",
+      "MOST_GAPS_FIRST": "Most gaps first",
+      "NO_TEACHER_FOUND": "No teacher with this name.",
+      "GAPS": {
+        "ZERO": "no gaps",
+        "ONE": "1 gap",
+        "TWO": "{{count}} gaps",
+        "FEW": "{{count}} gaps",
+        "MANY": "{{count}} gaps",
+        "OTHER": "{{count}} gaps"
+      },
+      "IN_WEEK": "{{periods}} a week",
+      "MARK_HELP": {
+        "section": "Press a lesson to mark its subject",
+        "teacher": "Press a lesson to mark its section"
+      },
+      "OPEN_HELP": {
+        "section": "Press a lesson to open its teacher",
+        "teacher": "Press a lesson to open its section"
+      },
+      "DAY_HELP": "Every section · press a lesson to see where its teacher is all day",
+      "MARKED": "{{subject}} · {{name}} · {{periods}} a week",
+      "MARKED_TEACHER": "{{teacher}} · {{periods}} on this day",
+      "OPEN_TEACHER": "Teacher's week",
+      "OPEN_SECTION": "Section's week",
+      "CLEAR_MARK": "Clear the mark",
       "BACK_TO_BACK": "Back to back",
-      "SUBJECTS": "Subjects",
-      "SECTIONS": "Sections",
-      "HIGHLIGHT_HELP": "Press one to mark its periods in the week.",
       "EMPTY": {
         "DAY_ENDED": "Day ended",
         "DAY_OFF": "Off",
-        "GAP": "Gap",
-        "FREE": "—"
+        "GAP": "Gap"
       }
     },
     "LEAVE": {

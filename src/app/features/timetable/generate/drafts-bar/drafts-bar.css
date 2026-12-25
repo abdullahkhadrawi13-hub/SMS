@@ -1,0 +1,321 @@
+/* ================================
+   The drafts in one line
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+/* The progress bar sits on its top edge */
+section {
+  position: relative;
+}
+
+.line {
+  display: flex;
+  align-items: stretch;
+}
+
+.drafts {
+  flex: 1;
+
+  display: flex;
+
+  min-width: 0;
+}
+
+.drafts label {
+  flex: 1;
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+
+  gap: 0 10px;
+
+  padding: var(--sp-3) var(--sp-4);
+
+  border-inline-end: 1px solid var(--rule);
+
+  cursor: pointer;
+
+  transition: background-color var(--dur);
+}
+
+.drafts label:hover {
+  background: var(--hover);
+}
+
+.drafts label.is-selected {
+  background: var(--accent-soft);
+}
+
+.drafts label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+
+  accent-color: var(--accent);
+
+  cursor: pointer;
+}
+
+input:focus-visible {
+  outline: 0;
+}
+
+.name {
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+
+.numbers > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+
+  gap: 0 var(--sp-1);
+}
+
+.numbers {
+  grid-column: 2;
+
+  display: grid;
+  justify-items: start;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+strong {
+  color: var(--text);
+
+  font-variant-numeric: tabular-nums;
+}
+
+small {
+  color: var(--ok-ink);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.again {
+  display: grid;
+  align-content: center;
+
+  padding-inline: var(--sp-4);
+}
+
+.stale {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin: 0;
+  padding: 10px var(--sp-4);
+
+  border-block-end: 1px solid var(--warn-line);
+
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+
+  font-size: var(--fs-13);
+}
+
+.stale mat-icon {
+  flex: none;
+
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+
+/* ---------- "Generate again": how many drafts ---------- */
+
+.menu {
+  display: grid;
+
+  gap: var(--sp-3);
+
+  width: 300px;
+  box-sizing: border-box;
+  padding: var(--sp-4);
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--overlay);
+
+  box-shadow: var(--shadow-pop);
+}
+
+.menu p {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+
+/* ---------- Narrow screens: the button goes under the drafts ---------- */
+
+@media (max-width: 1099.98px) {
+
+  .line {
+    flex-wrap: wrap;
+  }
+
+  .drafts {
+    flex-basis: 100%;
+  }
+
+  .drafts label:last-child {
+    border-inline-end: 0;
+  }
+
+  .again {
+    flex: 1;
+
+    justify-content: end;
+
+    padding: 10px var(--sp-4);
+
+    border-block-start: 1px solid var(--rule);
+  }
+
+}
+
+
+/* ---------- Phone: one switch, and the numbers of the chosen draft ---------- */
+
+@media (max-width: 719.98px) {
+
+  .line {
+    position: relative;
+
+    flex-wrap: nowrap;
+    align-items: flex-start;
+
+    gap: var(--sp-2);
+
+    /* Under the switch: the line of the numbers */
+    padding: var(--sp-3) var(--sp-4) 40px;
+  }
+
+  .drafts {
+    flex: 1;
+
+    height: var(--h-touch);
+    box-sizing: border-box;
+
+    border: 1px solid var(--control);
+    border-radius: var(--r-control);
+  }
+
+  .drafts label {
+    display: grid;
+    grid-template-columns: 1fr;
+    place-content: center;
+
+    padding: 0 var(--sp-1);
+
+    border-inline-end-color: var(--control);
+
+    text-align: center;
+  }
+
+  .drafts label:first-child {
+    border-start-start-radius: 7px;
+    border-end-start-radius: 7px;
+  }
+
+  .drafts label:last-child {
+    border-start-end-radius: 7px;
+    border-end-end-radius: 7px;
+  }
+
+  /* Still reached by the keyboard and screen readers */
+  input {
+    position: absolute;
+
+    opacity: 0;
+  }
+
+  .name {
+    color: var(--muted);
+
+    font-size: var(--fs-13);
+    font-weight: 600;
+  }
+
+  .is-selected .name {
+    color: var(--accent-ink);
+  }
+
+  .numbers {
+    display: none;
+  }
+
+  .is-selected .numbers {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline: var(--sp-4);
+
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 0 14px;
+
+    text-align: start;
+  }
+
+  .again {
+    flex: none;
+
+    padding: 0;
+
+    border: 0;
+  }
+
+  .again button {
+    min-width: var(--h-touch);
+    height: var(--h-touch);
+    padding: 0;
+  }
+
+  .again button mat-icon {
+    margin: 0;
+  }
+
+  .again-text {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .drafts label {
+    transition: none;
+  }
+
+}

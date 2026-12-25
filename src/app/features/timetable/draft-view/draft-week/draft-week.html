@@ -1,0 +1,63 @@
+<table [style.min-width.px]="120 + columns().length * 92">
+
+  <thead>
+    <tr>
+      <th scope="col">{{ 'TIMETABLE.DRAFT_VIEW.DAYS' | translate }}</th>
+
+      @for (column of columns(); track column.number) {
+        <th scope="col">
+          <span class="period-name">
+            {{ 'TIMETABLE.DRAFT_VIEW.PERIOD_NUMBER' | translate: { number: column.number } }}
+          </span>
+          <bdi dir="ltr">{{ column.time }}</bdi>
+        </th>
+
+        @if (column.breakAfter > 0) {
+          <td class="break"></td>
+        }
+      }
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (row of rows(); track row.day; let isFirst = $first) {
+
+      <tr>
+        <th scope="row">{{ 'SCHOOL_INFO.DAYS.' + row.day | translate }}</th>
+
+        @for (cell of row.cells; track cell.period) {
+
+          <td [attr.colspan]="cell.colSpan === 2 ? 2 : null">
+            @if (cell.lesson; as lesson) {
+              <app-draft-lesson
+                [lesson]="lesson"
+                [mode]="mode()"
+                [pressed]="markedId() === lesson.assignmentId"
+                [dimmed]="markedId() !== null && markedId() !== lesson.assignmentId"
+                (lessonSelect)="lessonSelect.emit($event)"
+              />
+            } @else if (cell.empty) {
+              <span class="empty" [class.is-gap]="cell.empty === 'GAP'">
+                {{ 'TIMETABLE.DRAFT_VIEW.EMPTY.' + cell.empty | translate }}
+              </span>
+            }
+          </td>
+
+          <!-- One cell for the whole week -->
+          @if (cell.breakAfter > 0 && isFirst) {
+            <td class="break" [attr.rowspan]="rows().length">
+              <span>
+                {{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}
+                ·
+                {{ pluralKey('TIMETABLE.MINUTES', cell.breakAfter) | translate: { count: cell.breakAfter } }}
+              </span>
+            </td>
+          }
+
+        }
+      </tr>
+
+    }
+  </tbody>
+
+</table>

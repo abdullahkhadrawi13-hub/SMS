@@ -1,0 +1,83 @@
+<div class="choice-switch" role="radiogroup" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.VIEW' | translate">
+  @for (option of modes; track option) {
+    <label class="choice-option">
+      <input
+        type="radio"
+        name="timetable-draft-view"
+        [checked]="mode() === option"
+        (change)="modeSelect.emit(option)"
+      />
+      <span class="choice-face">{{ 'TIMETABLE.DRAFT_VIEW.MODES.' + option | translate }}</span>
+    </label>
+  }
+</div>
+
+@switch (mode()) {
+
+  @case ('section') {
+    <div class="classes">
+      @for (schoolClass of classes(); track schoolClass.name) {
+        <div role="group" [attr.aria-label]="schoolClass.name">
+          <span class="class-name" aria-hidden="true">{{ schoolClass.name }}</span>
+
+          <div class="letters">
+            @for (section of schoolClass.sections; track section.id) {
+              <button
+                type="button"
+                [attr.aria-label]="section.name"
+                [attr.aria-pressed]="section.id === selectedId()"
+                (click)="choiceSelect.emit(section.id)"
+              >{{ section.letter }}</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @case ('teacher') {
+    <div class="field-box search">
+      <input
+        type="search"
+        autocomplete="off"
+        [value]="search()"
+        [placeholder]="'TIMETABLE.DRAFT_VIEW.SEARCH_TEACHER' | translate"
+        [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.SEARCH_TEACHER' | translate"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+
+    <p>
+      {{ (foundTeachers().length > 0 ? 'TIMETABLE.DRAFT_VIEW.MOST_GAPS_FIRST' : 'TIMETABLE.DRAFT_VIEW.NO_TEACHER_FOUND') | translate }}
+    </p>
+
+    <div class="teachers">
+      @for (teacher of foundTeachers(); track teacher.id) {
+        <button
+          type="button"
+          [title]="teacher.name"
+          [attr.aria-pressed]="teacher.id === selectedId()"
+          (click)="choiceSelect.emit(teacher.id)"
+        >
+          <span>{{ teacher.shortName }}</span>
+          <span class="gaps" [class.is-many]="teacher.gaps >= manyGaps">
+            {{ pluralKey('TIMETABLE.DRAFT_VIEW.GAPS', teacher.gaps) | translate: { count: teacher.gaps } }}
+          </span>
+        </button>
+      }
+    </div>
+  }
+
+  @case ('day') {
+    <div class="days" role="group" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.DAYS' | translate">
+      @for (option of days(); track option) {
+        <button
+          type="button"
+          [attr.aria-pressed]="option === day()"
+          (click)="daySelect.emit(option)"
+        >{{ 'SCHOOL_INFO.DAYS.' + option | translate }}</button>
+      }
+    </div>
+  }
+
+}

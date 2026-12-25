@@ -1,0 +1,112 @@
+/* ================================
+   The week of a section or a teacher: days down, periods across
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: fixed;
+}
+
+th,
+td {
+  box-sizing: border-box;
+  padding: 3px;
+
+  border-block-end: 1px solid var(--rule);
+
+  text-align: center;
+}
+
+tr > * + * {
+  border-inline-start: 1px solid var(--rule);
+}
+
+thead > tr > * {
+  height: 52px;
+
+  border-block-end-color: var(--border);
+}
+
+thead th {
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+thead bdi {
+  white-space: nowrap;
+}
+
+.period-name {
+  display: block;
+
+  color: var(--text);
+
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+tr > :first-child {
+  width: 92px;
+}
+
+tbody th {
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+/* A height on the cell: the lesson inside can fill it */
+tbody > tr > * {
+  height: 82px;
+}
+
+.break {
+  width: 28px;
+  padding: 0;
+
+  background: var(--raised);
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+}
+
+.break span {
+  writing-mode: vertical-rl;
+
+  white-space: nowrap;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+
+  height: 100%;
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+}
+
+.empty.is-gap {
+  border-radius: var(--r-pill);
+
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+
+  font-weight: 600;
+}

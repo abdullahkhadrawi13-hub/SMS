@@ -1,0 +1,14 @@
+<button
+  type="button"
+  [class.is-dimmed]="dimmed()"
+  [attr.aria-pressed]="pressed()"
+  [title]="lesson().subject + ' · ' + lesson().teacherName + ' · ' + lesson().sectionName"
+  (click)="lessonSelect.emit(lesson())"
+>
+  <span class="lesson-title">{{ title() }}</span>
+  <span class="lesson-detail">{{ detail() }}</span>
+
+  @if (lesson().doubleGroup !== null) {
+    <span class="lesson-double">{{ 'TIMETABLE.DRAFT_VIEW.BACK_TO_BACK' | translate }}</span>
+  }
+</button>
