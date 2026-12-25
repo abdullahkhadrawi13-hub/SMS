@@ -37,6 +37,15 @@ export const SETTINGS_ROUTES: Routes = [
         .then(m => m.AcademicYearsPage)
   },
 
+  // /settings/special-days : holidays and extra school days
+  // Admin: add and delete. AssistantPrincipal: read only.
+  {
+    path: 'special-days',
+    loadComponent: () =>
+      import('./special-days/special-days-page/special-days-page')
+        .then(m => m.SpecialDaysPage)
+  },
+
   // /settings/attendance-officer : choose the attendance officer (Admin only)
   {
     path: 'attendance-officer',

@@ -27,9 +27,11 @@ import { AttendanceAccessService } from '../../../../core/services/attendance-ac
 import { Language } from '../../../../core/services/language';
 import {
   AttendanceSheetTarget,
+  getDayOff,
   todayApiDate
 } from '../../shared/attendance-shared';
 import { DayBar } from '../../shared/day-bar/day-bar';
+import { DayOffCard } from '../../shared/day-off-card/day-off-card';
 import { AttendanceDailySummary, AttendanceSummarySection } from '../../../../core/models/attendance';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
@@ -70,6 +72,9 @@ interface AttendanceSummaryRow {
 // (GET /api/attendance/daily-summary): which sections have attendance
 // recorded on a day and how many students are absent in each.
 // The tab loads its own data; the page only tells it when it is opened.
+//
+// On a day off nobody has to record: only the sections that already have
+// records are listed (to correct them), or a card says the day is off.
 @Component({
   selector: 'app-daily-summary-tab',
   imports: [
@@ -81,6 +86,7 @@ interface AttendanceSummaryRow {
     MatTableModule,
     TranslatePipe,
     DayBar,
+    DayOffCard,
     StateCard,
     StatusBadge,
   ],
@@ -158,6 +164,9 @@ export class DailySummaryTab {
     () => this.language.currentDirection() === 'rtl'
   );
 
+  // The selected day is a day off (null = a school day, or still loading).
+  readonly dayOff = computed(() => getDayOff(this.summary(), this.date()));
+
   // Sections that still need recording (not started or partial).
   readonly pendingSections = computed(() => {
 
@@ -183,8 +192,13 @@ export class DailySummaryTab {
   readonly rows = computed<AttendanceSummaryRow[]>(() => {
 
     const isArabic = this.isArabic();
+    const summary = this.summary();
 
-    return (this.summary()?.sections ?? []).map(section => {
+    // Day off: only the sections that have records.
+    const sections = (summary?.sections ?? [])
+      .filter(section => !summary?.isDayOff || section.recordedCount > 0);
+
+    return sections.map(section => {
 
       const state = this.getState(section);
 
@@ -198,7 +212,8 @@ export class DailySummaryTab {
           : section.sectionEn,
         state,
         stateKey: STATE_KEYS[state],
-        actionKey: ACTION_KEYS[state],
+        // Day off: nothing to continue, only to correct.
+        actionKey: summary?.isDayOff ? ACTION_KEYS.complete : ACTION_KEYS[state],
         progress: section.studentCount > 0
           ? Math.round(
               (section.recordedCount / section.studentCount) * 100

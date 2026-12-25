@@ -1,0 +1,167 @@
+/* ================================
+   One month of the term, beside the list (above it on narrow screens).
+   The same two colours as the list.
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.month-card {
+  padding: var(--sp-3) var(--sp-4) 14px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--surface);
+}
+
+.month-head {
+  display: flex;
+  align-items: center;
+
+  margin-block-end: 6px;
+}
+
+.month-head h2 {
+  flex: 1;
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+
+  gap: var(--sp-1);
+
+  text-align: center;
+}
+
+.weekday {
+  padding-block-end: var(--sp-1);
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+
+/* ---------- Days ---------- */
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 38px;
+  box-sizing: border-box;
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+
+  background: none;
+  color: var(--text);
+
+  font: 400 var(--fs-13) / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+button.day {
+  cursor: pointer;
+
+  transition: border-color var(--dur);
+}
+
+button.day:hover {
+  border-color: var(--control);
+}
+
+.day.is-weekly,
+.swatch.is-weekly {
+  background: var(--raised);
+  color: var(--faint);
+}
+
+.day.is-holiday,
+.swatch.is-holiday {
+  background: var(--break-bg);
+  color: var(--break-ink);
+
+  font-weight: 700;
+}
+
+.day.is-school,
+.swatch.is-school {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  font-weight: 700;
+}
+
+/* Before the term starts, after it ends */
+.day.is-outside {
+  color: var(--control);
+}
+
+.day.is-today {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+
+/* ---------- Key ---------- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 6px 14px;
+
+  margin: var(--sp-3) 0 0;
+  padding: 10px 0 0;
+
+  border-block-start: 1px solid var(--rule);
+
+  list-style: none;
+
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+
+/* ---------- Phone (under 720px): 44px for touch ---------- */
+
+@media (max-width: 719.98px) {
+
+  .day {
+    height: var(--h-touch);
+  }
+
+}

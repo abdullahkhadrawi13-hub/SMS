@@ -1,0 +1,31 @@
+<app-state-card
+  type="empty"
+  icon="event_busy"
+  [title]="name() !== null
+    ? ('ATTENDANCE.DAY_OFF.HOLIDAY' | translate: { name: name() })
+    : ('ATTENDANCE.DAY_OFF.WEEKLY_TITLE' | translate: { day: (dayKey() | translate) })"
+  [message]="
+    (messageKey() | translate: { date: displayDate() })
+    + (hasRecords() ? ' ' + ('ATTENDANCE.DAY_OFF.HAS_RECORDS' | translate) : '')
+  "
+>
+
+  <!-- On a weekly day off the link opens the "Add days" form on this date.
+       (One element inside @if: the card only takes a direct [actions].) -->
+  @if (canManage()) {
+    <a
+      actions
+      mat-stroked-button
+      routerLink="/settings/special-days"
+      [queryParams]="name() === null ? { add: dayOff().date } : {}"
+    >
+      <mat-icon aria-hidden="true">{{ name() === null ? 'event_available' : 'event' }}</mat-icon>
+      {{
+        (name() === null
+          ? 'ATTENDANCE.DAY_OFF.ADD_SCHOOL_DAY'
+          : 'ATTENDANCE.DAY_OFF.OPEN_SETTINGS') | translate
+      }}
+    </a>
+  }
+
+</app-state-card>

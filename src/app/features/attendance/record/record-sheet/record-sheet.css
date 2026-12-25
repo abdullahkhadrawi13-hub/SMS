@@ -22,6 +22,44 @@
 }
 
 
+/* ---------- Day off ---------- */
+
+.day-off-note {
+  display: flex;
+  align-items: flex-start;
+
+  gap: var(--sp-2);
+
+  margin: 0 0 var(--sp-4);
+  padding: 10px 14px;
+
+  border-radius: var(--r-control);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  font-size: var(--fs-13);
+  line-height: 1.6;
+}
+
+.day-off-note mat-icon {
+  flex-shrink: 0;
+
+  width: 18px;
+  height: 18px;
+  margin-block-start: 1px;
+
+  font-size: 18px;
+}
+
+/* In the place of the present / absent switch */
+.not-recorded {
+  color: var(--faint);
+
+  font-size: var(--fs-13);
+}
+
+
 /* ---------- Head ---------- */
 
 .sheet-head {

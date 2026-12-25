@@ -27,6 +27,11 @@
   transition: opacity var(--dur) ease;
 }
 
+/* Day off: the total absent only */
+.stats.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Old numbers fade a little until the new ones arrive */
 .stats.is-refreshing {
   opacity: 0.55;

@@ -8,8 +8,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { Language } from '../../../../core/services/language';
 import {
+  DayOff,
   formatAttendanceDate,
   fromApiDate,
+  getDayOffName,
   toApiDate
 } from '../attendance-shared';
 import { AttendanceDaysOff } from '../attendance-days-off';
@@ -22,6 +24,7 @@ import { AttendanceDaysOff } from '../attendance-days-off';
 //     [date]="date()"
 //     [maxDate]="maxDate"
 //     [todayOnly]="todayOnly()"
+//     [dayOff]="dayOff()"
 //     (dateChange)="onDateChange($event)"
 //   />
 //
@@ -31,9 +34,10 @@ import { AttendanceDaysOff } from '../attendance-days-off';
 //
 // The date field look is shared: styles.css (.field-box.is-date).
 //
-// The school's weekly days off (AttendanceDaysOff, from the page) are grey
-// in the calendar but can still be picked; a day off gets a small
-// "عطلة أسبوعية" chip after the day in words (22 Nov 2026).
+// The days off (AttendanceDaysOff, from the page) are grey in the calendar
+// but can still be picked. A day off gets a small chip after the day in
+// words: "عطلة أسبوعية", or "عطلة: " and the name of the holiday. The tab
+// passes it from the answer it loaded (getDayOff).
 @Component({
   selector: 'app-day-bar',
   imports: [
@@ -57,6 +61,9 @@ export class DayBar {
   // True for the attendance officer (my-access -> todayOnly: true).
   readonly todayOnly = input(false);
 
+  // The selected day is a day off (null = a school day, or not known yet).
+  readonly dayOff = input<DayOff | null>(null);
+
   // The day the user picked (the tab loads its data).
   readonly dateChange = output<string>();
 
@@ -67,14 +74,17 @@ export class DayBar {
   // [dateClass] of the calendar: the days off are grey.
   readonly dateClass = this.daysOff.dateClass;
 
-  // The chip: only when the days off are known (not on the default).
-  readonly isDayOff = computed(() => this.daysOff.dayOff(this.date()) !== null);
-
   readonly isToday = computed(() => this.date() === this.maxDate());
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
   );
+
+  // The holiday in the chip (null = an ordinary weekly day off).
+  readonly dayOffName = computed(() => {
+    const dayOff = this.dayOff();
+    return dayOff ? getDayOffName(dayOff, this.isArabic()) : null;
+  });
 
   // "السبت، 10/10/2026" or "Saturday, 10/10/2026".
   readonly displayDate = computed(() =>

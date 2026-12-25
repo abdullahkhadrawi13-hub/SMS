@@ -12,5 +12,8 @@ export const LOGIN_ID_MAX_LENGTH = 100;
 // Academic term names (Arabic and English).
 export const TERM_NAME_MAX_LENGTH = 100;
 
+// The name of a holiday or an extra school day (Arabic and English).
+export const SPECIAL_DAY_NAME_MAX_LENGTH = 100;
+
 // The temporary password max (100) already lives in
 // shared/utils/temp-password.ts (TEMP_PASSWORD_MAX_LENGTH).

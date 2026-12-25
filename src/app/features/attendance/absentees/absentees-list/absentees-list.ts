@@ -16,9 +16,11 @@ import {
 import { getRelationshipTranslationKey } from '../../../../core/models/parent';
 import {
   AbsenteeSection,
-  formatAttendanceDate
+  formatAttendanceDate,
+  getDayOff
 } from '../../shared/attendance-shared';
 import { DayBar } from '../../shared/day-bar/day-bar';
+import { DayOffCard } from '../../shared/day-off-card/day-off-card';
 import { SearchField } from '../../../../shared/components/search-field/search-field';
 import { getFullName, getInitials, getAvatarTone } from '../../../../shared/utils/person-name';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
@@ -87,6 +89,7 @@ interface SectionGroup {
     MatProgressBarModule,
     TranslatePipe,
     DayBar,
+    DayOffCard,
     SearchField,
     StateCard,
     StatusBadge,
@@ -169,6 +172,10 @@ export class AbsenteesList {
   readonly displayDate = computed(() =>
     formatAttendanceDate(this.date(), this.isArabic())
   );
+
+
+  // The selected day is a day off (null = a school day, or still loading).
+  readonly dayOff = computed(() => getDayOff(this.absentees(), this.date()));
 
 
   // ===== Numbers =====

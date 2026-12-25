@@ -1,0 +1,254 @@
+<!-- ================= Header (fixed) ================= -->
+<header class="fd-head">
+
+  <div class="fd-head-text">
+    <h2 mat-dialog-title>{{ 'SPECIAL_DAYS.FORM.TITLE' | translate }}</h2>
+
+    <!-- The days must be inside the term chosen on the page -->
+    <p class="fd-head-sub">
+      {{ data.termLabel }} · {{ 'SPECIAL_DAYS.RANGE' | translate: termDates() }}
+    </p>
+  </div>
+
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="'SPECIAL_DAYS.FORM.CLOSE' | translate"
+    [disabled]="isSubmitting()"
+    (click)="requestClose()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+</header>
+
+
+<form class="fd-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+  <!-- ================= Body ================= -->
+  <div class="fd-body">
+    <div class="sd-fields">
+
+      <!-- Holiday / extra school day -->
+      <div class="field">
+        <span class="field-label" id="sd-kind-label">{{ 'SPECIAL_DAYS.FORM.KIND' | translate }}</span>
+
+        <div
+          class="choice-switch"
+          role="radiogroup"
+          aria-labelledby="sd-kind-label"
+          aria-describedby="sd-kind-help"
+        >
+          <label class="choice-option">
+            <input type="radio" formControlName="kind" [value]="holiday" />
+
+            <span class="choice-face">
+              <mat-icon aria-hidden="true">event_busy</mat-icon>
+              {{ 'SPECIAL_DAYS.KIND.' + holiday | translate }}
+            </span>
+          </label>
+
+          <label class="choice-option">
+            <input type="radio" formControlName="kind" [value]="schoolDay" />
+
+            <span class="choice-face">
+              <mat-icon aria-hidden="true">event_available</mat-icon>
+              {{ 'SPECIAL_DAYS.KIND.' + schoolDay | translate }}
+            </span>
+          </label>
+        </div>
+
+        <div class="field-help" id="sd-kind-help">
+          {{ 'SPECIAL_DAYS.FORM.KIND_HINT.' + kind() | translate }}
+        </div>
+      </div>
+
+
+      <!-- The period: one day when both dates are the same -->
+      <div class="sd-period">
+      <div class="sd-pair">
+
+        <div class="field">
+          <label class="field-label" for="sd-from">{{ 'SPECIAL_DAYS.FORM.FROM' | translate }}</label>
+
+          <div class="field-box is-date" [class.is-invalid]="isDateInvalid('from')">
+            <input
+              id="sd-from"
+              readonly
+              formControlName="from"
+              [matDatepicker]="fromPicker"
+              [min]="minDate"
+              [max]="maxDate"
+              [matDatepickerFilter]="dateFilter()"
+              [placeholder]="'SPECIAL_DAYS.FORM.PICK_DATE' | translate"
+              [attr.aria-invalid]="isDateInvalid('from')"
+              aria-describedby="sd-period-help"
+              (click)="fromPicker.open()"
+            />
+
+            <button
+              type="button"
+              class="field-date-button"
+              [attr.aria-label]="'SPECIAL_DAYS.FORM.OPEN_CALENDAR' | translate"
+              (click)="fromPicker.open()"
+            >
+              <mat-icon aria-hidden="true">calendar_today</mat-icon>
+            </button>
+
+            <mat-datepicker #fromPicker></mat-datepicker>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="sd-to">{{ 'SPECIAL_DAYS.FORM.TO' | translate }}</label>
+
+          <div class="field-box is-date" [class.is-invalid]="isDateInvalid('to')">
+            <input
+              id="sd-to"
+              readonly
+              formControlName="to"
+              [matDatepicker]="toPicker"
+              [min]="form.controls.from.value ?? minDate"
+              [max]="maxDate"
+              [matDatepickerFilter]="dateFilter()"
+              [placeholder]="'SPECIAL_DAYS.FORM.PICK_DATE' | translate"
+              [attr.aria-invalid]="isDateInvalid('to')"
+              aria-describedby="sd-period-help"
+              (click)="toPicker.open()"
+            />
+
+            <button
+              type="button"
+              class="field-date-button"
+              [attr.aria-label]="'SPECIAL_DAYS.FORM.OPEN_CALENDAR' | translate"
+              (click)="toPicker.open()"
+            >
+              <mat-icon aria-hidden="true">calendar_today</mat-icon>
+            </button>
+
+            <mat-datepicker #toPicker></mat-datepicker>
+          </div>
+        </div>
+      </div>
+
+      <div id="sd-period-help" aria-live="polite">
+        @if (periodError(); as error) {
+          <div class="field-error">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            <span>{{ error.key | translate: error.params }}</span>
+          </div>
+        } @else if (periodText(); as text) {
+          <div class="field-help">
+            @if (text.count === 1) {
+              {{ text.from }}
+            } @else {
+              {{ text.countKey | translate: { count: text.count } }}
+              · {{ 'SPECIAL_DAYS.RANGE' | translate: { from: text.from, to: text.to } }}
+            }
+          </div>
+        } @else if (submitAttempted()) {
+          <div class="field-error">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            <span>{{ 'SPECIAL_DAYS.ERROR.DATE_REQUIRED' | translate }}</span>
+          </div>
+        }
+      </div>
+      </div>
+
+
+      <!-- The name, shown to every user on this day -->
+      <div class="sd-pair">
+        <div class="field">
+          <label class="field-label" for="sd-nameAr">{{ 'SPECIAL_DAYS.FORM.NAME_AR' | translate }}</label>
+
+          <div class="field-box" [class.is-invalid]="isNameInvalid('nameAr')">
+            <input
+              id="sd-nameAr"
+              formControlName="nameAr"
+              dir="rtl"
+              autocomplete="off"
+              [maxlength]="nameMaxLength"
+              [placeholder]="'SPECIAL_DAYS.FORM.NAME_AR_PLACEHOLDER.' + kind() | translate"
+              [attr.aria-invalid]="isNameInvalid('nameAr')"
+              [attr.aria-describedby]="isNameInvalid('nameAr') ? 'sd-nameAr-error' : null"
+            />
+          </div>
+
+          @if (isNameInvalid('nameAr')) {
+            <div class="field-error" id="sd-nameAr-error">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ nameErrorKey('nameAr') | translate }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="sd-nameEn">{{ 'SPECIAL_DAYS.FORM.NAME_EN' | translate }}</label>
+
+          <div class="field-box" [class.is-invalid]="isNameInvalid('nameEn')">
+            <input
+              id="sd-nameEn"
+              formControlName="nameEn"
+              dir="ltr"
+              autocomplete="off"
+              [maxlength]="nameMaxLength"
+              [placeholder]="'SPECIAL_DAYS.FORM.NAME_EN_PLACEHOLDER.' + kind() | translate"
+              [attr.aria-invalid]="isNameInvalid('nameEn')"
+              [attr.aria-describedby]="isNameInvalid('nameEn') ? 'sd-nameEn-error' : null"
+            />
+          </div>
+
+          @if (isNameInvalid('nameEn')) {
+            <div class="field-error" id="sd-nameEn-error">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ nameErrorKey('nameEn') | translate }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+
+    @if (showPastNote()) {
+      <div class="fd-note warn" role="note">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <span>{{ 'SPECIAL_DAYS.FORM.PAST_NOTE' | translate }}</span>
+      </div>
+    }
+
+  </div>
+
+
+  <!-- ================= Footer (fixed) ================= -->
+  <footer class="fd-foot">
+
+    <span class="fd-foot-note" aria-live="polite">
+      @if (submitAttempted() && invalidCount() > 0) {
+        <mat-icon aria-hidden="true">error</mat-icon>
+        {{ errorsCountKey() | translate: { count: invalidCount() } }}
+      }
+    </span>
+
+    <button mat-stroked-button type="button" [disabled]="isSubmitting()" (click)="requestClose()">
+      {{ 'SPECIAL_DAYS.FORM.CANCEL' | translate }}
+    </button>
+
+    <button
+      mat-flat-button
+      type="submit"
+      class="fd-submit"
+      [class.is-busy]="isSubmitting()"
+      [attr.aria-disabled]="isSubmitting() ? 'true' : null"
+    >
+      <mat-icon aria-hidden="true" [class.fd-hidden]="isSubmitting()">add</mat-icon>
+
+      @if (isSubmitting()) {
+        <mat-spinner class="fd-submit-spinner" diameter="18" aria-hidden="true" />
+      }
+
+      {{ (isSubmitting() ? 'SPECIAL_DAYS.FORM.SAVING' : 'SPECIAL_DAYS.FORM.ADD') | translate }}
+    </button>
+
+  </footer>
+
+</form>

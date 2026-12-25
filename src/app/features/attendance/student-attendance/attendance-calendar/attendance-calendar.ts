@@ -16,6 +16,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ATTENDANCE_ABSENT, AttendanceRecord } from '../../../../core/models/attendance';
+import { SchoolCalendar } from '../../../../core/models/special-day';
 import { Language } from '../../../../core/services/language';
 import { formatAttendanceTime } from '../../shared/attendance-shared';
 import {
@@ -24,6 +25,7 @@ import {
   CalendarMonth,
   formatLongDate,
   formatMonth,
+  getMonthHolidays,
   getMonths,
   getWeekdayNames,
   isSameMonth,
@@ -34,6 +36,7 @@ import {
 interface CalendarCell extends CalendarDay {
   dateLabel: string;            // "الخميس، 12 تشرين الثاني 2026"
   statusKey: string | null;     // ATTENDANCE.STATUS.ABSENT …, null = no mark
+  holidayName: string;          // "" = not a holiday
   recordedTime: string | null;  // "08:05 ص" (recorded days only)
   editedTime: string | null;
 }
@@ -43,7 +46,8 @@ interface CalendarCell extends CalendarDay {
 //   present     ✓ in green, on a very light green day (lighter than the red)
 //   absent      ✕ on a light red day: the ones that stand out
 //   unrecorded  a dashed day with "—": neither present nor absent
-//   off         a grey day (the school's weekly days off)
+//   off         a grey day: a weekly day off, or a holiday with its name
+//               (on the phone the names are only in the line under the month)
 //   today       the number in a navy circle
 // A recorded day takes the keyboard focus and shows when it was recorded
 // (and edited) in a tooltip.
@@ -66,7 +70,8 @@ export class AttendanceCalendar {
   // The records of the term shown, oldest first.
   readonly records = input.required<AttendanceRecord[]>();
 
-  readonly weeklyDaysOff = input.required<readonly number[]>();
+  // The weekly days off and the holidays.
+  readonly schoolCalendar = input.required<SchoolCalendar>();
 
   // The days the term covers (see getCalendarRange).
   readonly range = input.required<{ from: string; to: string }>();
@@ -125,10 +130,28 @@ export class AttendanceCalendar {
     return buildMonthWeeks(
       this.month(),
       this.recordsByDate(),
-      this.weeklyDaysOff(),
+      this.schoolCalendar(),
       this.range(),
       this.today()
     ).map(week => week.map(day => day ? this.toCell(day, isArabic) : null));
+  });
+
+
+  // "Mid-term break (8 to 12)": the holidays of the month shown.
+  readonly holidays = computed(() => {
+
+    const isArabic = this.isArabic();
+
+    return getMonthHolidays(this.month(), this.schoolCalendar()).map(range => ({
+      key: range.count === 1
+        ? 'STUDENT_ATTENDANCE.CALENDAR.HOLIDAY_ONE'
+        : 'STUDENT_ATTENDANCE.CALENDAR.HOLIDAY_RANGE',
+      params: {
+        name: isArabic ? range.nameAr : range.nameEn,
+        from: Number(range.from.slice(-2)),
+        to: Number(range.to.slice(-2)),
+      },
+    }));
   });
 
 
@@ -161,6 +184,9 @@ export class AttendanceCalendar {
       ...day,
       dateLabel: formatLongDate(day.date, isArabic),
       statusKey: STATUS_KEYS[day.kind],
+      holidayName: day.holiday
+        ? (isArabic ? day.holiday.nameAr : day.holiday.nameEn)
+        : '',
       recordedTime: day.record ? formatAttendanceTime(day.record.recordedAt, isArabic) : null,
       editedTime: day.record?.editedAt ? formatAttendanceTime(day.record.editedAt, isArabic) : null,
     };

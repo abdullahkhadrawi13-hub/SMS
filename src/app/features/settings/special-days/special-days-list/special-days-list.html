@@ -1,0 +1,64 @@
+<div class="list-card">
+
+  @for (group of groups(); track group.titleKey) {
+
+    <h2 class="group-title">
+      {{ group.titleKey | translate }}
+      <span class="tabular">{{ group.rows.length }}</span>
+    </h2>
+
+    <ul class="ranges">
+      @for (row of group.rows; track row.range.from) {
+        <li class="range" [attr.data-kind]="row.range.kind">
+
+          <!-- The first day (the text next to it says the same) -->
+          <span class="date-tile" aria-hidden="true">
+            <b class="tabular">{{ row.day }}</b>
+            <span>{{ row.month }}</span>
+          </span>
+
+          <span class="range-text">
+            <span class="range-name">{{ row.name }}</span>
+
+            <span class="range-days">
+              @if (row.range.count === 1) {
+                {{ row.from }}
+              } @else {
+                {{ 'SPECIAL_DAYS.RANGE' | translate: { from: row.from, to: row.to } }}
+                · {{ row.daysKey | translate: { count: row.range.count } }}
+              }
+            </span>
+          </span>
+
+          <span class="kind-chip">{{ 'SPECIAL_DAYS.KIND.' + row.range.kind | translate }}</span>
+
+          @if (canManage()) {
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'SPECIAL_DAYS.LIST.DELETE' | translate: { name: row.name }"
+              (click)="deleteRange.emit(row.range)"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          }
+
+        </li>
+      }
+    </ul>
+
+  } @empty {
+    <app-state-card
+      type="empty"
+      icon="event_available"
+      [title]="'SPECIAL_DAYS.LIST.EMPTY_TITLE' | translate"
+      [message]="
+        (canManage()
+          ? 'SPECIAL_DAYS.LIST.EMPTY_MESSAGE'
+          : 'SPECIAL_DAYS.LIST.EMPTY_MESSAGE_READ_ONLY') | translate
+      "
+      [framed]="false"
+    />
+  }
+
+</div>

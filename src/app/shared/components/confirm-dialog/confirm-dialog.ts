@@ -16,6 +16,7 @@ export interface ConfirmDialogData {
   icon: string;
 
   titleKey: string;
+  titleParams?: Record<string, string | number>;
   messageKey: string;
   messageParams?: Record<string, string | number>;
 

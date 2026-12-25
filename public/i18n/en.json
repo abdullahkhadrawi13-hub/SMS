@@ -1275,11 +1275,14 @@
       "MONTH_COUNTS": "This month: {{absent}} absent · {{present}} present",
       "UNRECORDED": "Not recorded",
       "DAY_OFF": "Day off",
-      "WEEKLY_DAY_OFF": "Weekly day off",
       "TODAY": "today",
       "RECORDED_AT": "recorded {{time}}",
       "EDITED_AT": ", edited {{time}}",
-      "NOTE": "A day that was not recorded is neither present nor absent: the school has not recorded it yet."
+      "NOTE": "A day that was not recorded is neither present nor absent: the school has not recorded it yet.",
+      "HOLIDAYS": "Holidays this month:",
+      "HOLIDAY_ONE": "{{name}} ({{from}})",
+      "HOLIDAY_RANGE": "{{name}} ({{from}} to {{to}})",
+      "COMMA": ","
     },
     "ABSENCES": {
       "TITLE": "Days absent",
@@ -1779,7 +1782,8 @@
     "STATUS": {
       "PRESENT": "Present",
       "ABSENT": "Absent",
-      "UNMARKED": "Unmarked"
+      "UNMARKED": "Unmarked",
+      "UNRECORDED": "Not recorded"
     },
 
     "DAY_BAR": {
@@ -1788,6 +1792,17 @@
       "TODAY": "Today",
       "TODAY_ONLY": "Today only",
       "DAY_OFF": "Weekly day off"
+    },
+    "DAY_OFF": {
+      "HOLIDAY": "Holiday: {{name}}",
+      "WEEKLY_TITLE": "{{day}} is a weekly day off",
+      "HOLIDAY_MESSAGE": "{{date}}. Attendance is not recorded on a holiday.",
+      "WEEKLY_MESSAGE": "{{date}}. If the school works on this day, the administrator must add it as a make-up day before attendance is recorded.",
+      "WEEKLY_MESSAGE_ADMIN": "{{date}}. If the school works on this day, add it as a make-up day first, then record attendance.",
+      "HAS_RECORDS": "Some sections have saved records: choose the class and section to correct them.",
+      "EDIT_ONLY": "You can only correct attendance that is already recorded. No new student can be recorded.",
+      "OPEN_SETTINGS": "Holidays & Special Days",
+      "ADD_SCHOOL_DAY": "Add a make-up day"
     },
 
     "RECORD_SELECTOR": {
@@ -1799,9 +1814,7 @@
       "DATE": "Date",
       "OPEN_CALENDAR": "Open calendar",
       "LOCKED_HINT": "Save or reset your changes first to change the class, section or date.",
-      "TODAY_ONLY_HINT": "You can record attendance for today only.",
-      "DAY_OFF_TODAY": "Today is {{day}}, a weekly day off in the school information. Record attendance only if today is a school day.",
-      "DAY_OFF_PAST": "{{day}} is a weekly day off in the school information. Record attendance only if this day was a school day."
+      "TODAY_ONLY_HINT": "You can record attendance for today only."
     },
 
     "RECORD_SHEET": {
@@ -1924,6 +1937,10 @@
         "TITLE": "Academic Years & Terms",
         "DESCRIPTION": "Manage academic years, the terms of each year and the current term"
       },
+      "SPECIAL_DAYS": {
+        "TITLE": "Holidays & Special Days",
+        "DESCRIPTION": "Holidays and make-up days of each term"
+      },
       "ATTENDANCE_OFFICER": {
         "TITLE": "Attendance Officer",
         "DESCRIPTION": "Choose the teacher who records the daily attendance"
@@ -2018,6 +2035,100 @@
         "CONFIRM": "Discard and leave"
       }
     },
+  "SPECIAL_DAYS": {
+    "HEADER": {
+      "BACK": "Settings",
+      "TITLE": "Holidays & Special Days",
+      "SUBTITLE": "Holidays and make-up days of each term, besides the weekly days off.",
+      "READ_ONLY": "View only",
+      "TERM": "Academic term",
+      "CURRENT": "(current)",
+      "ADD": "Add days"
+    },
+    "KIND": {
+      "1": "Holiday",
+      "2": "Make-up day"
+    },
+    "DAYS": {
+      "ONE": "1 day",
+      "TWO": "2 days",
+      "FEW": "{{count}} days",
+      "MANY": "{{count}} days",
+      "OTHER": "{{count}} days"
+    },
+    "RANGE": "{{from}} to {{to}}",
+    "STATE": {
+      "LOADING": "Loading the days...",
+      "NO_TERMS_TITLE": "No academic terms",
+      "NO_TERMS_MESSAGE": "Add an academic year and a term first, then add the holidays."
+    },
+    "LIST": {
+      "UPCOMING": "Upcoming",
+      "PAST": "Past",
+      "DELETE": "Delete {{name}}",
+      "EMPTY_TITLE": "No special days in this term",
+      "EMPTY_MESSAGE": "Add the holidays, so nobody is asked to record attendance on them.",
+      "EMPTY_MESSAGE_READ_ONLY": "The administrator has not added holidays for this term yet."
+    },
+    "MONTH": {
+      "PREVIOUS": "Previous month",
+      "NEXT": "Next month",
+      "TODAY": "today",
+      "WEEKLY": "Weekly day off",
+      "ADD_ON": "add a special day"
+    },
+    "DELETE": {
+      "TITLE": "Delete \"{{name}}\"?",
+      "HOLIDAY": "{{period}}. Attendance can then be recorded on the school days among them.",
+      "SCHOOL_DAY": "{{period}}. It goes back to a weekly day off, and no new attendance can be recorded.",
+      "CONFIRM": "Delete"
+    },
+    "FORM": {
+      "TITLE": "Add days",
+      "CLOSE": "Close",
+      "CANCEL": "Cancel",
+      "ADD": "Add",
+      "SAVING": "Adding...",
+      "KIND": "Type",
+      "KIND_HINT": {
+        "1": "No school on these days, so no attendance is recorded.",
+        "2": "A weekly day off on which the school works, so attendance is recorded."
+      },
+      "FROM": "From",
+      "TO": "To",
+      "PICK_DATE": "Pick a date",
+      "OPEN_CALENDAR": "Open calendar",
+      "NAME_AR": "Name in Arabic",
+      "NAME_EN": "Name in English",
+      "NAME_AR_PLACEHOLDER": {
+        "1": "عيد الاستقلال",
+        "2": "دوام تعويضي"
+      },
+      "NAME_EN_PLACEHOLDER": {
+        "1": "e.g. Independence Day",
+        "2": "e.g. Make-up day"
+      },
+      "PAST_NOTE": "Some of these days have passed. Attendance recorded on them is not deleted, and still counts in the student's record."
+    },
+    "ERROR": {
+      "REQUIRED": "This field is required.",
+      "DATE_REQUIRED": "Pick the start and end dates.",
+      "ARABIC_ONLY": "Write the name in Arabic letters.",
+      "ENGLISH_ONLY": "Write the name in English letters.",
+      "END_BEFORE_START": "The end date is before the start date.",
+      "TOO_LONG": "The period cannot be longer than 60 days.",
+      "TAKEN": "{{date}} is already added: {{name}}.",
+      "NOT_DAY_OFF": "{{date}} is already a school day. A make-up day must be a weekly day off."
+    },
+    "ERRORS_COUNT": {
+      "ONE": "1 field needs fixing",
+      "TWO": "2 fields need fixing",
+      "FEW": "{{count}} fields need fixing",
+      "MANY": "{{count}} fields need fixing",
+      "OTHER": "{{count}} fields need fixing"
+    }
+  },
+
   "ACADEMIC_YEARS": {
     "HEADER": {
       "BACK": "Settings",

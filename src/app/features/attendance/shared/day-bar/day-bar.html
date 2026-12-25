@@ -52,12 +52,18 @@
 
   <span class="day-text">{{ displayDate() }}</span>
 
-  <!-- One of the school's weekly days off (a mark only) -->
-  @if (isDayOff()) {
+  <!-- A weekly day off or a holiday (with its name) -->
+  @if (dayOff()) {
     <span class="day-off-chip">
       <mat-icon aria-hidden="true">event_busy</mat-icon>
 
-      {{ 'ATTENDANCE.DAY_BAR.DAY_OFF' | translate }}
+      <span>
+        {{
+          dayOffName() !== null
+            ? ('ATTENDANCE.DAY_OFF.HOLIDAY' | translate: { name: dayOffName() })
+            : ('ATTENDANCE.DAY_BAR.DAY_OFF' | translate)
+        }}
+      </span>
     </span>
   }
 

@@ -1,0 +1,95 @@
+<div class="special-days-page">
+
+  <!-- Page Header (with the back link to Settings) -->
+  <app-page-header
+    [title]="'SPECIAL_DAYS.HEADER.TITLE' | translate"
+    [subtitle]="'SPECIAL_DAYS.HEADER.SUBTITLE' | translate"
+    backLink="/settings"
+    [backLabel]="'SPECIAL_DAYS.HEADER.BACK' | translate"
+  >
+
+    <!-- The AssistantPrincipal sees the page read-only -->
+    @if (!canManage()) {
+      <span badge class="read-only-badge">
+        {{ 'SPECIAL_DAYS.HEADER.READ_ONLY' | translate }}
+      </span>
+    }
+
+    @if (terms().length > 0) {
+      <div actions class="field-box is-select term-select">
+        <select
+          [attr.aria-label]="'SPECIAL_DAYS.HEADER.TERM' | translate"
+          (change)="onTermSelect($any($event.target).value)"
+        >
+          @for (option of terms(); track option.academicTermId) {
+            <option
+              [value]="option.academicTermId"
+              [selected]="option.academicTermId === termId()"
+            >
+              {{ getTermLabel(option) }}
+              @if (option.isCurrent) {
+                {{ 'SPECIAL_DAYS.HEADER.CURRENT' | translate }}
+              }
+            </option>
+          }
+        </select>
+
+        <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    }
+
+    <!-- Admin only: the page's one primary button -->
+    @if (canManage() && calendar()) {
+      <button actions mat-flat-button type="button" (click)="openForm()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        {{ 'SPECIAL_DAYS.HEADER.ADD' | translate }}
+      </button>
+    }
+
+  </app-page-header>
+
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <app-state-card type="error" [message]="errorMessage()" (retry)="retry()" />
+  }
+
+  <!-- No term at all -->
+  @else if (termsLoaded() && terms().length === 0) {
+    <app-state-card
+      type="empty"
+      icon="calendar_month"
+      [title]="'SPECIAL_DAYS.STATE.NO_TERMS_TITLE' | translate"
+      [message]="'SPECIAL_DAYS.STATE.NO_TERMS_MESSAGE' | translate"
+    />
+  }
+
+  @else if (calendar(); as calendar) {
+    <div class="columns">
+
+      <app-special-days-list
+        [ranges]="ranges()"
+        [today]="today"
+        [canManage]="canManage()"
+        (deleteRange)="confirmDelete($event)"
+      />
+
+      <app-special-days-month
+        [calendar]="calendar"
+        [from]="term()!.from"
+        [to]="term()!.to"
+        [today]="today"
+        [canManage]="canManage()"
+        [(month)]="month"
+        (pickDay)="openForm($event)"
+      />
+
+    </div>
+  }
+
+  <!-- Loading -->
+  @else {
+    <app-state-card type="loading" [message]="'SPECIAL_DAYS.STATE.LOADING' | translate" />
+  }
+
+</div>

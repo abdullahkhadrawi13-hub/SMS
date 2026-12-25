@@ -170,6 +170,18 @@ export class Permissions {
     () => this.isAdmin()
   );
 
+  // Holidays and extra school days (Settings → Holidays and special days).
+  // Every signed-in user can read them (GET /api/specialdays), but only the
+  // Admin and the AssistantPrincipal see the page.
+  readonly canViewSpecialDays = computed(
+    () => this.isAdmin() || this.isAssistantPrincipal()
+  );
+
+  // Add and delete them: Admin only. The AssistantPrincipal sees the page read-only.
+  readonly canManageSpecialDays = computed(
+    () => this.isAdmin()
+  );
+
   // Choose the attendance officer (Settings → Attendance officer): Admin only.
   readonly canManageAttendanceOfficer = computed(
     () => this.isAdmin()

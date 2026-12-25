@@ -12,7 +12,8 @@ import { environment } from '../../../environments/environment';
 
 
 // AcademicTerms API (API Reference, section 7).
-// Reads: Admin and AssistantPrincipal. Writes: Admin only.
+// Reads: Admin and AssistantPrincipal (the current term: every signed-in
+// user). Writes: Admin only.
 @Injectable({
   providedIn: 'root'
 })
@@ -33,6 +34,18 @@ export class AcademicTermsService {
     return this.http.get<
       ApiResponse<AcademicTerm[]>
     >(this.apiUrl);
+  }
+
+
+  // GET /api/academicterms/current (any signed-in user, PR #56)
+  // The current term. data is null when no term is set as current.
+  getCurrentTerm(): Observable<
+    ApiResponse<AcademicTerm | null>
+  > {
+
+    return this.http.get<
+      ApiResponse<AcademicTerm | null>
+    >(`${this.apiUrl}/current`);
   }
 
 

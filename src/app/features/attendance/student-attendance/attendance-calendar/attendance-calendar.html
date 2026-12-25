@@ -63,6 +63,7 @@
                   <span
                     [class]="'day is-' + day.kind"
                     [class.is-today]="day.isToday"
+                    [class.is-holiday]="day.holidayName !== ''"
                     [class.is-selected]="day.date === selectedDate()"
                     [attr.data-date]="day.date"
                     [attr.tabindex]="day.record ? 0 : null"
@@ -70,6 +71,7 @@
                     [attr.aria-label]="
                       day.dateLabel
                       + (day.statusKey ? ': ' + (day.statusKey | translate) : '')
+                      + (day.holidayName ? ' (' + day.holidayName + ')' : '')
                       + (day.isToday ? ' (' + ('STUDENT_ATTENDANCE.CALENDAR.TODAY' | translate) + ')' : '')
                     "
                     [matTooltip]="
@@ -102,6 +104,11 @@
                           <span class="day-text">{{ 'STUDENT_ATTENDANCE.CALENDAR.UNRECORDED' | translate }}</span>
                         </span>
                       }
+                      @case ('off') {
+                        @if (day.holidayName) {
+                          <span class="day-holiday">{{ day.holidayName }}</span>
+                        }
+                      }
                     }
                   </span>
                 }
@@ -114,6 +121,20 @@
     </table>
   </div>
 
+
+  <!-- The holidays of the month -->
+  @if (holidays().length > 0) {
+    <p class="month-holidays">
+      <mat-icon aria-hidden="true">event_busy</mat-icon>
+
+      <span>
+        {{ 'STUDENT_ATTENDANCE.CALENDAR.HOLIDAYS' | translate }}
+        @for (holiday of holidays(); track $index) {
+          <span class="holiday">{{ holiday.key | translate: holiday.params }}</span>@if (!$last) {{{ 'STUDENT_ATTENDANCE.CALENDAR.COMMA' | translate }}&ngsp;}
+        }
+      </span>
+    </p>
+  }
 
   <!-- The note under the month (from the page: app-term-attendance) -->
   <ng-content select="[note]" />
@@ -135,7 +156,7 @@
     </li>
     <li>
       <span class="swatch is-off" aria-hidden="true"></span>
-      {{ 'STUDENT_ATTENDANCE.CALENDAR.WEEKLY_DAY_OFF' | translate }}
+      {{ 'STUDENT_ATTENDANCE.CALENDAR.DAY_OFF' | translate }}
     </li>
   </ul>
 

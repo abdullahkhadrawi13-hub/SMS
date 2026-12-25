@@ -11,6 +11,8 @@ import {
   AttendanceSheetStats,
   AttendanceStatusChange,
   formatAttendanceDate,
+  getDayOff,
+  getDayOffName,
   SectionName
 } from '../../shared/attendance-shared';
 import {
@@ -33,6 +35,9 @@ interface AttendanceSheetRow {
 
   // True when the chosen status is different from the saved one.
   changed: boolean;
+
+  // Not recorded on a day off: no switch, nothing new can be recorded.
+  locked: boolean;
 }
 
 // The attendance sheet of one section on one day: the head (counters,
@@ -40,6 +45,9 @@ interface AttendanceSheetRow {
 // present / absent switch (two real radio buttons).
 // It only shows the data and reports what the user does; the record tab
 // owns the data and talks to the API.
+//
+// On a day off the sheet only corrects what is already recorded: a note says
+// so, and the other students have "Not recorded" in the place of the switch.
 @Component({
   selector: 'app-record-sheet',
   imports: [
@@ -117,6 +125,7 @@ export class RecordSheet {
 
     const draft = this.draft();
     const isArabic = this.isArabic();
+    const isDayOff = this.sheet()?.isDayOff === true;
 
     return (this.sheet()?.students ?? []).map(student => {
 
@@ -129,9 +138,22 @@ export class RecordSheet {
           ? student.studentNameAr
           : student.studentNameEn,
         current,
-        changed: current !== student.status
+        changed: current !== student.status,
+        locked: isDayOff && student.attendanceId === null
       };
     });
+  });
+
+  // The day of the sheet, when it is a day off.
+  readonly dayOff = computed(() => {
+    const sheet = this.sheet();
+    return sheet ? getDayOff(sheet, sheet.date) : null;
+  });
+
+  // The holiday in the note (null = an ordinary weekly day off).
+  readonly dayOffName = computed(() => {
+    const dayOff = this.dayOff();
+    return dayOff ? getDayOffName(dayOff, this.isArabic()) : null;
   });
 
   readonly displayDate = computed(() => {

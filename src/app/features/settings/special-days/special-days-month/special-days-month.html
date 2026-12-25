@@ -1,0 +1,70 @@
+<section class="month-card" aria-labelledby="special-days-month-title">
+
+  <header class="month-head">
+    <h2 id="special-days-month-title" aria-live="polite">{{ title() }}</h2>
+
+    <button
+      mat-icon-button
+      type="button"
+      [disabled]="!hasPrevious()"
+      [attr.aria-label]="'SPECIAL_DAYS.MONTH.PREVIOUS' | translate"
+      (click)="move(-1)"
+    >
+      <mat-icon class="flip" aria-hidden="true">chevron_left</mat-icon>
+    </button>
+
+    <button
+      mat-icon-button
+      type="button"
+      [disabled]="!hasNext()"
+      [attr.aria-label]="'SPECIAL_DAYS.MONTH.NEXT' | translate"
+      (click)="move(1)"
+    >
+      <mat-icon class="flip" aria-hidden="true">chevron_right</mat-icon>
+    </button>
+  </header>
+
+  <div class="month-grid">
+
+    @for (weekday of weekdays(); track $index) {
+      <span class="weekday" aria-hidden="true">{{ weekday.short }}</span>
+    }
+
+    @for (blank of blanks(); track $index) {
+      <span></span>
+    }
+
+    @for (day of days(); track day.date) {
+      @if (day.canAdd) {
+        <button
+          type="button"
+          [class]="'day is-' + day.kind"
+          [class.is-today]="day.isToday"
+          [attr.aria-label]="
+            day.label
+            + (day.isToday ? ' (' + ('SPECIAL_DAYS.MONTH.TODAY' | translate) + ')' : '')
+            + (day.kind === 'weekly' ? ': ' + ('SPECIAL_DAYS.MONTH.WEEKLY' | translate) : '')
+            + ', ' + ('SPECIAL_DAYS.MONTH.ADD_ON' | translate)
+          "
+          (click)="pickDay.emit(day.date)"
+        >{{ day.day }}</button>
+      } @else {
+        <span
+          [class]="'day is-' + day.kind"
+          [class.is-today]="day.isToday"
+          role="img"
+          [attr.aria-label]="day.label + (day.name ? ': ' + day.name : '')"
+          [title]="day.name"
+        >{{ day.day }}</span>
+      }
+    }
+
+  </div>
+
+  <ul class="legend">
+    <li><span class="swatch is-holiday" aria-hidden="true"></span>{{ 'SPECIAL_DAYS.KIND.1' | translate }}</li>
+    <li><span class="swatch is-school" aria-hidden="true"></span>{{ 'SPECIAL_DAYS.KIND.2' | translate }}</li>
+    <li><span class="swatch is-weekly" aria-hidden="true"></span>{{ 'SPECIAL_DAYS.MONTH.WEEKLY' | translate }}</li>
+  </ul>
+
+</section>

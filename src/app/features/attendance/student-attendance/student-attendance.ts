@@ -1,20 +1,23 @@
-import { catchError, map, Observable, of } from 'rxjs';
-
 import {
   ATTENDANCE_ABSENT,
   AttendanceRecord,
   AttendanceTermSummary,
 } from '../../../core/models/attendance';
 import { DashboardCurrentTerm } from '../../../core/models/dashboard';
-import { DEFAULT_WEEKLY_DAYS_OFF } from '../../../core/models/school-settings';
+import { SchoolCalendar, SPECIAL_DAY_HOLIDAY, SpecialDay } from '../../../core/models/special-day';
 import { StudentStatus } from '../../../core/models/student';
-import { SchoolSettingsService } from '../../../core/services/school-settings';
 import { NumbersStripItem } from '../../../shared/components/numbers-strip/numbers-strip';
 import {
   AttendanceCounts,
   formatLastAbsence,
   getAttendanceCounts,
 } from '../../../shared/utils/attendance-counts';
+import {
+  findSpecialDay,
+  groupSpecialDays,
+  isDayOff,
+  SpecialDayRange,
+} from '../../../shared/utils/school-days';
 import {
   getStatusMessageIcon,
   StatusMessage,
@@ -36,29 +39,6 @@ import {
 // The screens get every record of the student (every term) and the
 // per-term counts (summary), and show ONE term at a time: the numbers,
 // a month calendar and the list of days absent.
-
-
-// =====================================================
-// The school's weekly days off
-// =====================================================
-
-// GET /api/schoolsettings/school (every signed-in user).
-// Only the days off are needed. If the request fails, the backend's
-// default (Friday and Saturday) is used: the calendar still works,
-// so this is never shown as an error.
-export function loadWeeklyDaysOff(
-  service: SchoolSettingsService
-): Observable<readonly number[]> {
-
-  return service.getSchoolInfo().pipe(
-    map(response =>
-      response.success && response.data
-        ? response.data.weeklyDaysOff
-        : DEFAULT_WEEKLY_DAYS_OFF
-    ),
-    catchError(() => of(DEFAULT_WEEKLY_DAYS_OFF))
-  );
-}
 
 
 // =====================================================
@@ -207,7 +187,7 @@ export function getTermNumbers(
 //   present / absent  a record
 //   unrecorded        a school day inside the term's recorded range, today
 //                     or earlier, with no record: NOT present, NOT absent
-//   off               a weekly day off (weeklyDaysOff), with no record
+//   off               a weekly day off or a holiday, with no record
 //   none              before the first record or after the last day shown
 //                     (the future, or after a past term): no mark
 export type CalendarDayKind = 'present' | 'absent' | 'unrecorded' | 'off' | 'none';
@@ -218,6 +198,9 @@ export interface CalendarDay {
   kind: CalendarDayKind;
   isToday: boolean;
   record: AttendanceRecord | null;
+
+  // The holiday of a day off (null on an ordinary weekly day off).
+  holiday: SpecialDay | null;
 }
 
 // [year, month] (month 0..11, like Date.getMonth()).
@@ -289,7 +272,7 @@ export function isSameMonth(a: CalendarMonth | null, b: CalendarMonth | null): b
 export function buildMonthWeeks(
   month: CalendarMonth,
   recordsByDate: ReadonlyMap<string, AttendanceRecord>,
-  weeklyDaysOff: readonly number[],
+  calendar: SchoolCalendar,
   range: { from: string; to: string },
   today: string
 ): (CalendarDay | null)[][] {
@@ -316,7 +299,7 @@ export function buildMonthWeeks(
 
     if (record) {
       kind = record.status === ATTENDANCE_ABSENT ? 'absent' : 'present';
-    } else if (weeklyDaysOff.includes(value.getDay())) {
+    } else if (isDayOff(calendar, date)) {
       kind = 'off';
     } else if (date >= range.from && date <= range.to) {
       kind = 'unrecorded';
@@ -324,7 +307,9 @@ export function buildMonthWeeks(
       kind = 'none';
     }
 
-    cells.push({ date, day, kind, isToday: date === today, record });
+    const special = kind === 'off' ? findSpecialDay(calendar, date) : null;
+
+    cells.push({ date, day, kind, isToday: date === today, record, holiday: special });
   }
 
   // Empty cells after the last day, to close the last week.
@@ -339,6 +324,22 @@ export function buildMonthWeeks(
   }
 
   return weeks;
+}
+
+
+// The holidays of one month, days in a row as one ("Mid-term break (8 to 12)").
+export function getMonthHolidays(
+  month: CalendarMonth,
+  calendar: SchoolCalendar
+): SpecialDayRange[] {
+
+  const prefix = `${month[0]}-${String(month[1] + 1).padStart(2, '0')}-`;
+
+  return groupSpecialDays(
+    calendar.days.filter(day =>
+      day.kind === SPECIAL_DAY_HOLIDAY && day.date.startsWith(prefix)
+    )
+  );
 }
 
 
