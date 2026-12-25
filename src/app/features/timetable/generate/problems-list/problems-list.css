@@ -1,12 +1,54 @@
 /* ================================
-   The problems of the timetable inputs
+   The problems of the timetable inputs, grouped by where they are fixed
    Colours and sizes from src/tokens.css only. Logical properties only.
    ================================ */
 
 :host {
   display: block;
+}
+
+section {
+  padding: var(--sp-3) 20px var(--sp-2);
 
   border-block-start: 1px solid var(--rule);
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-2);
+
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+
+/* The same number as on the tab */
+.count {
+  display: grid;
+  place-items: center;
+
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding-inline: 5px;
+
+  border-radius: var(--r-pill);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+
+  font-size: var(--fs-12);
+  line-height: 1;
+}
+
+.is-warning .count {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
 }
 
 ul {
@@ -22,29 +64,7 @@ li {
 
   gap: var(--sp-3);
 
-  min-height: var(--row);
-  box-sizing: border-box;
-  padding: var(--sp-2) 20px;
-}
-
-li + li,
-.more {
-  border-block-start: 1px solid var(--rule);
-}
-
-li > mat-icon {
-  flex: none;
-
-  width: 20px;
-  height: 20px;
-
-  color: var(--bad);
-
-  font-size: 20px;
-}
-
-li > mat-icon.is-warning {
-  color: var(--chg);
+  min-height: 40px;
 }
 
 .message {
@@ -55,36 +75,45 @@ li > mat-icon.is-warning {
   font-size: var(--fs-14);
 }
 
+.is-warning .message {
+  color: var(--muted);
+}
+
+/* One width, so the texts of the buttons start on one line */
 li > :is(a, button) {
   flex: none;
+
+  justify-content: flex-start;
+
+  min-width: 124px;
 
   --mat-button-text-label-text-color: var(--accent-ink);
 }
 
 .more {
-  padding: var(--sp-2) 20px;
+  margin-inline-start: calc(-1 * var(--sp-3));
 }
 
 
-/* ---------- Phone: the button goes under its message ---------- */
+/* ---------- Phone ---------- */
 
 @media (max-width: 719.98px) {
 
-  li {
-    flex-wrap: wrap;
-
-    gap: 0 var(--sp-3);
-
+  section {
     padding-inline: var(--sp-4);
   }
 
-  .message {
-    flex: 1 1 70%;
+  li {
+    gap: var(--sp-2);
+
+    min-height: var(--h-touch);
+    padding-block: 2px;
   }
 
-  /* Its text starts under the message (the icon and the gap are 32px) */
   li > :is(a, button) {
-    margin-inline-start: 20px;
+    justify-content: center;
+
+    min-width: 0;
   }
 
 }

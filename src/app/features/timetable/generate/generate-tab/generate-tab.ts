@@ -27,6 +27,7 @@ import {
   TimetableJob,
   TimetableJobResult,
   TimetableJobStatus,
+  TimetableProblem,
   TimetableVersion,
 } from '../../../../core/models/timetable';
 import { ApiMessageService } from '../../../../core/services/api-message';
@@ -42,7 +43,7 @@ import { getWeekPeriods } from '../../shared/timetable-shared';
 import { DraftView } from '../../draft-view/draft-view/draft-view';
 import { DraftCount } from '../draft-count/draft-count';
 import { DraftsBar } from '../drafts-bar/drafts-bar';
-import { ProblemsList, ProblemTab } from '../problems-list/problems-list';
+import { ProblemsList } from '../problems-list/problems-list';
 
 
 // How often a running generation is asked about (the API suggests 2 to 3
@@ -113,7 +114,7 @@ export class GenerateTab implements OnInit {
   readonly hasUnsavedInputs = input(false);
 
   // "Fix" beside a problem that is in another tab.
-  readonly openTab = output<ProblemTab>();
+  readonly openProblem = output<TimetableProblem>();
 
   // The last generation of the term was asked for (Admin): is there one to
   // show? The page opens on this tab then.

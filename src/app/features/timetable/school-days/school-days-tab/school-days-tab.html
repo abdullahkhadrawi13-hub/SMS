@@ -30,7 +30,7 @@
       <h2 id="school-days-title">{{ 'TIMETABLE.SCHOOL_DAYS.TITLE' | translate }}</h2>
       <p>
         @if (!readOnly() && firstDay() !== null) {
-          {{ 'TIMETABLE.SCHOOL_DAYS.DESCRIPTION' | translate: { day: ('SCHOOL_INFO.DAYS.' + firstDay() | translate) } }}
+          <span class="on-computer">{{ 'TIMETABLE.SCHOOL_DAYS.DESCRIPTION' | translate: { day: ('SCHOOL_INFO.DAYS.' + firstDay() | translate) } }}</span>
         }
         {{ 'TIMETABLE.SCHOOL_DAYS.DASH_NOTE' | translate }}
       </p>
@@ -63,7 +63,7 @@
 
           @for (row of rows(); track row.classId) {
 
-            <tr>
+            <tr [style.--day-count]="row.dayCount">
 
               <th scope="row" class="class-col">
                 <span class="class-name">{{ row.name }}</span>
@@ -80,7 +80,10 @@
 
                 } @else {
 
-                  <td class="day-col">
+                  <td class="day-col" [attr.data-days]="row.classId + '-' + cell.day">
+
+                    <!-- Phone: the head of the table is not there -->
+                    <span class="day-label" aria-hidden="true">{{ 'TIMETABLE.SCHOOL_DAYS.SHORT.' + cell.day | translate }}</span>
 
                     <app-periods-cell
                       [attr.data-copy]="cell.copyValue"
@@ -135,7 +138,18 @@
                 } @else {
                   <span class="no-days">—</span>
                 }
+
+                <span class="week-label" aria-hidden="true">{{ 'TIMETABLE.SCHOOL_DAYS.TOTAL' | translate }}</span>
               </td>
+
+              <!-- Phone: a button with words instead of the arrow -->
+              @if (row.copy !== 'none' && firstDay() !== null) {
+                <td class="copy-line">
+                  <button mat-button type="button" [disabled]="isSaving()" (click)="copyFirstDay(row)">
+                    {{ 'TIMETABLE.SCHOOL_DAYS.COPY_DAY' | translate: { day: ('SCHOOL_INFO.DAYS.' + firstDay() | translate) } }}
+                  </button>
+                </td>
+              }
 
             </tr>
 

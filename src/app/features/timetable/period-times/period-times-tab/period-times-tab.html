@@ -71,12 +71,6 @@
                     (input)="onTimeChange(index, 'start', $event)"
                   />
                 }
-
-                @if (row.error; as error) {
-                  <span class="row-error" [id]="'period-error-' + row.number">
-                    {{ 'TIMETABLE.PERIOD_TIMES.ERRORS.' + error | translate: { previous: row.number - 1 } }}
-                  </span>
-                }
               </td>
 
               <td>
@@ -124,15 +118,38 @@
 
             </tr>
 
+            <!-- What is wrong with it, and moving it when it starts too early -->
+            @if (row.error; as error) {
+              <tr class="error-row">
+                <td [attr.colspan]="readOnly() ? 4 : 5">
+                  <div>
+                    <span [id]="'period-error-' + row.number">
+                      {{ 'TIMETABLE.PERIOD_TIMES.ERRORS.' + error | translate: { previous: row.number - 1 } }}
+                    </span>
+
+                    @if (row.shiftMinutes; as minutes) {
+                      <button mat-stroked-button type="button" [disabled]="isSaving()" (click)="shiftFrom(index, minutes)">
+                        {{ (last ? 'TIMETABLE.PERIOD_TIMES.SHIFT_LAST' : 'TIMETABLE.PERIOD_TIMES.SHIFT') | translate: {
+                          number: row.number,
+                          minutes: (pluralKey('TIMETABLE.MINUTES', minutes) | translate: { count: minutes })
+                        } }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+
             <!-- The gap before the next period -->
             @if (row.breakAfter > 0) {
               <tr class="break-row">
                 <td [attr.colspan]="readOnly() ? 4 : 5">
                   <span class="break-label">
                     <mat-icon aria-hidden="true">coffee</mat-icon>
-                    {{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}
-                    ·
-                    {{ pluralKey('TIMETABLE.MINUTES', row.breakAfter) | translate: { count: row.breakAfter } }}
+                    <span>{{ 'TIMETABLE.PERIOD_TIMES.BREAK' | translate }}</span>
+                    <span class="break-length">
+                      {{ pluralKey('TIMETABLE.MINUTES', row.breakAfter) | translate: { count: row.breakAfter } }}
+                    </span>
                   </span>
                 </td>
               </tr>

@@ -1,0 +1,31 @@
+@if (options().length === 1) {
+
+  <!-- One period a week, or none: nothing to choose -->
+  <span class="text">—</span>
+
+} @else if (readOnly()) {
+
+  <span class="text" [class.is-set]="value() > 0">
+    {{ pluralKey('TIMETABLE.SUBJECT_PERIODS.TIMES', value()) | translate: { count: value() } }}
+  </span>
+
+} @else {
+
+  <select
+    [class.is-none]="value() === 0"
+    [class.is-changed]="value() !== savedValue()"
+    [class.is-invalid]="invalid()"
+    [disabled]="disabled()"
+    [attr.aria-label]="label()"
+    [attr.aria-invalid]="invalid() || null"
+    [attr.aria-describedby]="invalid() ? errorId() : null"
+    (change)="valueChange.emit(+$any($event.target).value)"
+  >
+    @for (times of options(); track times) {
+      <option [value]="times" [selected]="times === value()">
+        {{ pluralKey('TIMETABLE.SUBJECT_PERIODS.TIMES', times) | translate: { count: times } }}
+      </option>
+    }
+  </select>
+
+}

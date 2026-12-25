@@ -32,6 +32,7 @@ import {
   fromMinutes,
   getBreakAfter,
   getPeriodError,
+  getShiftMinutes,
   isSame,
   MAX_PERIODS,
   PeriodDraft,
@@ -52,6 +53,10 @@ interface PeriodRow extends PeriodDraft {
   breakAfter: number;
   startChanged: boolean;
   endChanged: boolean;
+
+  // It starts before the one above it ends: the minutes that move it (and
+  // the ones after it) to the end of that one. null: not possible.
+  shiftMinutes: number | null;
 }
 
 
@@ -118,6 +123,7 @@ export class PeriodTimesTab {
       breakAfter: getBreakAfter(periods, index),
       startChanged: period.start !== saved[index]?.start,
       endChanged: period.end !== saved[index]?.end,
+      shiftMinutes: getShiftMinutes(periods, index),
     }));
   });
 
@@ -166,6 +172,20 @@ export class PeriodTimesTab {
 
       return [...periods, { start, end }];
     });
+  }
+
+  // The period that starts too early, and the ones after it, start later.
+  // The breaks and the length of the periods stay the same.
+  shiftFrom(index: number, minutes: number): void {
+
+    const shift = (time: string) => time === '' ? '' : fromMinutes(toMinutes(time) + minutes);
+
+    this.periods.update(periods =>
+      periods.map((period, i) => i < index
+        ? period
+        : { start: shift(period.start), end: shift(period.end) }
+      )
+    );
   }
 
   // Only the last one: the numbers go from 1 with no gap.

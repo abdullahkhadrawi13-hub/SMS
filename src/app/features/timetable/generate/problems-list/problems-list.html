@@ -1,56 +1,68 @@
-<ul>
+@for (group of groups(); track group.title) {
 
-  @for (row of visibleRows(); track $index) {
+  <section [class.is-warning]="group.isWarning">
 
-    <li>
+    <h3>
+      {{ group.title | translate }}
+      <span class="count">{{ group.count }}</span>
+    </h3>
 
-      <mat-icon [class.is-warning]="row.isWarning" aria-hidden="true">
-        {{ row.isWarning ? 'warning' : 'error' }}
-      </mat-icon>
+    <ul>
+      @for (row of group.rows; track $index) {
 
-      <span class="message">
-        <span class="visually-hidden">
-          {{ (row.isWarning ? 'TIMETABLE.GENERATE.WARNING' : 'TIMETABLE.GENERATE.ERROR') | translate }}
-        </span>
-        {{ row.message }}
-      </span>
+        <li>
 
-      @switch (row.place) {
+          <span class="message">{{ row.message }}</span>
 
-        @case (null) {}
+          @switch (row.place) {
 
-        @case ('assignments') {
-          <a
-            mat-button
-            routerLink="/subjects"
-            [queryParams]="{ tab: 'assignments', termId: termId(), classId: row.classId }"
-          >
-            {{ 'TIMETABLE.GENERATE.ASSIGNMENTS' | translate }}
-          </a>
-        }
+            @case (null) {}
 
-        @case ('teachers') {
-          <a mat-button routerLink="/teachers">{{ 'TIMETABLE.GENERATE.TEACHERS_PAGE' | translate }}</a>
-        }
+            @case ('assignments') {
+              <a
+                mat-button
+                routerLink="/subjects"
+                [queryParams]="{ tab: 'assignments', termId: termId(), classId: row.problem.classId }"
+                [attr.aria-label]="('TIMETABLE.GENERATE.OPEN_ASSIGNMENTS' | translate) + ': ' + row.message"
+              >
+                {{ 'TIMETABLE.GENERATE.OPEN_ASSIGNMENTS' | translate }}
+              </a>
+            }
 
-        @default {
-          <button mat-button type="button" (click)="openTab.emit({ tab: row.place!, classId: row.classId })">
-            {{ (readOnly() ? 'TIMETABLE.GENERATE.VIEW' : 'TIMETABLE.GENERATE.FIX') | translate }}
-          </button>
-        }
+            @case ('teachers') {
+              <a
+                mat-button
+                routerLink="/teachers"
+                [attr.aria-label]="('TIMETABLE.GENERATE.OPEN_TEACHERS' | translate) + ': ' + row.message"
+              >
+                {{ 'TIMETABLE.GENERATE.OPEN_TEACHERS' | translate }}
+              </a>
+            }
+
+            @default {
+              <button
+                mat-button
+                type="button"
+                [attr.aria-label]="((readOnly() ? 'TIMETABLE.GENERATE.VIEW' : 'TIMETABLE.GENERATE.FIX') | translate) + ': ' + row.message"
+                (click)="openProblem.emit(row.problem)"
+              >
+                {{ (readOnly() ? 'TIMETABLE.GENERATE.VIEW' : 'TIMETABLE.GENERATE.FIX') | translate }}
+              </button>
+            }
+
+          }
+
+        </li>
 
       }
+    </ul>
 
-    </li>
+    @if (group.count > group.rows.length) {
+      <button mat-button type="button" class="more" (click)="showAll(group.title)">
+        {{ 'TIMETABLE.GENERATE.SHOW_ALL' | translate: { count: group.count } }}
+      </button>
+    }
 
-  }
+  </section>
 
-</ul>
-
-@if (hiddenCount() > 0) {
-  <div class="more">
-    <button mat-button type="button" (click)="showAll.set(true)">
-      {{ 'TIMETABLE.GENERATE.SHOW_ALL' | translate: { count: problems().length } }}
-    </button>
-  </div>
 }

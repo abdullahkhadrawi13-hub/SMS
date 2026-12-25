@@ -89,6 +89,10 @@
   --subj-8-bg: #e3e7ee; --subj-8-ink: #3b4456;
   --subj-9-bg: #eaefcf; --subj-9-ink: #454d10;
 
+  /* the break in the period times and the shape of the school day: warm, far
+     from the blue of the periods and the yellow of a change — added 25 Dec 2026 */
+  --break-bg: #f8dccb; --break-ink: #6d3213;
+
   /* relationship boxes (father / mother / guardian): a very light tint and
      its border, from the same families as the relationship chips
      (--avatar-3 / -4 / -5). Used by the absentees tab — added 12 Nov 2026 */
@@ -227,6 +231,8 @@
   --subj-7-bg: #3a1f2b; --subj-7-ink: #f0b3c9;
   --subj-8-bg: #262a31; --subj-8-ink: #c0c6d1;
   --subj-9-bg: #2a2e14; --subj-9-ink: #d0d98c;
+
+  --break-bg: #4a2c1c; --break-ink: #f6c6a8;
 
   --rel-0-soft: #141c29; --rel-0-line: #253651;
   --rel-1-soft: #20151b; --rel-1-line: #47283a;

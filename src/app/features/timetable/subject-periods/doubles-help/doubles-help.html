@@ -1,0 +1,20 @@
+<p class="meaning">{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_HELP.MEANING' | translate }}</p>
+<p>{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_HELP.USE' | translate }}</p>
+
+<p class="example">{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_HELP.EXAMPLE' | translate }}</p>
+
+<dl>
+  @for (example of examples; track example.key) {
+    <div>
+      <dt>{{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_HELP.' + example.key + '.NAME' | translate }}</dt>
+      <dd>
+        <span class="blocks" aria-hidden="true">
+          @for (isPair of example.blocks; track $index) {
+            <span [class.is-pair]="isPair"></span>
+          }
+        </span>
+        {{ 'TIMETABLE.SUBJECT_PERIODS.DOUBLES_HELP.' + example.key + '.TEXT' | translate }}
+      </dd>
+    </div>
+  }
+</dl>

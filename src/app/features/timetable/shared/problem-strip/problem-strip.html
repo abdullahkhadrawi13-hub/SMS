@@ -1,0 +1,62 @@
+<div class="strip" role="status">
+
+  @if (problem(); as shown) {
+
+    <mat-icon aria-hidden="true">error</mat-icon>
+
+    <div class="text">
+      <strong>
+        @if (index() === -1) {
+          {{ 'TIMETABLE.PROBLEM_STRIP.LEFT_HERE' | translate: {
+            problems: (pluralKey('TIMETABLE.PROBLEMS', problems().length) | translate: { count: problems().length })
+          } }}
+        } @else if (problems().length === 1) {
+          {{ 'TIMETABLE.PROBLEM_STRIP.ONLY_ONE' | translate }}
+        } @else {
+          {{ 'TIMETABLE.PROBLEM_STRIP.POSITION' | translate: { number: index() + 1, count: problems().length } }}
+        }
+      </strong>
+      <p>{{ getMessage(shown) }}</p>
+    </div>
+
+    @if (nextProblem(); as next) {
+      <button mat-stroked-button type="button" (click)="openProblem.emit(next)">
+        {{ 'TIMETABLE.PROBLEM_STRIP.NEXT' | translate }}
+      </button>
+    }
+
+  } @else {
+
+    <mat-icon aria-hidden="true">check_circle</mat-icon>
+
+    <div class="text">
+      <strong>{{ 'TIMETABLE.PROBLEM_STRIP.NONE_HERE' | translate }}</strong>
+      <p>
+        @if (nextTab(); as other) {
+          {{ 'TIMETABLE.PROBLEM_STRIP.LEFT_IN_TAB' | translate: {
+            problems: (pluralKey('TIMETABLE.PROBLEMS', other.problems.length) | translate: { count: other.problems.length }),
+            tab: (other.name | translate)
+          } }}
+        } @else if (outsideCount() > 0) {
+          {{ 'TIMETABLE.PROBLEM_STRIP.LEFT_OUTSIDE' | translate: {
+            problems: (pluralKey('TIMETABLE.PROBLEMS', outsideCount()) | translate: { count: outsideCount() })
+          } }}
+        } @else {
+          {{ 'TIMETABLE.PROBLEM_STRIP.ALL_DONE' | translate }}
+        }
+      </p>
+    </div>
+
+    @if (nextTab(); as other) {
+      <button mat-stroked-button type="button" (click)="openProblem.emit(other.problems[0])">
+        {{ 'TIMETABLE.PROBLEM_STRIP.NEXT' | translate }}
+      </button>
+    } @else {
+      <button mat-stroked-button type="button" (click)="openGenerate.emit()">
+        {{ 'TIMETABLE.PROBLEM_STRIP.TO_GENERATE' | translate }}
+      </button>
+    }
+
+  }
+
+</div>

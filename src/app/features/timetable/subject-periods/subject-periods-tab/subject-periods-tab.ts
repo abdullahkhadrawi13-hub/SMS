@@ -34,6 +34,7 @@ import { ActionResult } from '../../../../shared/services/action-result';
 import { pluralKey } from '../../../../shared/utils/plural';
 
 import { PeriodsCell } from '../../shared/periods-cell/periods-cell';
+import { ProblemGuide } from '../../shared/problem-guide';
 import { TimetableInputsStore } from '../../shared/timetable-inputs-store';
 import {
   focusFieldBelow,
@@ -46,6 +47,8 @@ import {
   toSubjectPeriodsDraft,
 } from '../../shared/timetable-shared';
 import { ClassOption, ClassPicker, ClassStatus } from '../class-picker/class-picker';
+import { DoublesHelp } from '../doubles-help/doubles-help';
+import { DoublesSelect } from '../doubles-select/doubles-select';
 
 
 // The API takes 1 to 84 weekly periods for a subject.
@@ -64,9 +67,6 @@ interface SectionColumn {
 
   // Periods over the week (positive) or still missing (negative).
   difference: number;
-
-  // The progress bar, from 0 to 100.
-  percent: number;
 }
 
 interface SubjectCell {
@@ -86,6 +86,7 @@ interface SubjectCell {
 
 interface SubjectRow {
   subjectPlanId: number;
+  subjectId: number;
   name: string;
   cells: SubjectCell[];
 }
@@ -109,6 +110,8 @@ interface SubjectRow {
     MatTooltipModule,
     TranslatePipe,
     ClassPicker,
+    DoublesHelp,
+    DoublesSelect,
     PeriodsCell,
     SaveBar,
     StateCard,
@@ -119,6 +122,7 @@ interface SubjectRow {
 export class SubjectPeriodsTab {
 
   private readonly store = inject(TimetableInputsStore);
+  private readonly guide = inject(ProblemGuide);
   private readonly timetableService = inject(TimetableService);
   private readonly apiMessageService = inject(ApiMessageService);
   private readonly actionResult = inject(ActionResult);
@@ -243,7 +247,6 @@ export class SubjectPeriodsTab {
         name: this.isArabic() ? section.sectionAr : section.sectionEn,
         total,
         difference: total - week,
-        percent: week > 0 ? Math.min(100, total / week * 100) : 0,
       };
     });
   });
@@ -251,6 +254,7 @@ export class SubjectPeriodsTab {
   readonly rows = computed<SubjectRow[]>(() =>
     (this.schoolClass()?.subjects ?? []).map(subject => ({
       subjectPlanId: subject.subjectPlanId,
+      subjectId: subject.subjectId,
       name: this.isArabic() ? subject.subjectAr : subject.subjectEn,
 
       // In the order of the section columns.
@@ -297,6 +301,22 @@ export class SubjectPeriodsTab {
       row.cells.some(cell => !isSame(cell.value, row.cells[0].value))
     )
   );
+
+  // The section of the problem that is being fixed: its column is marked.
+  readonly problemSectionId = computed(() => this.guide.current()?.sectionId ?? null);
+
+  // The only section that shows on the phone: the one with the problem when
+  // it opens, otherwise the first one of the class.
+  readonly phoneSectionId = linkedSignal<number | null>(() => {
+
+    const ids = this.schoolClass()?.sections.map(s => s.sectionId) ?? [];
+    const problemId = this.problemSectionId();
+
+    return problemId !== null && ids.includes(problemId) ? problemId : ids[0] ?? null;
+  });
+
+  // "What does it mean?" above the table.
+  readonly showsHelp = signal(false);
 
   readonly maxWeekly = MAX_WEEKLY_PERIODS;
   readonly pluralKey = pluralKey;

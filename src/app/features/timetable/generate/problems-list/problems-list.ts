@@ -9,21 +9,36 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { TimetableProblem } from '../../../../core/models/timetable';
 import { Language } from '../../../../core/services/language';
 
-import { getProblemPlace, TimetableTab } from '../../shared/timetable-shared';
+import { getProblemPlace, ProblemPlace } from '../../shared/timetable-shared';
 
 
-// The tab (and class) where a problem is fixed.
-export interface ProblemTab {
-  tab: TimetableTab;
-  classId: number | null;
+// A new school year can have dozens of problems: the rest of a group opens
+// with a button.
+const FIRST_COUNT = 5;
+
+// The groups, in the order they are fixed. null: a code this version does
+// not know. Warnings do not stop the generation, so they are the last group.
+const PLACES: { place: ProblemPlace | null; title: string }[] = [
+  { place: 'periods', title: 'TIMETABLE.TABS.PERIODS' },
+  { place: 'days', title: 'TIMETABLE.TABS.DAYS' },
+  { place: 'subjects', title: 'TIMETABLE.TABS.SUBJECTS' },
+  { place: 'assignments', title: 'TIMETABLE.GENERATE.ASSIGNMENTS' },
+  { place: 'teachers', title: 'TIMETABLE.GENERATE.TEACHERS_TITLE' },
+  { place: null, title: 'TIMETABLE.GENERATE.OTHER_PROBLEMS' },
+];
+
+interface ProblemGroup {
+  title: string;
+  isWarning: boolean;
+  count: number;
+  rows: { problem: TimetableProblem; place: ProblemPlace | null; message: string }[];
 }
 
-// A new school year can have dozens of problems: the rest open with a button.
-const FIRST_COUNT = 8;
 
-
-// What the check of the inputs found, errors first. The messages are the
-// backend's; the button goes to the place where the problem is fixed.
+// What the check of the inputs found, grouped by the place where it is
+// fixed. The messages are the backend's; the button of each one goes to
+// its place (the tab of this page is opened by the page, on the class and
+// section of the problem).
 @Component({
   selector: 'app-problems-list',
   imports: [
@@ -45,27 +60,46 @@ export class ProblemsList {
   // "View" instead of "Fix".
   readonly readOnly = input(false);
 
-  readonly openTab = output<ProblemTab>();
+  // One that is fixed in a tab of this page.
+  readonly openProblem = output<TimetableProblem>();
 
-  readonly showAll = signal(false);
+  // The titles of the groups that show all their problems.
+  private readonly openGroups = signal<string[]>([]);
 
-  private readonly rows = computed(() => {
+  readonly groups = computed<ProblemGroup[]>(() => {
 
     const isArabic = this.language.currentDirection() === 'rtl';
 
-    return this.problems()
-      .map(problem => ({
-        message: isArabic ? problem.messageAr : problem.messageEn,
-        isWarning: problem.isWarning,
-        classId: problem.classId,
-        place: getProblemPlace(problem),
-      }))
-      .sort((a, b) => Number(a.isWarning) - Number(b.isWarning));
+    const rows = this.problems().map(problem => ({
+      problem,
+      place: getProblemPlace(problem),
+      message: isArabic ? problem.messageAr : problem.messageEn,
+    }));
+
+    const groups = PLACES.map(({ place, title }) => ({
+      title,
+      isWarning: false,
+      rows: rows.filter(row => !row.problem.isWarning && row.place === place),
+    }));
+
+    groups.push({
+      title: 'TIMETABLE.GENERATE.WARNINGS',
+      isWarning: true,
+      rows: rows.filter(row => row.problem.isWarning),
+    });
+
+    return groups
+      .filter(group => group.rows.length > 0)
+      .map(group => ({
+        ...group,
+        count: group.rows.length,
+        rows: this.openGroups().includes(group.title)
+          ? group.rows
+          : group.rows.slice(0, FIRST_COUNT),
+      }));
   });
 
-  readonly visibleRows = computed(
-    () => this.showAll() ? this.rows() : this.rows().slice(0, FIRST_COUNT)
-  );
-
-  readonly hiddenCount = computed(() => this.rows().length - this.visibleRows().length);
+  showAll(title: string): void {
+    this.openGroups.update(titles => [...titles, title]);
+  }
 }

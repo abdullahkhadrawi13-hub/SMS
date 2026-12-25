@@ -75,11 +75,14 @@
 
         <div class="controls">
 
-          <app-draft-count
-            name="timetable-draft-count"
-            [disabled]="isRunning() || isStarting()"
-            [(count)]="draftCount"
-          />
+          <!-- Not while there is something to fix first -->
+          @if (store.readiness()?.isReady) {
+            <app-draft-count
+              name="timetable-draft-count"
+              [disabled]="isRunning() || isStarting()"
+              [(count)]="draftCount"
+            />
+          }
 
           <button
             mat-flat-button
@@ -110,7 +113,7 @@
           [problems]="readiness.problems"
           [termId]="inputs().academicTermId"
           [readOnly]="readOnly()"
-          (openTab)="openTab.emit($event)"
+          (openProblem)="openProblem.emit($event)"
         />
       }
     }
@@ -216,7 +219,7 @@
               [problems]="store.readiness()!.problems"
               [termId]="inputs().academicTermId"
               [readOnly]="readOnly()"
-              (openTab)="openTab.emit($event)"
+              (openProblem)="openProblem.emit($event)"
             />
           }
 
@@ -243,7 +246,7 @@
 
       }
 
-    } @else if (!isFailed() && !isRunning()) {
+    } @else if (!isFailed() && !isRunning() && store.readiness()?.isReady) {
 
       <app-state-card
         class="block"
