@@ -7,6 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { StudentGradesTerm } from '../../../../core/models/student-grades-report';
 import { Language } from '../../../../core/services/language';
+import { formatNumber } from '../../../subjects/shared/subjects-shared';
 
 import { SubjectGradesCard } from '../subject-grades-card/subject-grades-card';
 import {
@@ -68,6 +69,9 @@ export class TermGrades {
   readonly isStaff = computed(() => this.viewer() === 'staff');
 
   readonly isActive = computed(() => isActiveRecord(this.term()));
+
+  // '' = a subject has no total yet.
+  readonly termAverage = computed(() => formatNumber(this.term().termAverage));
 
   readonly counts = computed(() => countSubjects(this.term().subjects));
 

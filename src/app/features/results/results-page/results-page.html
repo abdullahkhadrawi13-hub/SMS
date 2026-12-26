@@ -1,0 +1,54 @@
+<app-page-header
+  [title]="'RESULTS.TITLE' | translate"
+  [subtitle]="subtitle().key | translate: subtitle().params"
+/>
+
+@if (isReady()) {
+  <app-results-selector
+    [mode]="mode()"
+    [terms]="terms()"
+    [classes]="classes()"
+    [sections]="sections()"
+    [sectionsLoading]="sectionsLoading()"
+    [teacherSections]="teacherSections()"
+    [termId]="termId()"
+    [classId]="classId()"
+    [sectionId]="sectionId()"
+    (termChange)="onTermChange($event)"
+    (classChange)="onClassChange($event)"
+    (sectionChange)="onSectionChange($event)"
+    (teacherSectionChange)="onTeacherSectionChange($event)"
+  />
+}
+
+@if (errorMessage()) {
+
+  <app-state-card
+    type="error"
+    [message]="errorMessage()"
+    [showRetry]="errorRetryable()"
+    (retry)="retry()"
+  />
+
+} @else if (!isReady() || isLoading()) {
+
+  <app-state-card type="loading" [message]="'RESULTS.LOADING' | translate" />
+
+} @else if (results(); as results) {
+
+  @if (numbers().length > 0) {
+    <app-numbers-strip class="numbers" [items]="numbers()" ariaKey="RESULTS.SUMMARY.ARIA" />
+  }
+
+  <app-results-card [results]="results" [mode]="mode()" [isAdmin]="isAdmin()" />
+
+} @else {
+
+  <app-state-card
+    type="empty"
+    icon="assessment"
+    [title]="(emptyKey() + '_TITLE') | translate"
+    [message]="(emptyKey() + '_MESSAGE') | translate"
+  />
+
+}

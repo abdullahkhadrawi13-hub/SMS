@@ -40,14 +40,14 @@
 
   /* Moving to a mark with the keyboard: not under the header or the
      sticky columns */
-  scroll-padding: 80px 204px var(--sp-2) 234px;
+  scroll-padding: 80px 244px var(--sp-2) 234px;
 
   overflow: auto;
 }
 
 /* scroll-padding has no logical shorthand: student at the start */
 :host-context([dir='rtl']) .table-wrapper {
-  scroll-padding: 80px 234px var(--sp-2) 204px;
+  scroll-padding: 80px 234px var(--sp-2) 244px;
 }
 
 /* The header: two rows that stay at the top */
@@ -233,7 +233,7 @@
 }
 
 .grades-table .total-col {
-  inset-inline-end: 112px;
+  inset-inline-end: 152px;
 
   width: 88px;
   min-width: 88px;
@@ -245,11 +245,15 @@
   font-weight: 700;
 }
 
+.grades-table tbody .total-col.is-below {
+  color: var(--bad-ink);
+}
+
 .grades-table .result-col {
   inset-inline-end: 0;
 
-  width: 112px;
-  min-width: 112px;
+  width: 152px;
+  min-width: 152px;
 }
 
 /* A student with unsaved marks: the total comes back after saving */

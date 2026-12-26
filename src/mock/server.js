@@ -22,6 +22,8 @@ const subjectPlansRoutes = require('./routes/subject-plans.routes');
 const assessmentsRoutes = require('./routes/assessments.routes');
 const studentGradesRoutes = require('./routes/student-grades.routes');
 
+const resultsRoutes = require('./routes/results.routes');
+
 const rolloverRoutes = require('./routes/rollover.routes');
 
 const timetableRoutes = require('./routes/timetable.routes');
@@ -224,6 +226,15 @@ if (academicTermsRoutes(req, res)) {
   // =========================
 
   if (studentGradesRoutes(req, res)) {
+    return;
+  }
+
+
+  // =========================
+  // Results API
+  // =========================
+
+  if (resultsRoutes(req, res)) {
     return;
   }
 

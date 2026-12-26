@@ -12,11 +12,15 @@ import { StudentStatus } from './student';
 //
 // The totals and the results are calculated by the backend, with the same
 // formula as the grade sheet and the rollover. The frontend never adds marks
-// up and never decides passed / failed:
+// up and never compares with the passing mark itself:
 //   - mark: null  = not entered yet (never shown as 0).
 //   - score: null = a mark of this component is still missing.
 //   - total: null = something is still missing in the subject.
-//   - isPassed: true passed, false failed, null incomplete.
+//   - isPassed: false = under the passing mark, null = no total yet.
+//     It is only about this term's total: passing the subject is decided for
+//     the whole year (the rollover), so the screens never say "passed" or
+//     "failed" here.
+//   - termAverage: null while a subject has no total.
 
 
 // The optional query of both endpoints. Send at most one of the two:
@@ -120,6 +124,10 @@ export interface StudentGradesTerm {
 
   // The administration closed the term's grades.
   areGradesClosed: boolean;
+
+  // The plain average of the subject totals (PR #60).
+  // null while a subject has no total, or when the student is not active.
+  termAverage: number | null;
 
   subjects: StudentGradesSubject[];
 }

@@ -311,14 +311,11 @@ export class GradesSheet {
 
     const students = this.sheet()?.students ?? [];
 
-    const passed = students.filter(s => s.isPassed === true).length;
-    const failed = students.filter(s => s.isPassed === false).length;
 
     return {
       total: students.length,
-      passed,
-      failed,
-      incomplete: students.length - passed - failed,
+      below: students.filter(s => s.isPassed === false).length,
+      incomplete: students.filter(s => s.isPassed === null).length,
     };
   });
 
@@ -562,8 +559,8 @@ export class GradesSheet {
     return this.rows().map(row => {
 
       const result = row.student.isPassed === true
-        ? 'passed'
-        : row.student.isPassed === false ? 'failed' : 'incomplete';
+        ? 'ok'
+        : row.student.isPassed === false ? 'below' : 'incomplete';
 
       return {
         studentId: row.student.studentId,

@@ -121,11 +121,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.result-passed {
-  color: var(--ok-ink);
-}
-
-.result-failed {
+.result-below {
   color: var(--bad-ink);
 }
 

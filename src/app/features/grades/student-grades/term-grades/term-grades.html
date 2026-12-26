@@ -81,10 +81,21 @@
 }
 
 
-<!-- The four numbers (from the backend's results): one strip split by lines -->
+<!-- The term average, then three counts (from the backend): one strip split by lines -->
 <ng-template #countersTemplate>
 
   <dl class="stats">
+
+    <!-- The answer of the page: "—" while a subject has no total -->
+    <div class="stat lead">
+      <dt>{{ 'STUDENT_GRADES.COUNTERS.TERM_AVERAGE' | translate }}</dt>
+      <dd class="tabular" [class.is-empty]="!termAverage()">
+        {{ termAverage() || '—' }}
+        @if (termAverage()) {
+          <small>{{ 'STUDENT_GRADES.CARD.OUT_OF_100' | translate }}</small>
+        }
+      </dd>
+    </div>
 
     <div class="stat">
       <dt>{{ 'STUDENT_GRADES.COUNTERS.SUBJECTS' | translate }}</dt>
@@ -92,18 +103,13 @@
     </div>
 
     <div class="stat">
-      <dt>{{ 'GRADES.SHEET.COUNTERS.PASSED' | translate }}</dt>
-      <dd class="tabular">{{ counts().passed }}</dd>
+      <dt>{{ 'STUDENT_GRADES.COUNTERS.COMPLETE' | translate }}</dt>
+      <dd class="tabular">{{ counts().complete }}</dd>
     </div>
 
     <div class="stat">
-      <dt>{{ 'GRADES.SHEET.COUNTERS.FAILED' | translate }}</dt>
-      <dd class="tabular" [class.is-bad]="counts().failed > 0">{{ counts().failed }}</dd>
-    </div>
-
-    <div class="stat">
-      <dt>{{ 'GRADES.SHEET.COUNTERS.INCOMPLETE' | translate }}</dt>
-      <dd class="tabular" [class.is-warn]="counts().incomplete > 0">{{ counts().incomplete }}</dd>
+      <dt>{{ 'GRADES.SHEET.COUNTERS.BELOW' | translate }}</dt>
+      <dd class="tabular" [class.is-bad]="counts().below > 0">{{ counts().below }}</dd>
     </div>
 
   </dl>

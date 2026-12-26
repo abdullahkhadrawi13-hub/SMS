@@ -65,10 +65,12 @@
             {{ 'GRADES.PHONE.TOTAL_AFTER_SAVE' | translate }}
           } @else {
             {{ 'GRADES.PHONE.TOTAL' | translate: { total: row.total || '—' } }}
-            <span aria-hidden="true">·</span>
-            <span [class]="'result-' + row.result">
-              {{ row.resultKey | translate }}
-            </span>
+            @if (row.result !== 'ok') {
+              <span aria-hidden="true">·</span>
+              <span [class]="'result-' + row.result">
+                {{ row.resultKey | translate }}
+              </span>
+            }
           }
         </span>
 

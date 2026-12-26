@@ -1,0 +1,32 @@
+/* ================================
+   Results: the fields above the numbers (term, class, section).
+   The field look is shared: src/styles/fields.css.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+.fields {
+  display: grid;
+  /* The term is wider: "First Term · 2026/2027 (current) (closed)" */
+  grid-template-columns: minmax(0, 320px) repeat(2, minmax(0, 220px));
+
+  gap: var(--sp-3) var(--sp-4);
+
+  margin-block-end: var(--sp-4);
+}
+
+.fields.is-teacher {
+  grid-template-columns: minmax(0, 360px);
+}
+
+
+/* Phone: one field per line */
+@media (max-width: 719.98px) {
+
+  .fields,
+  .fields.is-teacher {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,207 @@
+/* ================================
+   Results: the table (students × subjects)
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+/* The students scroll inside it, so the head stays in sight (like the
+   grade sheet). A short list is shown whole. */
+.wrapper {
+  max-block-size: calc(100dvh - var(--topbar-h) - 48px);
+
+  border-block-start: 1px solid var(--border);
+
+  overflow: auto;
+}
+
+.wrapper:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+table {
+  inline-size: 100%;
+
+  /* separate: a sticky cell keeps its own lines while the table scrolls */
+  border-collapse: separate;
+  border-spacing: 0;
+
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  box-sizing: border-box;
+
+  block-size: 48px;
+  padding: 6px var(--sp-2);
+
+  border-block-end: 1px solid var(--rule);
+
+  background: var(--surface);
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  text-align: center;
+}
+
+thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+}
+
+thead th {
+  min-inline-size: 84px;
+
+  border-block-end-color: var(--border);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+small {
+  display: block;
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+thead small {
+  min-block-size: 1.35em;
+
+  font-size: var(--fs-11);
+}
+
+tbody tr:hover > * {
+  background: var(--hover);
+}
+
+
+/* ===== The student (start) and the average (end) stay in sight ===== */
+
+.student {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+
+  min-inline-size: 210px;
+  padding-inline-start: 20px;
+
+  border-inline-end: 1px solid var(--border);
+
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.student a {
+  color: inherit;
+
+  text-decoration: none;
+}
+
+.student a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.student a:focus-visible,
+.average button:focus-visible {
+  border-radius: 2px;
+
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.average {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+
+  min-inline-size: 124px;
+
+  border-inline-start: 1px solid var(--border);
+
+  font-weight: 700;
+}
+
+.average button {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--sp-1);
+
+  min-block-size: 32px;
+  padding: 0 var(--sp-1);
+
+  border: 0;
+
+  background: none;
+  color: inherit;
+
+  font: inherit;
+  white-space: nowrap;
+
+  cursor: pointer;
+}
+
+.average button mat-icon {
+  inline-size: 18px;
+  block-size: 18px;
+
+  color: var(--faint);
+
+  font-size: 18px;
+}
+
+.average button.is-on,
+.average button.is-on mat-icon {
+  color: var(--accent-ink);
+}
+
+
+/* ===== Values ===== */
+
+/* Under the passing mark: red, never the word "failed" */
+.is-below {
+  display: inline-block;
+
+  min-inline-size: 48px;
+  padding: 3px var(--sp-2);
+
+  border-radius: var(--r-pill);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+
+  font-weight: 700;
+}
+
+.missing {
+  color: var(--faint);
+
+  font-weight: 400;
+}
+
+
+/* ===== The average of the section ===== */
+
+tfoot > tr > * {
+  border-block-start: 1px solid var(--border);
+  border-block-end: 0;
+
+  background: var(--raised);
+
+  font-weight: 600;
+}
+
+tbody tr:last-child > * {
+  border-block-end: 0;
+}

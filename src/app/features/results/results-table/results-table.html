@@ -1,0 +1,78 @@
+<div class="wrapper" tabindex="0" role="region" aria-labelledby="results-title">
+  <table>
+
+    <thead>
+      <tr>
+        <th class="student" scope="col">{{ 'GRADES.SHEET.TABLE.STUDENT' | translate }}</th>
+
+        @for (column of columns(); track column.subjectId) {
+          <th scope="col">
+            {{ column.name }}
+            <small>
+              @if (!column.hasTeacher) {
+                {{ 'RESULTS.NO_TEACHER' | translate }}
+              } @else if (column.passingMark) {
+                {{ 'RESULTS.PASSING_MARK' | translate: { mark: column.passingMark } }}
+              }
+            </small>
+          </th>
+        }
+
+        @if (showAverage()) {
+          <th class="average" scope="col" [attr.aria-sort]="sort() === 'average' ? 'descending' : 'none'">
+            <button
+              type="button"
+              [class.is-on]="sort() === 'average'"
+              [title]="(sort() === 'average' ? 'RESULTS.SORT.BY_NAME' : 'RESULTS.SORT.HIGHEST') | translate"
+              (click)="sortToggle.emit()"
+            >
+              {{ 'RESULTS.TERM_AVERAGE' | translate }}
+              <mat-icon aria-hidden="true">{{ sort() === 'average' ? 'arrow_downward' : 'swap_vert' }}</mat-icon>
+            </button>
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track row.studentId) {
+        <tr>
+          <th class="student" scope="row">
+            <a [routerLink]="['/students', row.studentId]" [queryParams]="showAverage() ? { tab: 'grades' } : {}">{{ row.name }}</a>
+            <small class="tabular">{{ row.studentNumber }}</small>
+          </th>
+
+          @for (cell of row.cells; track cell.subjectId) {
+            <td>
+              @if (cell.text) {
+                <span [class.is-below]="cell.isBelow">{{ cell.text }}</span>
+              } @else {
+                <span class="missing">—</span>
+              }
+            </td>
+          }
+
+          @if (showAverage()) {
+            <td class="average" [class.missing]="!row.average">{{ row.average || '—' }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+
+    <!-- Always the whole section, also when the list is filtered -->
+    <tfoot>
+      <tr>
+        <th class="student" scope="row">{{ 'RESULTS.SUMMARY.AVERAGE' | translate }}</th>
+
+        @for (column of columns(); track column.subjectId) {
+          <td [class.missing]="!column.average">{{ column.average || '—' }}</td>
+        }
+
+        @if (showAverage()) {
+          <td class="average" [class.missing]="!sectionAverage()">{{ sectionAverage() || '—' }}</td>
+        }
+      </tr>
+    </tfoot>
+
+  </table>
+</div>

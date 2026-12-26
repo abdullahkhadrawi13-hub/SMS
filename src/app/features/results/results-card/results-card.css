@@ -1,0 +1,192 @@
+/* ================================
+   Results: the card (section, filters, table or list, legend)
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+.card {
+  min-width: 0;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--surface);
+
+  overflow: clip;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-2) var(--sp-3);
+
+  padding: var(--sp-4) 20px var(--sp-3);
+}
+
+.head-text {
+  flex: 1;
+
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.head p {
+  margin: 2px 0 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+
+/* ===== Filters ===== */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: var(--sp-2);
+
+  padding: 0 20px 14px;
+}
+
+.filter {
+  min-block-size: 32px;
+  padding-inline: var(--sp-3);
+
+  border: 1px solid var(--border);
+  border-radius: 999px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font-family: var(--font);
+  font-size: var(--fs-13);
+
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+
+.filter:hover {
+  background: var(--hover);
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--accent);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  font-weight: 600;
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/* ===== A subject without a teacher ===== */
+
+.note {
+  display: flex;
+  align-items: flex-start;
+
+  gap: var(--sp-2);
+
+  margin: 0 20px 14px;
+  padding: 10px 14px;
+
+  border: 1px solid var(--warn-line);
+  border-radius: var(--r-control);
+
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+
+  font-size: var(--fs-13);
+  line-height: 1.6;
+}
+
+.note mat-icon {
+  flex-shrink: 0;
+
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 1px;
+
+  font-size: 18px;
+}
+
+.note a {
+  color: inherit;
+
+  font-weight: 700;
+}
+
+
+/* ===== Legend ===== */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 6px 20px;
+
+  margin: 0;
+  padding: var(--sp-3) 20px;
+
+  border-block-start: 1px solid var(--border);
+
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+}
+
+.swatch {
+  inline-size: 14px;
+  block-size: 14px;
+
+  border: 1px solid var(--bad-line);
+  border-radius: 3px;
+
+  background: var(--bad-bg);
+}
+
+
+/* ===== Phone ===== */
+
+@media (max-width: 719.98px) {
+
+  .head,
+  .tools,
+  .legend {
+    padding-inline: var(--sp-4);
+  }
+
+  .note {
+    margin-inline: var(--sp-4);
+  }
+
+  .filter {
+    min-block-size: 44px;
+  }
+}

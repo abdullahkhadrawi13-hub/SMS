@@ -1217,10 +1217,12 @@
     "TERM_LABEL": "{{term}}, {{year}}",
     "CLASS_SECTION": "{{class}}, section {{section}}",
     "GRADES_CLOSED": "Grades closed",
-    "NOTE_STAFF": "The total shows when every mark of the subject is entered. A mark not entered is not counted as zero.",
-    "NOTE_PORTAL": "A mark shows here as soon as the teacher saves it. The total shows when every mark of the subject is entered.",
+    "NOTE_STAFF": "The total shows when every mark of the subject is entered. A mark not entered is not counted as zero. Passing a subject is decided for the whole year, not for one term.",
+    "NOTE_PORTAL": "A mark shows here as soon as the teacher saves it. The total shows when every mark of the subject is entered. Passing a subject is decided for the whole year, not for one term.",
     "COUNTERS": {
-      "SUBJECTS": "Subjects"
+      "TERM_AVERAGE": "Term average",
+      "SUBJECTS": "Subjects",
+      "COMPLETE": "Complete subjects"
     },
     "CARD": {
       "OUT_OF": "{{mark}} of {{max}}",
@@ -2395,9 +2397,8 @@
       },
       "COUNTERS": {
         "STUDENTS": "Students",
-        "PASSED": "Passed",
-        "FAILED": "Failed",
-        "INCOMPLETE": "Incomplete"
+        "BELOW": "Below passing mark",
+        "INCOMPLETE": "Missing marks"
       },
       "NOTES": {
         "NO_PLAN": "This subject has no plan yet, so marks can't be entered. The administration sets the plan (components, weights and passing mark).",
@@ -2416,7 +2417,7 @@
         "FIXED_COMPONENT": "Fixed component of the subject plan",
         "TOTAL": "Total",
         "OUT_OF": "out of {{max}}",
-        "RESULT": "Result",
+        "RESULT": "Status",
         "NO_ASSESSMENT": "No assessment yet",
         "AFTER_SAVE": "After saving"
       },
@@ -2427,9 +2428,8 @@
         "CLEAR": "Can't be removed"
       },
       "RESULT": {
-        "PASSED": "Passed",
-        "FAILED": "Failed",
-        "INCOMPLETE": "Incomplete"
+        "BELOW": "Below passing mark",
+        "INCOMPLETE": "Missing marks"
       },
       "LEGEND": {
         "CHANGED": "Changed, not saved",
@@ -3087,6 +3087,75 @@
       "TITLE": "Discard the changes?",
       "MESSAGE": "The changes to the timetable inputs are not saved and will be lost if you leave now.",
       "CONFIRM": "Discard and leave"
+    }
+  },
+  "RESULTS": {
+    "TITLE": "Results",
+    "SUBTITLE": "Every student's total in each subject, and their term average.",
+    "SUBTITLE_TEACHER": "Your students' totals in the subjects you teach.",
+    "SUBTITLE_TEACHER_TERM": "{{term}} · Your students' totals in the subjects you teach.",
+    "LOADING": "Loading the results...",
+    "OUT_OF_100": "out of 100",
+    "TERM_AVERAGE": "Term average",
+    "PASSING_MARK": "Passing {{mark}}",
+    "NO_TEACHER": "No teacher",
+    "NO_TEACHER_NOTE": "No student gets a term average, because these subjects have no teacher in the section: {{subjects}}.",
+    "ASSIGN_TEACHER": "Assign a teacher",
+    "BELOW_IN": "Below passing mark: {{subjects}}",
+    "MISSING_IN": "Missing marks: {{subjects}}",
+    "STUDENTS_COUNT": {
+      "ZERO": "No students",
+      "ONE": "1 student",
+      "TWO": "2 students",
+      "FEW": "{{count}} students",
+      "MANY": "{{count}} students",
+      "OTHER": "{{count}} students"
+    },
+    "SUBJECTS_COUNT": {
+      "ZERO": "No subjects",
+      "ONE": "1 subject",
+      "TWO": "2 subjects",
+      "FEW": "{{count}} subjects",
+      "MANY": "{{count}} subjects",
+      "OTHER": "{{count}} subjects"
+    },
+    "SUMMARY": {
+      "ARIA": "Section results summary",
+      "AVERAGE": "Section average",
+      "AVERAGE_CAPTION": "Of the complete averages",
+      "AVERAGE_NONE": "No complete averages yet",
+      "STUDENTS": "Students",
+      "STUDENTS_CAPTION": "In the section",
+      "COMPLETE": "Complete averages",
+      "COMPLETE_CAPTION": "Out of {{count}}",
+      "BELOW": "Students below passing",
+      "BELOW_CAPTION": "In at least one subject"
+    },
+    "FILTER": {
+      "ARIA": "Filter the students",
+      "ALL": "All students",
+      "BELOW": "Below passing mark",
+      "MISSING": "Missing marks"
+    },
+    "SORT": {
+      "HIGHEST": "Highest average first",
+      "BY_NAME": "Sort by name"
+    },
+    "LEGEND": {
+      "BELOW": "Below passing mark",
+      "MISSING": "Missing marks, not counted as zero",
+      "YEAR": "Passing is decided for the whole year, not for one term"
+    },
+    "EMPTY": {
+      "SELECT_TITLE": "Choose a class and section",
+      "SELECT_MESSAGE": "The students' totals and averages in the chosen term appear here.",
+      "SELECT_TEACHER_TITLE": "Choose a section",
+      "SELECT_TEACHER_MESSAGE": "Your students' totals in the subjects you teach appear here.",
+      "NO_SECTIONS_TITLE": "You have no sections in the current term",
+      "NO_SECTIONS_MESSAGE": "When the administration assigns you a subject in a section, its results appear here.",
+      "NO_SUBJECTS": "This class has no subject plans in this term.",
+      "NO_STUDENTS": "This section has no students in this term.",
+      "NO_MATCH": "No students match this choice."
     }
   }
 }

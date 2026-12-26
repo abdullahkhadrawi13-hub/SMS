@@ -23,50 +23,59 @@ import {
 export type StudentGradesViewer = 'staff' | 'portal';
 
 
-// The result of a subject, as the result badge shows it.
-export type SubjectResult = 'passed' | 'failed' | 'incomplete';
+// The state of a subject's total in the term. Never "passed" or "failed":
+// passing a subject is decided for the whole year (the rollover).
+//   ok          a total at or above the passing mark: no badge
+//   below       a total under the passing mark: red
+//   incomplete  a mark is still missing
+export type SubjectResult = 'ok' | 'below' | 'incomplete';
 
 export function getSubjectResult(subject: StudentGradesSubject): SubjectResult {
 
   if (subject.isPassed === true) {
-    return 'passed';
+    return 'ok';
   }
 
   if (subject.isPassed === false) {
-    return 'failed';
+    return 'below';
   }
 
   return 'incomplete';
 }
 
-// The result badge text (the same keys as the grade sheet).
-export const RESULT_KEYS: Record<SubjectResult, string> = {
-  passed: 'GRADES.SHEET.RESULT.PASSED',
-  failed: 'GRADES.SHEET.RESULT.FAILED',
+// The badge text (the same keys as the grade sheet). 'ok' has no badge.
+export const RESULT_KEYS: Record<Exclude<SubjectResult, 'ok'>, string> = {
+  below: 'GRADES.SHEET.RESULT.BELOW',
   incomplete: 'GRADES.SHEET.RESULT.INCOMPLETE',
 };
 
 
 // The counters above the cards. Counted from the backend's isPassed:
-// the frontend never decides passed / failed itself.
+// the frontend never compares with the passing mark itself.
 export interface StudentGradesCounts {
   subjects: number;
-  passed: number;
-  failed: number;
-  incomplete: number;
+  complete: number;   // with a total
+  below: number;
 }
 
 export function countSubjects(subjects: StudentGradesSubject[]): StudentGradesCounts {
 
   const counts: StudentGradesCounts = {
     subjects: subjects.length,
-    passed: 0,
-    failed: 0,
-    incomplete: 0,
+    complete: 0,
+    below: 0,
   };
 
   for (const subject of subjects) {
-    counts[getSubjectResult(subject)]++;
+    const result = getSubjectResult(subject);
+
+    if (result !== 'incomplete') {
+      counts.complete++;
+    }
+
+    if (result === 'below') {
+      counts.below++;
+    }
   }
 
   return counts;

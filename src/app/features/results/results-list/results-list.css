@@ -1,0 +1,119 @@
+/* ================================
+   Results on the phone: one line per student, the totals under it
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+.students {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+li {
+  border-block-start: 1px solid var(--rule);
+}
+
+.student {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  inline-size: 100%;
+  min-block-size: 60px;
+  padding: 10px var(--sp-4);
+
+  border: 0;
+
+  background: none;
+  color: var(--text);
+
+  font-family: var(--font);
+  text-align: start;
+
+  cursor: pointer;
+}
+
+.student:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.student mat-icon {
+  flex-shrink: 0;
+
+  color: var(--faint);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.line {
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.average {
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.is-bad {
+  color: var(--bad-ink);
+}
+
+dl {
+  margin: 0;
+  padding: 0 var(--sp-4) var(--sp-3);
+}
+
+dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--sp-3);
+
+  min-block-size: 36px;
+
+  border-block-start: 1px solid var(--rule);
+
+  font-size: var(--fs-13);
+}
+
+dd {
+  margin: 0;
+}
+
+.is-below {
+  padding: 3px var(--sp-2);
+
+  border-radius: var(--r-pill);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+
+  font-weight: 700;
+}
+
+.is-missing {
+  color: var(--faint);
+
+  font-weight: 400;
+}

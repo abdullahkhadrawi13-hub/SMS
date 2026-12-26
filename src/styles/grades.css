@@ -28,10 +28,10 @@
 
 
 /* ---------- Result badge (grades) ----------
-   Passed / failed / incomplete: 24px, 6px corners, 12px/600, a 6px dot at
+   Under the passing mark / missing marks (a good total has no badge): 24px, 6px corners, 12px/600, a 6px dot at
    its start. Used by the grade sheet and the student's grade cards.
 
-     <span class="result-badge passed">Passed</span>
+     <span class="result-badge below">Below passing mark</span>
 */
 .result-badge {
   display: inline-flex;
@@ -64,12 +64,7 @@
   background: currentColor;
 }
 
-.result-badge.passed {
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-}
-
-.result-badge.failed {
+.result-badge.below {
   background: var(--bad-bg);
   color: var(--bad-ink);
 }

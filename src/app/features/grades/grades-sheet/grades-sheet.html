@@ -278,7 +278,7 @@
 
                 <!-- Total: the backend counts it from the saved marks,
                      so a student with unsaved marks shows "After saving". -->
-                <td class="total-col">
+                <td class="total-col" [class.is-below]="row.student.isPassed === false && !hasChanges(row)">
                   @if (hasChanges(row)) {
                     <span class="after-save">{{ 'GRADES.SHEET.TABLE.AFTER_SAVE' | translate }}</span>
                   } @else if (row.student.total !== null) {
@@ -288,13 +288,12 @@
                   }
                 </td>
 
-                <!-- Result -->
+                <!-- Under the passing mark, or missing marks. Never "passed" or
+                     "failed": that is decided for the whole year. -->
                 <td class="result-col">
-                  @if (row.student.isPassed === true) {
-                    <span class="result-badge passed">{{ 'GRADES.SHEET.RESULT.PASSED' | translate }}</span>
-                  } @else if (row.student.isPassed === false) {
-                    <span class="result-badge failed">{{ 'GRADES.SHEET.RESULT.FAILED' | translate }}</span>
-                  } @else {
+                  @if (row.student.isPassed === false) {
+                    <span class="result-badge below">{{ 'GRADES.SHEET.RESULT.BELOW' | translate }}</span>
+                  } @else if (row.student.isPassed === null) {
                     <span class="result-badge incomplete">{{ 'GRADES.SHEET.RESULT.INCOMPLETE' | translate }}</span>
                   }
                 </td>
