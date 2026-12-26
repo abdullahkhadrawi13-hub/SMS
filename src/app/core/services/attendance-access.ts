@@ -29,7 +29,7 @@ interface AttendanceAccessState {
 // - the sidebar            (hide the attendance screen when canRecord is false),
 // - attendanceAccessGuard  (block /attendance when canRecord is false),
 // - the attendance page    (lock the date to today when todayOnly is true,
-//                           show the daily summary when canRecord is true),
+//                           show the daily summary for full access only),
 // - the student details    (attendance history is for full access only).
 @Injectable({
   providedIn: 'root'
@@ -102,10 +102,16 @@ export class AttendanceAccessService {
     () => this.canRecord() && !this.todayOnly()
   );
 
-  // The daily summary is for everyone who records attendance:
+  // The daily summary (GET /api/attendance/daily-summary) is for Admin and
+  // AssistantPrincipal only: the attendance officer gets 403.
+  readonly canViewSummary = computed(
+    () => this.fullAccess()
+  );
+
+  // The absentees list is for everyone who records attendance:
   // Admin and AssistantPrincipal see any day,
   // the attendance officer sees today only (todayOnly).
-  readonly canViewSummary = computed(
+  readonly canViewAbsentees = computed(
     () => this.canRecord()
   );
 

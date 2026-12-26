@@ -41,6 +41,7 @@
       @if (isOfficer()) {
         <app-today-attendance-card
           [data]="data.today"
+          [showSummaryLink]="false"
           [isRefreshing]="loader.isRefreshing()"
           (refresh)="loader.refresh()"
         />

@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SectionName } from '../../shared/attendance-shared';
-import { AttendanceDailySummary } from '../../../../core/models/attendance';
+import { AttendanceDaySections } from '../../../../core/models/attendance';
 
 // The line above the record tab's fields: how many sections have their
 // attendance recorded on this day (gold bar), and a button that opens the
@@ -26,7 +26,7 @@ import { AttendanceDailySummary } from '../../../../core/models/attendance';
 export class RecordProgress {
 
   // The summary of the selected day.
-  readonly summary = input.required<AttendanceDailySummary>();
+  readonly summary = input.required<AttendanceDaySections>();
 
   // The next section to record (null = none left).
   readonly nextName = input<SectionName | null>(null);

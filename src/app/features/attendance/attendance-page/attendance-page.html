@@ -4,9 +4,9 @@
   <app-attendance-header></app-attendance-header>
 
   <!-- Tabs: Admin, Assistant Principal and the attendance officer.
-       (The attendance officer sees the summary and the absentees of today only.)
+       (The attendance officer has no summary, and sees the absentees of today only.)
        The active tab is kept in the URL: ?tab=summary / ?tab=absentees -->
-  @if (canViewSummary()) {
+  @if (canViewAbsentees()) {
     <nav
       mat-tab-nav-bar
       mat-stretch-tabs="false"
@@ -29,35 +29,35 @@
         </span>
       </a>
 
-      <a
-        mat-tab-link
-        [active]="activeTab() === 'summary'"
-        (click)="selectTab('summary')"
-      >
-        <span class="tab-label">
-          <mat-icon>insights</mat-icon>
-
-          <span>
-            {{ 'ATTENDANCE.TABS.SUMMARY' | translate }}
-          </span>
-        </span>
-      </a>
-
-      @if (canViewAbsentees()) {
+      @if (canViewSummary()) {
         <a
           mat-tab-link
-          [active]="activeTab() === 'absentees'"
-          (click)="selectTab('absentees')"
+          [active]="activeTab() === 'summary'"
+          (click)="selectTab('summary')"
         >
           <span class="tab-label">
-            <mat-icon>person_off</mat-icon>
+            <mat-icon>insights</mat-icon>
 
             <span>
-              {{ 'ATTENDANCE.TABS.ABSENTEES' | translate }}
+              {{ 'ATTENDANCE.TABS.SUMMARY' | translate }}
             </span>
           </span>
         </a>
       }
+
+      <a
+        mat-tab-link
+        [active]="activeTab() === 'absentees'"
+        (click)="selectTab('absentees')"
+      >
+        <span class="tab-label">
+          <mat-icon>person_off</mat-icon>
+
+          <span>
+            {{ 'ATTENDANCE.TABS.ABSENTEES' | translate }}
+          </span>
+        </span>
+      </a>
 
     </nav>
   }

@@ -1,4 +1,9 @@
-import { AttendanceDay, AttendanceStatus } from '../../../core/models/attendance';
+import {
+  AttendanceDay,
+  AttendanceDaySections,
+  AttendanceStatus
+} from '../../../core/models/attendance';
+import { TodayAttendance } from '../../../core/models/dashboard';
 import { fromApiDateTime } from '../../../shared/utils/date-time';
 
 // The models sent to / received from the API are in core/models/attendance.ts.
@@ -114,6 +119,38 @@ export function getDayOff(answer: AttendanceDay | null, date: string): DayOff | 
   return answer?.isDayOff && answer.date === date
     ? { date, nameAr: answer.dayOffNameAr, nameEn: answer.dayOffNameEn }
     : null;
+}
+
+// The attendance officer's "today" (GET /api/dashboard/teacher/me) in the
+// shape of the daily summary. null = no term covers today.
+export function toDaySections(
+  today: TodayAttendance | null,
+  date: string
+): AttendanceDaySections | null {
+
+  return today && {
+    date,
+    isDayOff: today.isDayOff,
+    dayOffNameAr: today.dayOffNameAr,
+    dayOffNameEn: today.dayOffNameEn,
+    totalSections: today.sectionsTotal,
+    completedSections: today.sectionsComplete,
+    totalAbsent: today.absentCount,
+    sections: today.classes.flatMap(cls =>
+      cls.sections.map(section => ({
+        classId: cls.classId,
+        classNameAr: cls.nameAr,
+        classNameEn: cls.nameEn,
+        sectionId: section.sectionId,
+        sectionAr: section.nameAr,
+        sectionEn: section.nameEn,
+        studentCount: section.studentCount,
+        recordedCount: section.recordedCount,
+        absentCount: section.absentCount,
+        isComplete: section.state === 'complete'
+      }))
+    )
+  };
 }
 
 // The name of the holiday, or null for an ordinary weekly day off.

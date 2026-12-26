@@ -125,6 +125,12 @@ export interface AttendanceDailySummary extends AttendanceDay {
   sections: AttendanceSummarySection[];
 }
 
+// What the record tab needs from the day: which sections are recorded.
+// Admin / AssistantPrincipal: the daily summary itself.
+// The attendance officer: made from GET /api/dashboard/teacher/me
+// (toDaySections in features/attendance/shared/attendance-shared.ts).
+export type AttendanceDaySections = Omit<AttendanceDailySummary, 'academicTermId'>;
+
 
 // GET /api/attendance/absentees?date=YYYY-MM-DD
 // (Admin, AssistantPrincipal: any day up to today;

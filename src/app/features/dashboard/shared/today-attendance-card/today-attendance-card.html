@@ -136,7 +136,9 @@
 
     <div class="card-foot">
       <a class="text-link" routerLink="/attendance" [queryParams]="{ tab: 'absentees' }">{{ 'DASHBOARD.TODAY.ABSENTEES' | translate }}</a>
-      <a mat-stroked-button routerLink="/attendance" [queryParams]="{ tab: 'summary' }">{{ 'DASHBOARD.TODAY.DAILY_SUMMARY' | translate }}</a>
+      @if (showSummaryLink()) {
+        <a mat-stroked-button routerLink="/attendance" [queryParams]="{ tab: 'summary' }">{{ 'DASHBOARD.TODAY.DAILY_SUMMARY' | translate }}</a>
+      }
     </div>
 
   }

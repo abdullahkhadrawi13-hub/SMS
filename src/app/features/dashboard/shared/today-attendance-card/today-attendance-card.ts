@@ -59,6 +59,10 @@ export class TodayAttendanceCard {
 
   readonly data = input.required<TodayAttendance | null>();
 
+  // The "daily summary" button (off for the attendance officer, who may not
+  // read the summary).
+  readonly showSummaryLink = input(true);
+
   // The new numbers are on their way (the refresh button turns).
   readonly isRefreshing = input(false);
 
