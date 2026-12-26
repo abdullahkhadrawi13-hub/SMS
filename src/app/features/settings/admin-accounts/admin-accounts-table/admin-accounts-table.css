@@ -1,0 +1,25 @@
+/* The table is shared (styles/data-table.css). Only the name (not a link:
+   there is no details page) and the "You" tag are here. */
+
+.name {
+  overflow: hidden;
+
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.you {
+  flex: none;
+
+  padding-inline: var(--sp-2);
+
+  background: var(--raised);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 20px;
+}

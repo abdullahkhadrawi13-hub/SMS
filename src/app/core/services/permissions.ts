@@ -183,6 +183,12 @@ export class Permissions {
     () => this.isAdmin()
   );
 
+  // The accounts of the Admins and Assistant Principals
+  // (Settings → Admin accounts): Admin only (API Reference, section 3).
+  readonly canManageAdminAccounts = computed(
+    () => this.isAdmin()
+  );
+
   // Choose the attendance officer (Settings → Attendance officer): Admin only.
   readonly canManageAttendanceOfficer = computed(
     () => this.isAdmin()

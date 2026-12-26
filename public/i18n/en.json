@@ -2016,6 +2016,10 @@
         "TITLE": "Holidays & Special Days",
         "DESCRIPTION": "Holidays and make-up days of each term"
       },
+      "ADMIN_ACCOUNTS": {
+        "TITLE": "Admin Accounts",
+        "DESCRIPTION": "Add an admin or an assistant principal, and edit or deactivate their accounts"
+      },
       "ATTENDANCE_OFFICER": {
         "TITLE": "Attendance Officer",
         "DESCRIPTION": "Choose the teacher who records the daily attendance"
@@ -2368,6 +2372,97 @@
       "REQUIRED": "This field is required.",
       "DATE_REQUIRED": "Pick a date.",
       "END_BEFORE_START": "The end date must be after the start date."
+    }
+  },
+  "ADMIN_ACCOUNTS": {
+    "HEADER": {
+      "TITLE": "Admin Accounts",
+      "SUBTITLE": "Admins and assistant principals. Teachers, students and parents have their own pages.",
+      "BACK": "Settings",
+      "ADD": "Add account"
+    },
+    "TABLE": {
+      "NAME": "Name",
+      "ROLE": "Role",
+      "LOGIN_ID": "Login ID",
+      "PHONE": "Phone Number",
+      "YOU": "You",
+      "ACTIONS": "Actions",
+      "ACTIONS_FOR": "Actions for {{name}}",
+      "EDIT": "Edit",
+      "RESET_PASSWORD": "Reset password",
+      "ACTIVATE": "Activate",
+      "DEACTIVATE": "Deactivate"
+    },
+    "LOADING": "Loading accounts...",
+    "FORM": {
+      "ADD_TITLE": "Add account",
+      "ADD_SUBTITLE": "A new account for an admin or an assistant principal.",
+      "EDIT_TITLE": "Edit account",
+      "CLOSE": "Close",
+      "ROLE": {
+        "TITLE": "Role",
+        "HINT": "Cannot change after the account is created",
+        "ASSISTANT_PRINCIPAL_HINT": "Views every section, and records and edits attendance.",
+        "ADMIN_HINT": "Adds and edits everything, including these accounts."
+      },
+      "NAME": {
+        "TITLE": "Name",
+        "HINT": "Full four-part name, as in official documents",
+        "IN_ARABIC": "Name in Arabic",
+        "IN_ENGLISH": "Name in English",
+        "FIRST": "First name",
+        "FATHER": "Father's name",
+        "GRAND_FATHER": "Grandfather's name",
+        "FAMILY": "Family name"
+      },
+      "ACCOUNT": {
+        "TITLE": "Account",
+        "HINT": "Used to sign in",
+        "LOGIN_ID": "Login ID",
+        "LOGIN_ID_HELP": "At least 3 characters",
+        "TEMPORARY_PASSWORD": "Temporary password",
+        "PASSWORD_HELP": "Changed at first login",
+        "GENERATE": "Generate",
+        "GENERATE_LABEL": "Generate a temporary password",
+        "PHONE_NUMBER": "Phone number",
+        "PHONE_HELP": "10 digits",
+        "OWN_PASSWORD_NOTE": "The password isn't changed here. Change it from your account menu at the top of the page.",
+        "RESET_NOTE": "The password isn't changed here. To reset it: ⋮ in the list → Reset password."
+      },
+      "CANCEL": "Cancel",
+      "CREATE": "Add account",
+      "UPDATE": "Save changes",
+      "SAVING": "Saving…",
+      "LOADING": "Loading account…",
+      "ERRORS_COUNT": {
+        "ONE": "1 field needs fixing",
+        "TWO": "2 fields need fixing",
+        "FEW": "{{count}} fields need fixing",
+        "MANY": "{{count}} fields need fixing"
+      },
+      "DISCARD": {
+        "TITLE": "Discard changes?",
+        "MESSAGE": "What you entered hasn't been saved. If you close the window now, it will be lost.",
+        "CONFIRM": "Discard changes"
+      },
+      "ERROR": {
+        "LOAD_FAILED": "Failed to load the account. Please try again.",
+        "INVALID_ID": "Invalid account ID.",
+        "NOT_ADMIN_ACCOUNT": "This is not an admin or assistant principal account. Edit it on its own page."
+      },
+      "VALIDATION": {
+        "REQUIRED": "This field is required.",
+        "ARABIC_ONLY": "Arabic letters and spaces only.",
+        "ENGLISH_ONLY": "English letters and spaces only.",
+        "MIN_LENGTH": "At least 2 characters.",
+        "LOGIN_ID": "Login ID must contain at least 3 characters.",
+        "LOGIN_ID_TAKEN": "This username is already taken. Choose another one.",
+        "PASSWORD": "Password must contain at least 8 characters.",
+        "PHONE_NUMBER": "Phone number must contain exactly 10 digits.",
+        "DIGITS_ONLY": "Digits only.",
+        "ROLE": "Choose a role."
+      }
     }
   },
   "ATTENDANCE_OFFICER": {

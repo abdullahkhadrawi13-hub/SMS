@@ -73,6 +73,14 @@ export class SettingsPage {
     },
 
     {
+      title: 'SETTINGS.OPTIONS.ADMIN_ACCOUNTS.TITLE',
+      description: 'SETTINGS.OPTIONS.ADMIN_ACCOUNTS.DESCRIPTION',
+      icon: 'manage_accounts',
+      route: 'admin-accounts',
+      visible: this.permissions.canManageAdminAccounts
+    },
+
+    {
       title: 'SETTINGS.OPTIONS.ATTENDANCE_OFFICER.TITLE',
       description: 'SETTINGS.OPTIONS.ATTENDANCE_OFFICER.DESCRIPTION',
       icon: 'how_to_reg',
