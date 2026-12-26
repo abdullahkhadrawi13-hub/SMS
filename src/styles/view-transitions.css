@@ -154,13 +154,20 @@ html[data-vt="lang"]::view-transition-new(app-main) {
 
 
 /* ---------- signin / signout: the navy block (option B) ----------
-   The login page's navy panel and the sidebar are one block ("navy"):
-   it stays solid and changes size with nothing in it. Its content
-   fades out first; the sidebar links appear last.
-   On the phone the block is the navy top bar → the navy navbar. */
+   The login page's navy panel seems to shrink to the sidebar: it stays
+   solid, with nothing in it. Its content fades out first; the sidebar
+   links appear last.
+   Nothing changes size: the panel ("navy-panel") slides over the outer edge
+   of the screen until only the sidebar's width of it is left, over the
+   sidebar ("navy"), which waits in its place. On one plain colour this looks
+   the same as shrinking, but only `transform` moves, so it stays smooth
+   while the dashboard is being built. (Changing the width, as before, is
+   drawn by the busy main thread and stuttered. Changed 26 Dec 2026.)
+   On the phone the panel is the navy top bar: it slides up to the height
+   of the navy navbar. */
 
 html[data-vt^="sign"] .brand-panel {
-  view-transition-name: navy;
+  view-transition-name: navy-panel;
 }
 
 html[data-vt^="sign"] .brand-panel > .brand {
@@ -215,20 +222,44 @@ html[data-vt^="sign"] .main-area {
   }
 }
 
-/* only the new block is drawn, stretched to the size of the moment */
-html[data-vt^="sign"]::view-transition-group(navy) {
+/* where the panel stops: the part still on the screen is the sidebar
+   (computer, on the left in English and on the right in Arabic) or the
+   navbar (phone) */
+@keyframes vt-panel-to-left {
+  to { transform: translateX(calc(var(--sidebar-w) - 100%)); }
+}
+
+@keyframes vt-panel-to-right {
+  to { transform: translateX(calc(100% - var(--sidebar-w))); }
+}
+
+@keyframes vt-panel-to-top {
+  to { transform: translateY(calc(var(--topbar-h-phone) - 100%)); }
+}
+
+html[data-vt^="sign"][dir="ltr"] {
+  --vt-panel: vt-panel-to-left;
+}
+
+html[data-vt^="sign"][dir="rtl"] {
+  --vt-panel: vt-panel-to-right;
+}
+
+@media (max-width: 719.98px) {
+  html[data-vt^="sign"][dir] {
+    --vt-panel: vt-panel-to-top;
+  }
+}
+
+html[data-vt^="sign"]::view-transition-group(navy),
+html[data-vt^="sign"]::view-transition-group(navy-panel) {
   z-index: 1;
-  animation-timing-function: var(--ease-move);
 }
 
-html[data-vt^="sign"]::view-transition-old(navy) {
-  animation: none;
-  opacity: 0;
-}
-
+/* the sidebar's own navy: still, solid from the first moment to the last */
+html[data-vt^="sign"]::view-transition-old(navy),
 html[data-vt^="sign"]::view-transition-new(navy) {
   animation: none;
-  block-size: 100%;
 }
 
 html[data-vt^="sign"]::view-transition-group(side-content),
@@ -242,8 +273,8 @@ html[data-vt^="sign"]::view-transition-group(bar-user) {
 }
 
 /* signin (--dur-sign-in) */
-html[data-vt="signin"]::view-transition-group(navy) {
-  animation-duration: var(--dur-sign-in);
+html[data-vt="signin"]::view-transition-old(navy-panel) {
+  animation: var(--vt-panel) var(--dur-sign-in) var(--ease-move) both;
 }
 
 html[data-vt="signin"]::view-transition-old(panel-brand),
@@ -265,8 +296,8 @@ html[data-vt="signin"]::view-transition-new(bar-user) {
 }
 
 /* signout (--dur-sign-out, faster) */
-html[data-vt="signout"]::view-transition-group(navy) {
-  animation-duration: var(--dur-sign-out);
+html[data-vt="signout"]::view-transition-new(navy-panel) {
+  animation: var(--vt-panel) var(--dur-sign-out) var(--ease-move) reverse both;
 }
 
 html[data-vt="signout"]::view-transition-old(side-content),

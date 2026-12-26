@@ -1,15 +1,26 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
+import { ApiMessageService } from '../../../../core/services/api-message';
 import { DashboardService } from '../../../../core/services/dashboard';
 import { Language } from '../../../../core/services/language';
 import { NumbersStrip } from '../../../../shared/components/numbers-strip/numbers-strip';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
+import { ActionResult } from '../../../../shared/services/action-result';
+
+// Types only: they are gone after the build, so the form's code
+// is not in the dashboard's file (see openAddStudent).
+import type {
+  StudentFormResult,
+  StudentsForm
+} from '../../../students/students-form/students-form';
 
 import { TodayAttendanceCard } from '../../shared/today-attendance-card/today-attendance-card';
 import { AttentionCard } from '../../shared/attention-card/attention-card';
@@ -44,6 +55,10 @@ export class AdminDashboard implements OnInit {
 
   private readonly dashboardService = inject(DashboardService);
   private readonly language = inject(Language);
+  private readonly dialog = inject(MatDialog);
+  private readonly actionResult = inject(ActionResult);
+  private readonly apiMessageService = inject(ApiMessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly loader = dashboardLoader(() => this.dashboardService.getSchool());
 
@@ -57,7 +72,64 @@ export class AdminDashboard implements OnInit {
   });
 
 
+  // The form's code is on its way: a second click does not open it twice.
+  private isOpeningForm = false;
+
+
   ngOnInit(): void {
     this.loader.load();
+  }
+
+
+  // "Add student": the same form as the students page, over the dashboard.
+  // Its code is downloaded on the first click only (lazy, like the routes).
+  // Not in the URL here: "Back" closes it through DialogHistory, and asks
+  // "Discard changes?" first when something was typed.
+  async openAddStudent(): Promise<void> {
+
+    if (this.isOpeningForm) {
+      return;
+    }
+
+    this.isOpeningForm = true;
+
+    try {
+      const { StudentsForm } =
+        await import('../../../students/students-form/students-form');
+
+      // The user went to another page while it was downloading.
+      if (this.destroyRef.destroyed) {
+        return;
+      }
+
+      this.dialog
+        .open<StudentsForm, undefined, StudentFormResult>(StudentsForm, {
+          // The same size as on the students page (shared/utils/form-in-url.ts)
+          width: '880px',
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          panelClass: 'form-dialog'
+        })
+        .afterClosed()
+        .subscribe(result => {
+          // Saved: the message, and the new number of students.
+          if (result?.success) {
+            this.actionResult.show('success', result.message);
+            this.loader.refresh();
+          }
+        });
+
+    } catch (error) {
+      console.error('Failed to load the student form:', error);
+
+      // Not downloaded = no connection: the same message as a failed request.
+      this.actionResult.show(
+        'error',
+        this.apiMessageService.getErrorMessage(new HttpErrorResponse({ status: 0 }))
+      );
+
+    } finally {
+      this.isOpeningForm = false;
+    }
   }
 }
