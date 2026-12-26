@@ -116,6 +116,9 @@
         <label class="field-label" for="af-maxMark">{{ 'MY_CLASSES.ASSESSMENTS.FORM.MAX_MARK' | translate }}</label>
 
         <div class="field-box" [class.is-invalid]="isInvalid('maxMark')">
+          @if (maxMarkLocked) {
+            <mat-icon class="field-icon" aria-hidden="true">lock</mat-icon>
+          }
           <input
             id="af-maxMark"
             class="tabular"
@@ -143,18 +146,13 @@
           </div>
         } @else {
           <div class="field-help" id="af-maxMark-note">
-            {{ 'MY_CLASSES.ASSESSMENTS.FORM.MAX_MARK_HINT' | translate }}
+            {{ (maxMarkLocked
+              ? 'MY_CLASSES.ASSESSMENTS.FORM.MAX_MARK_LOCKED'
+              : 'MY_CLASSES.ASSESSMENTS.FORM.MAX_MARK_HINT') | translate }}
           </div>
         }
       </div>
 
-
-      @if (isEditMode) {
-        <div class="fd-note info">
-          <mat-icon aria-hidden="true">info</mat-icon>
-          <span>{{ 'MY_CLASSES.ASSESSMENTS.FORM.MAX_MARK_NOTE' | translate }}</span>
-        </div>
-      }
 
     </div>
 

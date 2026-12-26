@@ -38,6 +38,8 @@
       <!-- Current Officer -->
       <app-officer-current-card
         [officer]="officer()"
+        [disabled]="isSaving()"
+        (remove)="confirmRemove()"
       ></app-officer-current-card>
 
       <!-- Choose a new officer: title, search, number of results, list -->

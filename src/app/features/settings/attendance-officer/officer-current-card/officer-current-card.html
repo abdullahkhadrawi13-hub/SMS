@@ -44,6 +44,18 @@
           {{ 'ATTENDANCE_OFFICER.CURRENT.BADGE' | translate }}
         </span>
 
+        <!-- Leaves the school with no officer (the page asks first) -->
+        <button
+          mat-stroked-button
+          type="button"
+          class="officer-remove"
+          [disabled]="disabled()"
+          (click)="remove.emit()"
+        >
+          <mat-icon aria-hidden="true">person_remove</mat-icon>
+          {{ 'ATTENDANCE_OFFICER.CURRENT.REMOVE' | translate }}
+        </button>
+
       </div>
 
     }

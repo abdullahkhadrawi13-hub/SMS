@@ -453,6 +453,35 @@ function studentsRoutes(req, res) {
 
 
     // ===================================================
+    // Student status filter (PR #56): 0 to 3, else 400
+    // ===================================================
+
+    const studentStatus =
+      url.searchParams.get('studentStatus');
+
+    if (studentStatus !== null) {
+
+      if (!['0', '1', '2', '3'].includes(studentStatus)) {
+
+        sendJson(res, 400, {
+          success: false,
+          messageAr: 'وضع الطالب غير صالح',
+          messageEn: 'Invalid student status',
+          data: null
+        });
+
+        return true;
+      }
+
+      filteredStudents =
+        filteredStudents.filter(
+          student =>
+            student.studentStatus === Number(studentStatus)
+        );
+    }
+
+
+    // ===================================================
     // Pagination
     // ===================================================
 

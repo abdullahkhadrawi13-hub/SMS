@@ -277,6 +277,21 @@ async function handleSchoolSettings(req, res, pathname) {
   // Current user (from the token)
   // =====================================================
 
+  // GET /api/schoolsettings/school/public: no login (PR #56), the names only.
+  if (req.method === 'GET' && pathname === '/api/schoolsettings/school/public') {
+
+    const { schoolNameAr, schoolNameEn } = schoolSettings.school;
+
+    sendJson(res, 200, {
+      success: true,
+      messageAr: 'تم جلب اسم المدرسة بنجاح.',
+      messageEn: 'School name retrieved successfully.',
+      data: { schoolNameAr, schoolNameEn }
+    });
+
+    return;
+  }
+
   const currentUser = getCurrentUser(req);
 
   if (!currentUser) {
@@ -308,6 +323,28 @@ async function handleSchoolSettings(req, res, pathname) {
 
   if (!ALLOWED_ROLES.includes(currentUser.role)) {
     sendEmpty(res, 403);
+    return;
+  }
+
+
+  // DELETE /api/schoolsettings/attendance-officer (Admin, PR #58): always 200.
+  if (req.method === 'DELETE' && pathname === '/api/schoolsettings/attendance-officer') {
+
+    const hadOfficer = schoolSettings.attendanceOfficerTeacherId !== null;
+
+    schoolSettings.attendanceOfficerTeacherId = null;
+
+    sendJson(res, 200, {
+      success: true,
+      messageAr: hadOfficer
+        ? 'تم إلغاء تعيين مسؤول الحضور والغياب بنجاح.'
+        : 'لا يوجد مسؤول حضور وغياب معيّن حاليًا.',
+      messageEn: hadOfficer
+        ? 'Attendance officer removed successfully.'
+        : 'There is no attendance officer assigned.',
+      data: null
+    });
+
     return;
   }
 

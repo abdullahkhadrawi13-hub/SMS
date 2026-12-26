@@ -1,6 +1,8 @@
 import { WritableSignal, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 
+import { StudentStatus } from '../../core/models/student';
+
 // The state of a paged list in the URL: the search, the page, the number of
 // rows and the page's own filters. Used by the students, teachers and
 // parents lists.
@@ -38,10 +40,13 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 // The kinds of filter values that can be in the URL:
 //   'id'      a positive whole number (classId=3)
 //   'boolean' true or false (isActive=false)
-export type ListFilterKind = 'id' | 'boolean';
+//   'studentStatus' 0 to 3 (studentStatus=2, see StudentStatus)
+export type ListFilterKind = 'id' | 'boolean' | 'studentStatus';
 
 type ListFilterValue<K extends ListFilterKind> =
-  K extends 'id' ? number : boolean;
+  K extends 'id' ? number
+  : K extends 'studentStatus' ? StudentStatus
+  : boolean;
 
 // One signal per filter. undefined = the filter is off ("All").
 export type ListFilterSignals<T extends Record<string, ListFilterKind>> = {
@@ -67,6 +72,10 @@ function readFilter(kind: ListFilterKind, value: string | null): number | boolea
 
   if (kind === 'id') {
     return toPositiveNumber(value);
+  }
+
+  if (kind === 'studentStatus') {
+    return ['0', '1', '2', '3'].includes(value ?? '') ? Number(value) : undefined;
   }
 
   return value === 'true' ? true : value === 'false' ? false : undefined;

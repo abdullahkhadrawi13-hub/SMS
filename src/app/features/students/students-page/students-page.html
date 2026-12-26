@@ -54,6 +54,7 @@
             [classId]="classFilter() ?? null"
             [sectionId]="sectionFilter() ?? null"
             [isActive]="statusFilter() ?? null"
+            [studentStatus]="studentStatusFilter() ?? null"
             (filterChange)="onFilterChange($event)"
           ></app-students-filter>
         }

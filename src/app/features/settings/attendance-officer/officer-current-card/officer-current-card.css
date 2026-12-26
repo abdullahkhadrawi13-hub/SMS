@@ -204,4 +204,9 @@
     margin-inline-start: 52px;
   }
 
+  /* The button takes the card's width under them, 44px for touch. */
+  .officer-remove {
+    width: 100%;
+  }
+
 }
