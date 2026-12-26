@@ -2417,7 +2417,6 @@
         "FIXED_COMPONENT": "Fixed component of the subject plan",
         "TOTAL": "Total",
         "OUT_OF": "out of {{max}}",
-        "RESULT": "Status",
         "NO_ASSESSMENT": "No assessment yet",
         "AFTER_SAVE": "After saving"
       },
@@ -2658,7 +2657,8 @@
       "TITLE": "Students rolled over to {{term}}",
       "GRADES_CLOSED": "The grades of {{year}} are now closed for good.",
       "NO_GRADES_CLOSED": "No grades were closed in a same-year rollover.",
-      "COPIED": "Stayed in the same section",
+      "COPIED": "Moved",
+      "COPIED_TEXT": "to the same section in the new term",
       "PROMOTED": "Promoted",
       "REPEATED": "Repeated",
       "GRADUATED": "Graduated",

@@ -33,9 +33,7 @@
 .table-wrapper {
   /* The sticky columns (also in scroll-padding below) */
   --student-w: 230px;
-  --total-w: 88px;
-  --result-w: 152px;
-  --end-w: calc(var(--total-w) + var(--result-w));
+  --total-w: 144px;
 
   width: 100%;
 
@@ -46,14 +44,14 @@
 
   /* Moving to a mark with the keyboard: not under the header or the
      sticky columns */
-  scroll-padding: 80px calc(var(--end-w) + 4px) var(--sp-2) calc(var(--student-w) + 4px);
+  scroll-padding: 80px calc(var(--total-w) + 4px) var(--sp-2) calc(var(--student-w) + 4px);
 
   overflow: auto;
 }
 
 /* scroll-padding has no logical shorthand: student at the start */
 :host-context([dir='rtl']) .table-wrapper {
-  scroll-padding: 80px calc(var(--student-w) + 4px) var(--sp-2) calc(var(--end-w) + 4px);
+  scroll-padding: 80px calc(var(--student-w) + 4px) var(--sp-2) calc(var(--total-w) + 4px);
 }
 
 /* The header: two rows that stay at the top */
@@ -191,18 +189,16 @@
 
 
 /* ---------- Sticky columns ----------
-   The student at the start; the total and the result at the end. */
+   The student at the start, the total at the end. */
 
 .student-col,
-.total-col,
-.result-col {
+.total-col {
   position: sticky;
   z-index: 1;
 }
 
 .grades-table thead .student-col,
-.grades-table thead .total-col,
-.grades-table thead .result-col {
+.grades-table thead .total-col {
   z-index: 2;
 }
 
@@ -239,7 +235,7 @@
 }
 
 .grades-table .total-col {
-  inset-inline-end: var(--result-w);
+  inset-inline-end: 0;
 
   width: var(--total-w);
   min-width: var(--total-w);
@@ -297,11 +293,39 @@
   color: var(--bad-ink);
 }
 
-.grades-table .result-col {
-  inset-inline-end: 0;
+/* Under the total: below the passing mark, or missing marks. No taller than
+   the student's name and number, so every row keeps its height. */
+.total-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-  width: var(--result-w);
-  min-width: var(--result-w);
+  gap: 6px;
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.total-note::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.total-note.below {
+  color: var(--bad-ink);
+}
+
+.total-note.incomplete {
+  color: var(--warn-ink);
 }
 
 /* A student with unsaved marks: the total comes back after saving */
@@ -534,13 +558,13 @@
 
   .table-wrapper {
     --student-w: 200px;
-    --result-w: 136px;
+    --total-w: 136px;
   }
 
   .grades-table .component-head,
   .grades-table .assessment-head,
   .grades-table .mark-col,
-  .grades-table .result-col {
+  .grades-table .total-col {
     padding-inline: var(--sp-2);
   }
 
@@ -554,7 +578,7 @@
 
 /* ---------- Phone (under 720px) ----------
    grades-sheet-phone replaces the table. The table shows only while the
-   section has no assessment yet: names, total and result. */
+   section has no assessment yet: names and total. */
 
 @media (max-width: 719.98px) {
 
