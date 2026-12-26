@@ -64,9 +64,11 @@
   flex-shrink: 0;
 
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
 
-  gap: 10px;
+  gap: var(--sp-1) 10px;
 }
 
 .total {
@@ -88,6 +90,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.total strong.is-below {
+  color: var(--bad-ink);
+}
+
 .total small {
   color: var(--muted);
 
@@ -97,7 +103,7 @@
 
 /* The result: the same look as app-status-badge
    (6px corners, a dot in the text colour). */
-/* The result badge (passed / failed / incomplete) is shared with the
+/* The result badge (under the passing mark / missing marks) is shared with the
    grade sheet: styles.css ("Result badge"). */
 
 

@@ -1,0 +1,9 @@
+/* The results page: the header, the fields, the numbers and the card. */
+
+:host {
+  display: block;
+}
+
+.numbers {
+  margin-block-end: var(--sp-4);
+}

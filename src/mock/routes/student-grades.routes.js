@@ -965,6 +965,14 @@ function buildStudentSubject(student, term, plan) {
 }
 
 
+// The plain average of the subject totals, null while one is missing.
+function termAverage(subjectRows) {
+  return subjectRows.length > 0 && subjectRows.every(s => s.total !== null)
+    ? round2(subjectRows.reduce((sum, s) => sum + s.total, 0) / subjectRows.length)
+    : null;
+}
+
+
 function buildStudentTerm(student, term) {
 
   const year = academicYears.find(y => y.academicYearId === term.academicYearId);
@@ -978,6 +986,10 @@ function buildStudentTerm(student, term) {
       p.classId === student.classId
     )
     .sort((a, b) => a.subjectId - b.subjectId);
+
+  const subjectRows = status === 0
+    ? plans.map(plan => buildStudentSubject(student, term, plan))
+    : [];
 
   return {
     academicTermId: term.academicTermId,
@@ -998,9 +1010,8 @@ function buildStudentTerm(student, term) {
     areGradesClosed: term.areGradesClosed === true,
 
     // Not active in that term: the marks are kept, but not returned.
-    subjects: status === 0
-      ? plans.map(plan => buildStudentSubject(student, term, plan))
-      : []
+    termAverage: termAverage(subjectRows),
+    subjects: subjectRows
   };
 }
 
@@ -1480,4 +1491,10 @@ module.exports = studentGradesRoutes;
 module.exports.getAssignmentSheet = assignment => {
   seedOnce();
   return buildSheet(assignment);
+};
+
+// Used by the section results (routes/results.routes.js).
+module.exports.getStudentTerm = (student, term) => {
+  seedOnce();
+  return buildStudentTerm(student, term);
 };

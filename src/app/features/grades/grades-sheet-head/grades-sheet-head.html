@@ -37,13 +37,8 @@
   </div>
 
   <div class="counter">
-    <dt>{{ 'GRADES.SHEET.COUNTERS.PASSED' | translate }}</dt>
-    <dd class="tabular">{{ counts().passed }}</dd>
-  </div>
-
-  <div class="counter">
-    <dt>{{ 'GRADES.SHEET.COUNTERS.FAILED' | translate }}</dt>
-    <dd class="tabular" [class.is-bad]="counts().failed > 0">{{ counts().failed }}</dd>
+    <dt>{{ 'GRADES.SHEET.COUNTERS.BELOW' | translate }}</dt>
+    <dd class="tabular" [class.is-bad]="counts().below > 0">{{ counts().below }}</dd>
   </div>
 
   <div class="counter">

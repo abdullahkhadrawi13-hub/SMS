@@ -1,0 +1,49 @@
+<ul class="students">
+  @for (row of rows(); track row.studentId) {
+    <li>
+
+      <button
+        type="button"
+        class="student"
+        [attr.aria-expanded]="openId() === row.studentId"
+        (click)="toggle(row.studentId)"
+      >
+        <span class="text">
+          <span class="name">{{ row.name }}</span>
+
+          @if (row.below.length > 0) {
+            <span class="line is-bad">{{ 'RESULTS.BELOW_IN' | translate: { subjects: names(row.below) } }}</span>
+          }
+          @if (row.missing.length > 0) {
+            <span class="line">{{ 'RESULTS.MISSING_IN' | translate: { subjects: names(row.missing) } }}</span>
+          }
+          @if (row.below.length === 0 && row.missing.length === 0) {
+            <span class="line tabular">{{ row.studentNumber }}</span>
+          }
+        </span>
+
+        @if (showAverage()) {
+          <span class="average tabular" [class.is-missing]="!row.average">{{ row.average || '—' }}</span>
+        }
+
+        <mat-icon aria-hidden="true">{{ openId() === row.studentId ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+
+      @if (openId() === row.studentId) {
+        <dl>
+          @for (column of columns(); track column.subjectId; let i = $index) {
+            <div>
+              <dt>{{ column.name }}</dt>
+              <dd
+                class="tabular"
+                [class.is-below]="row.cells[i].isBelow"
+                [class.is-missing]="!row.cells[i].text"
+              >{{ row.cells[i].text || '—' }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+    </li>
+  }
+</ul>

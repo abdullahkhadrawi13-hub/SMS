@@ -50,18 +50,19 @@
         <div class="head-total">
 
           <span class="total">
-            <strong>{{ card.total || '—' }}</strong>
+            <strong [class.is-below]="card.result === 'below'">{{ card.total || '—' }}</strong>
             <small>{{ 'STUDENT_GRADES.CARD.OUT_OF_100' | translate }}</small>
           </span>
 
-          <span
-            class="result-badge"
-            [class.passed]="card.result === 'passed'"
-            [class.failed]="card.result === 'failed'"
-            [class.incomplete]="card.result === 'incomplete'"
-          >
-            {{ resultKeys[card.result] | translate }}
-          </span>
+          @if (card.result !== 'ok') {
+            <span
+              class="result-badge"
+              [class.below]="card.result === 'below'"
+              [class.incomplete]="card.result === 'incomplete'"
+            >
+              {{ resultKeys[card.result] | translate }}
+            </span>
+          }
 
         </div>
 

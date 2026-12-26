@@ -122,10 +122,11 @@ export interface PhoneSheetRow {
   hasHistory: boolean;
   edited: boolean;
 
-  // Saved total ('' = none yet) and result.
+  // Saved total ('' = none yet) and its state (see SubjectResult in
+  // student-grades/student-grades.ts). ok: nothing is written.
   // changed: the student has unsaved marks, so they come back after saving.
   total: string;
-  result: 'passed' | 'failed' | 'incomplete';
+  result: 'ok' | 'below' | 'incomplete';
   resultKey: string;
   changed: boolean;
 }
@@ -134,8 +135,7 @@ export interface PhoneSheetRow {
 // The counters above the sheet (from the saved results of the backend).
 export interface GradesSheetCounts {
   total: number;
-  passed: number;
-  failed: number;
+  below: number;   // a total under the passing mark
   incomplete: number;
 }
 

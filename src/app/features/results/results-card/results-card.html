@@ -1,0 +1,108 @@
+<section class="card" aria-labelledby="results-title">
+
+  <div class="head">
+    <div class="head-text">
+      <h2 id="results-title">
+        {{ 'STUDENT_GRADES.CLASS_SECTION' | translate: {
+          class: isArabic() ? results().classNameAr : results().classNameEn,
+          section: isArabic() ? results().sectionAr : results().sectionEn
+        } }}
+      </h2>
+      <p>
+        {{ pluralKey('RESULTS.STUDENTS_COUNT', results().students.length) | translate: { count: results().students.length } }}
+        ·
+        {{ pluralKey('RESULTS.SUBJECTS_COUNT', columns().length) | translate: { count: columns().length } }}
+      </p>
+    </div>
+
+    <app-status-badge [tone]="results().areGradesClosed ? 'neutral' : 'ok'">
+      {{ (results().areGradesClosed ? 'DASHBOARD.TERM.GRADES_CLOSED' : 'DASHBOARD.TERM.GRADES_OPEN') | translate }}
+    </app-status-badge>
+  </div>
+
+
+  @if (columns().length === 0 || results().students.length === 0) {
+
+    <app-state-card
+      type="empty"
+      size="compact"
+      [framed]="false"
+      [icon]="columns().length === 0 ? 'menu_book' : 'groups'"
+      [message]="(columns().length === 0 ? 'RESULTS.EMPTY.NO_SUBJECTS' : 'RESULTS.EMPTY.NO_STUDENTS') | translate"
+    />
+
+  } @else {
+
+    <div class="tools" role="group" [attr.aria-label]="'RESULTS.FILTER.ARIA' | translate">
+      @for (item of filters(); track item.value) {
+        <button
+          type="button"
+          class="filter"
+          [attr.aria-pressed]="filter() === item.value"
+          (click)="filter.set(item.value)"
+        >
+          {{ item.labelKey | translate }}
+          <span class="tabular">({{ item.count }})</span>
+        </button>
+      }
+
+      <!-- On the computer the order is in the head of the table -->
+      @if (isNarrow() && showAverage()) {
+        <button type="button" class="filter" [attr.aria-pressed]="sort() === 'average'" (click)="toggleSort()">
+          {{ 'RESULTS.SORT.HIGHEST' | translate }}
+        </button>
+      }
+    </div>
+
+    @if (withoutTeacher() && showAverage()) {
+      <p class="note">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        <span>
+          {{ 'RESULTS.NO_TEACHER_NOTE' | translate: { subjects: withoutTeacher() } }}
+          @if (isAdmin()) {
+            <a
+              routerLink="/subjects"
+              [queryParams]="{ tab: 'assignments', termId: results().academicTermId, classId: results().classId }"
+            >{{ 'RESULTS.ASSIGN_TEACHER' | translate }}</a>
+          }
+        </span>
+      </p>
+    }
+
+    @if (rows().length === 0) {
+
+      <app-state-card
+        type="empty"
+        size="compact"
+        icon="search_off"
+        [framed]="false"
+        [message]="'RESULTS.EMPTY.NO_MATCH' | translate"
+      />
+
+    } @else if (isNarrow()) {
+
+      <app-results-list [columns]="columns()" [rows]="rows()" [showAverage]="showAverage()" />
+
+    } @else {
+
+      <app-results-table
+        [columns]="columns()"
+        [rows]="rows()"
+        [showAverage]="showAverage()"
+        [sectionAverage]="sectionAverage()"
+        [sort]="sort()"
+        (sortToggle)="toggleSort()"
+      />
+
+    }
+
+    <!-- What the red and the dash mean -->
+    <p class="legend">
+      <span><i class="swatch" aria-hidden="true"></i>{{ 'RESULTS.LEGEND.BELOW' | translate }}</span>
+      <span><span aria-hidden="true">—</span> {{ 'RESULTS.LEGEND.MISSING' | translate }}</span>
+      <span>{{ 'RESULTS.LEGEND.YEAR' | translate }}</span>
+    </p>
+
+  }
+
+</section>

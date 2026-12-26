@@ -1,0 +1,106 @@
+<!-- The shared field look of src/styles/fields.css -->
+@if (mode() === 'teacher') {
+
+  @if (teacherSections().length > 0) {
+    <div class="fields is-teacher">
+      <div class="field">
+        <label class="field-label" for="results-my-section">{{ 'GRADES.SELECTOR.SECTION' | translate }}</label>
+
+        <div class="field-box is-select">
+          <select id="results-my-section" (change)="onTeacherSelect($any($event.target).value)">
+
+            <option value="" disabled [selected]="sectionId() === null">
+              {{ 'GRADES.SELECTOR.SECTION_PLACEHOLDER' | translate }}
+            </option>
+
+            @for (option of teacherSections(); track option.key) {
+              <option [value]="option.key" [selected]="option.key === teacherKey()">{{ option.label }}</option>
+            }
+
+          </select>
+          <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+        </div>
+      </div>
+    </div>
+  }
+
+} @else {
+
+  <div class="fields">
+
+    <!-- Term: the current one by default; a closed term says so -->
+    <div class="field">
+      <label class="field-label" for="results-term">{{ 'GRADES.SELECTOR.TERM' | translate }}</label>
+
+      <div class="field-box is-select">
+        <select id="results-term" (change)="termChange.emit(+$any($event.target).value)">
+          @for (term of terms(); track term.academicTermId) {
+            <option [value]="term.academicTermId" [selected]="term.academicTermId === termId()">
+              {{ termLabel(term) }}
+              @if (term.isCurrent) { {{ 'GRADES.SELECTOR.CURRENT_SUFFIX' | translate }} }
+              @if (term.areGradesClosed) { {{ 'GRADES.SELECTOR.CLOSED_SUFFIX' | translate }} }
+            </option>
+          }
+        </select>
+        <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+
+    <!-- Class (active only) -->
+    <div class="field">
+      <label class="field-label" for="results-class">{{ 'GRADES.SELECTOR.CLASS' | translate }}</label>
+
+      <div class="field-box is-select">
+        <select id="results-class" (change)="classChange.emit(+$any($event.target).value)">
+
+          <option value="" disabled [selected]="classId() === null">
+            {{ 'GRADES.SELECTOR.CLASS_PLACEHOLDER' | translate }}
+          </option>
+
+          @for (item of classes(); track item.schoolClassId) {
+            <option [value]="item.schoolClassId" [selected]="item.schoolClassId === classId()">
+              {{ isArabic() ? item.classNameAr : item.classNameEn }}
+            </option>
+          }
+
+        </select>
+        <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+
+    <!-- Section (disabled until a class is chosen; its text says why) -->
+    <div class="field">
+      <label class="field-label" for="results-section">{{ 'GRADES.SELECTOR.SECTION' | translate }}</label>
+
+      <div class="field-box is-select">
+        <select
+          id="results-section"
+          [disabled]="classId() === null || sectionsLoading()"
+          (change)="sectionChange.emit(+$any($event.target).value)"
+        >
+
+          <option value="" disabled [selected]="sectionId() === null">
+            {{ (classId() === null
+              ? 'GRADES.SELECTOR.SECTION_NEEDS_CLASS'
+              : 'GRADES.SELECTOR.SECTION_PLACEHOLDER') | translate }}
+          </option>
+
+          @for (item of sections(); track item.sectionId) {
+            <option [value]="item.sectionId" [selected]="item.sectionId === sectionId()">
+              {{ isArabic() ? item.sectionAr : item.sectionEn }}
+            </option>
+          }
+
+        </select>
+
+        @if (sectionsLoading()) {
+          <mat-spinner class="field-spinner" diameter="16" aria-hidden="true" />
+        } @else {
+          <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+        }
+      </div>
+    </div>
+
+  </div>
+
+}

@@ -136,13 +136,14 @@ export const SIDEBAR_MENU: MenuItem[] = [
     group: 'academic'
   },
 
+  // The totals of a section. Student and Parent: their term average is
+  // above the marks in /grades.
   {
     label: 'SIDEBAR.RESULTS',
     icon: 'assessment',
     route: '/results',
-    roles: [Admin, AssistantPrincipal, Teacher, Student, Parent],
-    group: 'academic',
-    comingSoon: true
+    roles: [Admin, AssistantPrincipal, Teacher],
+    group: 'academic'
   },
 
   {

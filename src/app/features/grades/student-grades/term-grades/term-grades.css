@@ -98,8 +98,23 @@
   color: var(--bad-ink);
 }
 
-.stat dd.is-warn {
-  color: var(--warn-ink);
+.stat dd.is-empty {
+  color: var(--faint);
+
+  font-weight: 400;
+}
+
+.stat dd small {
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+  font-weight: 400;
+}
+
+/* The term average leads */
+.stat.lead dd {
+  font-size: var(--fs-28);
+  line-height: 1.115;
 }
 
 
@@ -246,8 +261,10 @@
     border-block-start: 1px solid var(--rule);
   }
 
-  .stat dd {
+  .stat dd,
+  .stat.lead dd {
     font-size: var(--fs-20);
+    line-height: 1.3;
   }
 
   .chips {

@@ -186,6 +186,20 @@ export const routes: Routes = [
       },
 
 
+      // النتائج: مجاميع شعبة في فصل (API Reference, section 10).
+      // الطالب وولي الأمر: معدل الفصل فوق العلامات في /grades.
+      {
+        path: 'results',
+        loadChildren: () =>
+          import('./features/results/results.routes')
+            .then(m => m.RESULTS_ROUTES),
+        canActivate: [roleGuard],
+        data: {
+          roles: [UserRole.Admin, UserRole.AssistantPrincipal, UserRole.Teacher]
+        }
+      },
+
+
       {
         path: 'settings',
         loadChildren: () =>
