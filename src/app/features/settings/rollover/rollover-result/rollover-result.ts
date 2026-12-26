@@ -72,7 +72,7 @@ export class RolloverResult {
     const result = this.result();
 
     const tiles: ResultTile[] = [
-      { labelKey: 'ROLLOVER.RESULT.COPIED',         textKey: 'ROLLOVER.CONFIRM.COPY_TEXT',           count: result.copied,        tone: 'ok' },
+      { labelKey: 'ROLLOVER.RESULT.COPIED',         textKey: 'ROLLOVER.RESULT.COPIED_TEXT',          count: result.copied,        tone: 'ok' },
       { labelKey: 'ROLLOVER.RESULT.PROMOTED',       textKey: 'ROLLOVER.CONFIRM.PROMOTE_TEXT',        count: result.promoted,      tone: 'ok' },
       { labelKey: 'ROLLOVER.RESULT.REPEATED',       textKey: 'ROLLOVER.CONFIRM.REPEAT_TEXT',         count: result.repeated,      tone: 'bad' },
       { labelKey: 'ROLLOVER.RESULT.GRADUATED',      textKey: 'ROLLOVER.CONFIRM.GRADUATE_TEXT',       count: result.graduated,     tone: 'gold' },

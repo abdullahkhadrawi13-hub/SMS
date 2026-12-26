@@ -94,8 +94,8 @@
     } @else {
 
       <!-- Marks table: scrolls sideways inside the card when the assessments
-           do not fit. The student stays at the start, the total and the
-           result at the end, and the header at the top. -->
+           do not fit. The student stays at the start, the total at the end,
+           and the header at the top. -->
       <div class="table-wrapper">
 
         <table class="grades-table">
@@ -135,10 +135,6 @@
               <th class="total-col" rowspan="2" scope="col">
                 {{ 'GRADES.SHEET.TABLE.TOTAL' | translate }}
                 <span class="sub">{{ 'GRADES.SHEET.TABLE.OUT_OF' | translate: { max: 100 } }}</span>
-              </th>
-
-              <th class="result-col" rowspan="2" scope="col">
-                {{ 'GRADES.SHEET.TABLE.RESULT' | translate }}
               </th>
 
             </tr>
@@ -286,15 +282,16 @@
                   } @else {
                     <span class="missing">—</span>
                   }
-                </td>
 
-                <!-- Under the passing mark, or missing marks. Never "passed" or
-                     "failed": that is decided for the whole year. -->
-                <td class="result-col">
-                  @if (row.student.isPassed === false) {
-                    <span class="result-badge below">{{ 'GRADES.SHEET.RESULT.BELOW' | translate }}</span>
-                  } @else if (row.student.isPassed === null) {
-                    <span class="result-badge incomplete">{{ 'GRADES.SHEET.RESULT.INCOMPLETE' | translate }}</span>
+                  <!-- Under the number: below the passing mark, or missing
+                       marks. Never "passed" or "failed": that is decided for
+                       the whole year. Unsaved marks: it comes with the total. -->
+                  @if (!hasChanges(row)) {
+                    @if (row.student.isPassed === false) {
+                      <span class="total-note below">{{ 'GRADES.SHEET.RESULT.BELOW' | translate }}</span>
+                    } @else if (row.student.isPassed === null) {
+                      <span class="total-note incomplete">{{ 'GRADES.SHEET.RESULT.INCOMPLETE' | translate }}</span>
+                    }
                   }
                 </td>
 

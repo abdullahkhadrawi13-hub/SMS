@@ -354,7 +354,9 @@ html {
   pointer-events: none;
 }
 
-.fd-submit .fd-hidden {
+/* .mat-icon in the selector: Material's own rule for a button's icon
+   (.mat-mdc-unelevated-button > .mat-icon) would win without it */
+.fd-submit .mat-icon.fd-hidden {
   display: none;
 }
 
