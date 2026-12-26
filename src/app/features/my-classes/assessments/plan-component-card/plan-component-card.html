@@ -70,14 +70,21 @@
                 <span>{{ 'MY_CLASSES.ASSESSMENTS.CARD.EDIT' | translate }}</span>
               </button>
 
+              <!-- With marks the backend refuses it: disabled, and says why -->
               <button
                 mat-menu-item
                 type="button"
                 class="danger-item"
+                [disabled]="assessment.hasGrades"
                 (click)="deleteAssessment.emit(assessment)"
               >
                 <mat-icon>delete</mat-icon>
-                <span>{{ 'MY_CLASSES.ASSESSMENTS.CARD.DELETE' | translate }}</span>
+                <span>
+                  {{ 'MY_CLASSES.ASSESSMENTS.CARD.DELETE' | translate }}
+                  @if (assessment.hasGrades) {
+                    <small class="delete-reason">{{ 'MY_CLASSES.ASSESSMENTS.CARD.HAS_GRADES' | translate }}</small>
+                  }
+                </span>
               </button>
 
             </mat-menu>

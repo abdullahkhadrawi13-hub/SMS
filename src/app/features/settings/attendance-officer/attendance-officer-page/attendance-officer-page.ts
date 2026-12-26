@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { PageEvent } from '@angular/material/paginator';
 
@@ -14,6 +15,10 @@ import { SchoolSettingsService } from '../../../../core/services/school-settings
 import { TeachersService } from '../../../../core/services/teachers';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { ActionResult } from '../../../../shared/services/action-result';
+import {
+  ConfirmDialog,
+  ConfirmDialogData,
+} from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { SaveBar } from '../../../../shared/components/save-bar/save-bar';
 
 import { OfficerCurrentCard } from '../officer-current-card/officer-current-card';
@@ -69,6 +74,9 @@ export class AttendanceOfficerPage {
 
   // Shows the success / error result dialog after saving.
   private readonly actionResult = inject(ActionResult);
+
+  // Opens "Remove the attendance officer?".
+  private readonly dialog = inject(MatDialog);
 
   // The language of the page (names in Arabic or English).
   private readonly language = inject(Language);
@@ -450,6 +458,75 @@ export class AttendanceOfficerPage {
         error: (error: HttpErrorResponse) => {
 
           console.error('Failed to set the attendance officer:', error);
+
+          this.isSaving.set(false);
+
+          this.actionResult.show(
+            'error',
+            this.apiMessageService.getErrorMessage(error)
+          );
+        },
+      });
+  }
+
+
+  // "Remove the attendance officer?" first.
+  confirmRemove(): void {
+
+    const officer = this.officer();
+
+    if (!officer || this.isSaving()) {
+      return;
+    }
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        data: {
+          icon: 'person_remove',
+          titleKey: 'ATTENDANCE_OFFICER.REMOVE.TITLE',
+          messageKey: 'ATTENDANCE_OFFICER.REMOVE.MESSAGE',
+          messageParams: { name: getFullName(officer, this.language.currentDirection() === 'rtl') },
+          confirmKey: 'ATTENDANCE_OFFICER.REMOVE.CONFIRM',
+          tone: 'danger',
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.removeOfficer();
+        }
+      });
+  }
+
+
+  // DELETE /api/schoolsettings/attendance-officer
+  private removeOfficer(): void {
+
+    this.isSaving.set(true);
+
+    this.schoolSettingsService
+      .removeAttendanceOfficer()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+
+          this.isSaving.set(false);
+
+          if (response.success) {
+            this.officer.set(null);
+          }
+
+          this.actionResult.show(
+            response.success ? 'success' : 'error',
+            this.apiMessageService.getMessage(response)
+          );
+        },
+
+        error: (error: HttpErrorResponse) => {
+
+          console.error('Failed to remove the attendance officer:', error);
 
           this.isSaving.set(false);
 

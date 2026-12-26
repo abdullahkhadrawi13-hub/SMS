@@ -7,6 +7,7 @@ import {
   PromotionSettings,
   SaveSchoolInfoRequest,
   SchoolInfo,
+  SchoolNames,
 } from '../models/school-settings';
 import { environment } from '../../../environments/environment';
 
@@ -37,6 +38,22 @@ export class SchoolSettingsService {
     return this.http.put<ApiResponse<number | null>>(
       `${this.apiUrl}/attendance-officer/${teacherId}`,
       null
+    );
+  }
+
+  // DELETE /api/schoolsettings/attendance-officer (Admin, PR #58)
+  // Removes the officer. Always 200 (also when none is assigned); data is null.
+  removeAttendanceOfficer(): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(
+      `${this.apiUrl}/attendance-officer`
+    );
+  }
+
+  // GET /api/schoolsettings/school/public (no login, PR #56)
+  // Only the two names, for the login page.
+  getPublicSchoolNames(): Observable<ApiResponse<SchoolNames>> {
+    return this.http.get<ApiResponse<SchoolNames>>(
+      `${this.apiUrl}/school/public`
     );
   }
 

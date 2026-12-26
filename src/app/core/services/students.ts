@@ -8,6 +8,7 @@ import { PagedResult } from '../models/paged-result';
 import {
   Student,
   StudentRequest,
+  StudentStatus,
   CreateStudentRequest
 } from '../models/student';
 import { environment } from '../../../environments/environment';
@@ -29,7 +30,8 @@ export class Students {
     search?: string,
     classId?: number,
     sectionId?: number,
-    isActive?: boolean
+    isActive?: boolean,
+    studentStatus?: StudentStatus
   ): Observable<ApiResponse<PagedResult<Student>>> {
 
     let params = new HttpParams()
@@ -50,6 +52,11 @@ export class Students {
 
     if (isActive !== undefined) {
       params = params.set('isActive', isActive);
+    }
+
+    // The student's status at the school (PR #56), not the account.
+    if (studentStatus !== undefined) {
+      params = params.set('studentStatus', studentStatus);
     }
 
     return this.http.get<ApiResponse<PagedResult<Student>>>(

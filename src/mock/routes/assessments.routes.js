@@ -271,7 +271,9 @@ function toDto(assessment) {
     nameAr: assessment.nameAr,
     nameEn: assessment.nameEn,
     maxMark: assessment.maxMark,
-    order: assessment.order
+    order: assessment.order,
+
+    hasGrades: hasMarks(assessment)
   };
 }
 

@@ -111,7 +111,8 @@ export class StudentsPage {
   readonly list = listUrlState({
     classId: 'id',
     sectionId: 'id',
-    isActive: 'boolean'
+    isActive: 'boolean',
+    studentStatus: 'studentStatus'
   });
 
   readonly pageNumber = this.list.pageNumber;
@@ -125,6 +126,8 @@ export class StudentsPage {
   readonly sectionFilter = this.list.filters.sectionId;
 
   readonly statusFilter = this.list.filters.isActive;
+
+  readonly studentStatusFilter = this.list.filters.studentStatus;
 
   readonly isLoading =
     signal(false);
@@ -167,7 +170,7 @@ export class StudentsPage {
   // true when the screen is narrower than 720px (same as the layout).
   readonly isPhone = signal(this.breakpoints.isMatched(PHONE_QUERY));
 
-  // The "Filter" button on the phone opens or closes the three lists.
+  // The "Filter" button on the phone opens or closes the lists.
   readonly filtersOpen = signal(false);
 
   // How many filters are on (the number on the phone's "Filter" button).
@@ -276,7 +279,8 @@ export class StudentsPage {
         this.search(),
         this.classFilter(),
         this.sectionFilter(),
-        this.statusFilter()
+        this.statusFilter(),
+        this.studentStatusFilter()
       )
       .pipe(
         takeUntilDestroyed(this.destroyRef)
@@ -437,6 +441,7 @@ export class StudentsPage {
     this.classFilter.set(values.classId ?? undefined);
     this.sectionFilter.set(values.sectionId ?? undefined);
     this.statusFilter.set(values.isActive ?? undefined);
+    this.studentStatusFilter.set(values.studentStatus ?? undefined);
 
     this.pageNumber.set(1);
 
@@ -445,7 +450,7 @@ export class StudentsPage {
   }
 
 
-  // "Clear filters" next to the number of results: the three lists back
+  // "Clear filters" next to the number of results: the lists back
   // to "All". The search text stays (it has its own ✕).
   clearFilters(): void {
 

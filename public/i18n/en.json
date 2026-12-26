@@ -604,8 +604,10 @@
     "ALL_SECTIONS": "Section: All",
     "PICK_CLASS_FIRST": "Section: choose a class first",
     "ALL_ACCOUNTS": "Account: All",
+    "ALL_STUDENT_STATUSES": "Student: All",
     "SECTION_OPTION": "Section: {{name}}",
     "ACCOUNT_OPTION": "Account: {{name}}",
+    "STUDENT_STATUS_OPTION": "Student: {{name}}",
     "CLEAR_FILTERS": "Clear filters",
     "TOGGLE": "Filter"
   },
@@ -1729,6 +1731,7 @@
         "ADD": "Add assessment",
         "EDIT": "Edit",
         "DELETE": "Delete",
+        "HAS_GRADES": "It has marks",
         "ACTIONS": "{{name}} actions",
         "EMPTY_OPEN": "No assessments yet. Students' totals stay incomplete until you add at least one.",
         "EMPTY_FIXED": "This component has no assessment.",
@@ -1746,7 +1749,7 @@
         "MAX_MARK": "Max mark",
         "MAX_MARK_HINT": "The component averages the percentages of its assessments, so they don't need the same max mark.",
         "MAX_MARK_ERROR": "Must be above 0 and up to {{max}}",
-        "MAX_MARK_NOTE": "If the assessment has marks, its max mark can't be changed.",
+        "MAX_MARK_LOCKED": "It can't be changed because the assessment has marks.",
         "REQUIRED": "This field is required",
         "ARABIC_ONLY": "Arabic letters, numbers and spaces only",
         "ENGLISH_ONLY": "English letters, numbers and spaces only",
@@ -1759,7 +1762,7 @@
       },
       "DELETE": {
         "TITLE": "Delete the assessment?",
-        "MESSAGE": "\"{{name}}\" will be deleted permanently. An assessment with marks can't be deleted.",
+        "MESSAGE": "“{{name}}” will be deleted permanently.",
         "CONFIRM": "Delete"
       }
     }
@@ -2319,9 +2322,15 @@
     "CURRENT": {
       "TITLE": "Current officer",
       "BADGE": "Attendance officer",
+      "REMOVE": "Remove officer",
       "EMPTY_TITLE": "No attendance officer yet",
       "EMPTY_TEXT": "Search for a teacher below, choose one, then press “Set as officer”.",
       "NOTE": "The attendance officer records today's attendance only, and sees today's absent students with their parents' phone numbers. The Admin and the Assistant Principal can always record and edit attendance."
+    },
+    "REMOVE": {
+      "TITLE": "Remove the attendance officer?",
+      "MESSAGE": "{{name}} will no longer be able to record attendance. The Admin and the Assistant Principal record it until you set a new officer.",
+      "CONFIRM": "Remove officer"
     },
     "LIST": {
       "TITLE": "Choose a new officer",

@@ -37,6 +37,27 @@
   }
 </select>
 
+<!-- Student status: regular / withdrawn / graduated / transferred.
+     Not for the teacher: his students are enrolled in the current term. -->
+@if (!isTeacher) {
+  <select
+    class="filter-select"
+    [class.is-active]="studentStatus() !== null"
+    [attr.aria-label]="'SHARED.STUDENT_STATUS.TITLE' | translate"
+    (change)="onStudentStatusChange($any($event.target).value)"
+  >
+    <option value="" [selected]="studentStatus() === null">
+      {{ 'STUDENT_FILTER.ALL_STUDENT_STATUSES' | translate }}
+    </option>
+
+    @for (s of studentStatuses; track s.value) {
+      <option [value]="s.value" [selected]="s.value === studentStatus()">
+        {{ 'STUDENT_FILTER.STUDENT_STATUS_OPTION' | translate: { name: (s.labelKey | translate) } }}
+      </option>
+    }
+  </select>
+}
+
 <!-- Account status (independent of class and section) -->
 <select
   class="filter-select"

@@ -30,6 +30,10 @@ export interface SchoolInfo {
   weeklyDaysOff: number[];
 }
 
+// The two names alone: GET /api/schoolsettings/school/public (no login).
+// "" until the Admin saves the school information.
+export type SchoolNames = Pick<SchoolInfo, 'schoolNameAr' | 'schoolNameEn'>;
+
 // What PUT /api/schoolsettings/school sends: every field, every time.
 // The same shape as SchoolInfo. An empty phone is sent as null, not ""
 // ("" is not a phone number: 400 "Invalid phone number.").

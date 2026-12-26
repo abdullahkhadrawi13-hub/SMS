@@ -48,6 +48,10 @@ export interface Assessment {
   maxMark: number;
 
   order: number;
+
+  // true = at least one student has a mark (PR #56): the max mark cannot
+  // change and the assessment cannot be deleted.
+  hasGrades: boolean;
 }
 
 

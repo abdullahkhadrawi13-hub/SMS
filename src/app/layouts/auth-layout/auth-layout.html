@@ -1,4 +1,4 @@
-<div class="auth-page">
+<div class="auth-page" [class.has-school]="isLoadingName() || schoolName()">
 
   <!-- اللوحة الكحلية: نفس مكان الشريط الجانبي بعد الدخول -->
   <aside class="brand-panel">
@@ -28,9 +28,16 @@
 
     <div class="brand-main">
 
-      <p class="brand-title">
-        {{ 'AUTH.HEADLINE' | translate }}
-      </p>
+      <!-- The school's name (Settings → School information), the largest text
+           of the page; on the phone it is alone in the navy band.
+           No name: the general headline, on the computer only. -->
+      @if (schoolName(); as name) {
+        <p class="brand-title is-school"><bdi>{{ name }}</bdi></p>
+      } @else {
+        <p class="brand-title" [class.is-loading]="isLoadingName()">
+          {{ 'AUTH.HEADLINE' | translate }}
+        </p>
+      }
 
       <p class="brand-description">
         {{ 'AUTH.DESCRIPTION' | translate }}
@@ -75,6 +82,14 @@
       </div>
 
     </div>
+
+    <!-- The phone, with a school's name: the system signs at the end of the
+         page, so its logo is not read as the school's logo. -->
+    <p class="system-mark">
+      <img src="/images/noesis-mark.svg" alt="" width="20" height="20">
+      <strong>{{ 'SIDEBAR.BRAND_NAME' | translate }}</strong>
+      <bdi>{{ 'SIDEBAR.BRAND_SUBTITLE' | translate }}</bdi>
+    </p>
 
   </main>
 

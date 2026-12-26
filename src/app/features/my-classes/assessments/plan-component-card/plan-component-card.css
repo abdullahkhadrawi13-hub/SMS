@@ -162,6 +162,14 @@
   color: var(--bad-ink);
 }
 
+/* Why "Delete" is disabled, under the word */
+.delete-reason {
+  display: block;
+
+  font-size: var(--fs-12);
+  line-height: 1.4;
+}
+
 
 /* ---------- Foot: "Add assessment" or a note ---------- */
 

@@ -119,6 +119,9 @@ export class AssessmentForm {
   private readonly lastMaxMark = this.data.siblings.at(-1)?.maxMark ?? null;
 
 
+  // Edit mode: the assessment has marks, so its max mark cannot change.
+  readonly maxMarkLocked = this.data.assessment?.hasGrades ?? false;
+
   readonly assessmentForm = this.fb.group({
 
     nameAr: [
@@ -131,10 +134,13 @@ export class AssessmentForm {
       [Validators.required, Validators.maxLength(COMPONENT_NAME_MAX_LENGTH), englishNameValidator, nameTakenValidator(this.data.siblings, 'nameEn')],
     ],
 
-    // TODO(grades): disable this field when the assessment has marks
-    // (the backend refuses a new max mark then).
+    // Disabled when students have marks: the backend refuses a new max mark
+    // then. (getRawValue() still sends the current one.)
     maxMark: [
-      (this.data.assessment?.maxMark ?? (this.isEditMode ? null : this.lastMaxMark)) as number | null,
+      {
+        value: (this.data.assessment?.maxMark ?? (this.isEditMode ? null : this.lastMaxMark)) as number | null,
+        disabled: this.maxMarkLocked,
+      },
       [Validators.required, maxMarkValidator],
     ],
   });

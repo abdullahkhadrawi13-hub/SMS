@@ -119,6 +119,20 @@
   text-wrap: balance;
 }
 
+/* The school's name: larger than the general headline */
+.brand-title.is-school {
+  font-size: var(--fs-36);
+  line-height: 1.35;
+
+  overflow-wrap: break-word;
+}
+
+/* The name is on its way: keep the place, without showing the general
+   headline first and changing it a moment later. */
+.brand-title.is-loading {
+  visibility: hidden;
+}
+
 .brand-description {
   margin: 0;
   max-width: 34ch;
@@ -209,6 +223,29 @@
 }
 
 
+/* The system's name at the end of the page: the phone only */
+.system-mark {
+  margin: var(--sp-6) 0 0;
+
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.system-mark img {
+  background: var(--logo-plate);
+  border-radius: 4px;
+}
+
+.system-mark strong {
+  color: var(--text);
+}
+
+
 /* ==============================
    The phone (under 720px, like the rest of the app):
    the panel becomes a navy top bar, 52px like the navbar
@@ -251,7 +288,9 @@
     display: block;
   }
 
-  .brand-main,
+  .brand-description,
+  .facts,
+  .brand-title:not(.is-school),
   .main-language {
     display: none;
   }
@@ -263,6 +302,52 @@
   .auth-content {
     place-items: start center;
     padding-block: 0;
+  }
+
+
+  /* With a school's name (.has-school, also while it loads): the navy is
+     for the school alone, the form is on a sheet over it, and the system's
+     logo and name move to the end of the page (.system-mark).
+     Without a name the page keeps the navy bar above. */
+  .has-school {
+    background: var(--side-bg);
+  }
+
+  .has-school .brand-panel {
+    justify-content: flex-start;
+    gap: var(--sp-2);
+
+    padding: var(--sp-2) var(--sp-4) 28px;
+  }
+
+  .has-school .brand-logo,
+  .has-school .brand-text {
+    display: none;
+  }
+
+  .has-school .brand-main {
+    margin-block: 0;
+  }
+
+  /* One line kept while the name loads, so the form does not jump */
+  .has-school .brand-title {
+    display: block;
+
+    font-size: var(--fs-28);
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .has-school .auth-main {
+    padding-block: 28px var(--sp-4);
+
+    background: var(--surface);
+    border-block-start: 1px solid var(--side-line);
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  }
+
+  .has-school .system-mark {
+    display: flex;
   }
 
 }

@@ -10,6 +10,7 @@ import { SectionsService } from '../../../core/services/sections';
 import { TeacherAssignmentsService } from '../../../core/services/teacher-assignments';
 import { Permissions } from '../../../core/services/permissions';
 import { SchoolClassSimpleDto } from '../../../core/models/school-class';
+import { StudentStatus } from '../../../core/models/student';
 import { SectionSimpleDto } from '../../../core/models/section';
 import { TeacherAssignment } from '../../../core/models/teacher-assignment';
 
@@ -17,6 +18,7 @@ export interface StudentFilterValues {
   classId: number | null;
   sectionId: number | null;
   isActive: boolean | null;
+  studentStatus: StudentStatus | null;
   // A value from the URL that is not in the lists was cleared (not the
   // user's choice): the page fixes the URL without a new "Back" step.
   fromUrlFix?: boolean;
@@ -25,11 +27,12 @@ export interface StudentFilterValues {
 export const EMPTY_STUDENT_FILTER: StudentFilterValues = {
   classId: null,
   sectionId: null,
-  isActive: null
+  isActive: null,
+  studentStatus: null
 };
 
 
-// فلتر الطلاب: ثلاث قوائم في نفس سطر البحث (لم يعد نافذة).
+// فلتر الطلاب: أربع قوائم (ثلاث للمعلم) في نفس سطر البحث (لم يعد نافذة).
 // "مسح الفلاتر" في الصفحة، بجانب عدد النتائج تحت البحث.
 // كل تغيير يُطبَّق مباشرة: يرسل filterChange والصفحة تعيد التحميل.
 // الصفحة تملك القيم (وتحفظها في الرابط)، وهذا المكوّن يعرضها فقط.
@@ -60,15 +63,24 @@ export class StudentsFilter {
   readonly classId = input<number | null>(null);
   readonly sectionId = input<number | null>(null);
   readonly isActive = input<boolean | null>(null);
+  readonly studentStatus = input<StudentStatus | null>(null);
 
-  // A filter changed: the new values of the three lists.
+  // A filter changed: the new values of the lists.
   readonly filterChange = output<StudentFilterValues>();
 
   // المعلم يأخذ القوائم من تعييناته
-  private readonly isTeacher = this.permissions.isTeacher();
+  readonly isTeacher = this.permissions.isTeacher();
 
   // تعيينات المعلم (فارغة لغير المعلم)
   private readonly myAssignments = signal<TeacherAssignment[]>([]);
+
+  // The options of the student status list, with the labels of the badge.
+  readonly studentStatuses = [
+    { value: StudentStatus.Active, labelKey: 'SHARED.STUDENT_STATUS.ACTIVE' },
+    { value: StudentStatus.Inactive, labelKey: 'SHARED.STUDENT_STATUS.INACTIVE' },
+    { value: StudentStatus.Graduated, labelKey: 'SHARED.STUDENT_STATUS.GRADUATED' },
+    { value: StudentStatus.Transferred, labelKey: 'SHARED.STUDENT_STATUS.TRANSFERRED' }
+  ];
 
   readonly classes = signal<SchoolClassSimpleDto[]>([]);
   readonly sections = signal<SectionSimpleDto[]>([]);
@@ -298,12 +310,20 @@ export class StudentsFilter {
 
   }
 
+  // '' means "All" (0 is a status: regular).
+  onStudentStatusChange(value: string): void {
+
+    this.emit({ studentStatus: value === '' ? null : Number(value) });
+
+  }
+
   private emit(change: Partial<StudentFilterValues>): void {
 
     this.filterChange.emit({
       classId: this.classId(),
       sectionId: this.sectionId(),
       isActive: this.isActive(),
+      studentStatus: this.studentStatus(),
       ...change
     });
 
