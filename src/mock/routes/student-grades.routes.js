@@ -1475,3 +1475,9 @@ async function handleStudentGrades(req, res, url, pathname) {
 
 
 module.exports = studentGradesRoutes;
+
+// Used by the teacher home page (routes/dashboard.routes.js).
+module.exports.getAssignmentSheet = assignment => {
+  seedOnce();
+  return buildSheet(assignment);
+};

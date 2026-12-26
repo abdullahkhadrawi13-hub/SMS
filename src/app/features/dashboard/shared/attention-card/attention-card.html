@@ -15,7 +15,6 @@
 
     } @else {
 
-      <!-- The links have no action until the dashboard is connected to the backend -->
       <ul class="items">
 
         <!-- Sections that have not started today's attendance -->
@@ -28,7 +27,7 @@
               </span>
               <span class="item-line">{{ notStartedList() }}</span>
             </div>
-            <button type="button" class="text-link">{{ 'DASHBOARD.ATTENTION.RECORD_NOW' | translate }}</button>
+            <a class="text-link" routerLink="/attendance">{{ 'DASHBOARD.ATTENTION.RECORD_NOW' | translate }}</a>
           </li>
         }
 
@@ -46,7 +45,7 @@
                 </span>
               }
             </div>
-            <button type="button" class="text-link">{{ 'DASHBOARD.ATTENTION.COMPLETE' | translate }}</button>
+            <a class="text-link" routerLink="/attendance">{{ 'DASHBOARD.ATTENTION.COMPLETE' | translate }}</a>
           </li>
         }
 
@@ -60,9 +59,9 @@
               </span>
               <span class="item-line">{{ 'DASHBOARD.ATTENTION.PLANS_LINE' | translate }}</span>
             </div>
-            <button type="button" class="text-link">
+            <a class="text-link" routerLink="/subjects" [queryParams]="{ tab: 'plans' }">
               {{ (isAdmin() ? 'DASHBOARD.ATTENTION.REVIEW_PLANS' : 'DASHBOARD.ATTENTION.VIEW_PLANS') | translate }}
-            </button>
+            </a>
           </li>
         }
 
@@ -75,7 +74,7 @@
               <span class="item-line">{{ 'DASHBOARD.ATTENTION.OFFICER_LINE' | translate }}</span>
             </div>
             @if (isAdmin()) {
-              <button type="button" class="text-link">{{ 'DASHBOARD.ATTENTION.CHANGE' | translate }}</button>
+              <a class="text-link" routerLink="/settings/attendance-officer">{{ 'DASHBOARD.ATTENTION.CHANGE' | translate }}</a>
             }
           } @else {
             <mat-icon class="icon warn" aria-hidden="true">warning_amber</mat-icon>
@@ -84,7 +83,7 @@
               <span class="item-line">{{ 'DASHBOARD.ATTENTION.NO_OFFICER_LINE' | translate }}</span>
             </div>
             @if (isAdmin()) {
-              <button type="button" class="text-link">{{ 'DASHBOARD.ATTENTION.SET_OFFICER' | translate }}</button>
+              <a class="text-link" routerLink="/settings/attendance-officer">{{ 'DASHBOARD.ATTENTION.SET_OFFICER' | translate }}</a>
             }
           }
         </li>

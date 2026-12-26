@@ -1,7 +1,7 @@
 import { NumbersStripItem } from '../../../shared/components/numbers-strip/numbers-strip';
 import { pluralKey } from '../../../shared/utils/plural';
 
-import { DashboardStats } from './dashboard.models';
+import { DashboardStats } from '../../../core/models/dashboard';
 
 
 // The numbers strip of the Admin and AssistantPrincipal dashboards:

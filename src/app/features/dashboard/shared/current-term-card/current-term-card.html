@@ -3,49 +3,60 @@
   <div class="card-head">
     <h2 id="current-term-title">{{ 'DASHBOARD.TERM.TITLE' | translate }}</h2>
 
-    <app-status-badge [tone]="data().areGradesClosed ? 'neutral' : 'ok'">
-      {{ (data().areGradesClosed ? 'DASHBOARD.TERM.GRADES_CLOSED' : 'DASHBOARD.TERM.GRADES_OPEN') | translate }}
-    </app-status-badge>
+    @if (facts(); as term) {
+      <app-status-badge [tone]="term.areGradesClosed ? 'neutral' : 'ok'">
+        {{ (term.areGradesClosed ? 'DASHBOARD.TERM.GRADES_CLOSED' : 'DASHBOARD.TERM.GRADES_OPEN') | translate }}
+      </app-status-badge>
+    }
   </div>
 
   <div class="card-body">
 
-    <dl class="facts">
-      <dt>{{ 'DASHBOARD.TERM.TERM' | translate }}</dt>
-      <dd>{{ termName() }} · <span class="tabular">{{ data().yearName }}</span></dd>
+    @if (facts(); as term) {
 
-      <dt>{{ 'DASHBOARD.TERM.FROM' | translate }}</dt>
-      <dd class="tabular">{{ startDate() }}</dd>
+      <dl class="facts">
+        <dt>{{ 'DASHBOARD.TERM.TERM' | translate }}</dt>
+        <dd>{{ term.name }} · <span class="tabular">{{ term.yearName }}</span></dd>
 
-      <dt>{{ 'DASHBOARD.TERM.TO' | translate }}</dt>
-      <dd class="tabular">{{ endDate() }}</dd>
+        <dt>{{ 'DASHBOARD.TERM.FROM' | translate }}</dt>
+        <dd class="tabular">{{ term.startDate }}</dd>
 
-      <dt>{{ 'DASHBOARD.TERM.WEEK' | translate }}</dt>
-      <dd class="tabular">{{ 'DASHBOARD.TERM.WEEK_VALUE' | translate: { week: week().current, total: week().total } }}</dd>
-    </dl>
+        <dt>{{ 'DASHBOARD.TERM.TO' | translate }}</dt>
+        <dd class="tabular">{{ term.endDate }}</dd>
 
-    <div
-      class="progress"
-      role="img"
-      [attr.aria-label]="'DASHBOARD.TERM.WEEK_VALUE' | translate: { week: week().current, total: week().total }"
-    >
-      <span class="progress-fill" [style.inline-size.%]="week().percent"></span>
-    </div>
+        <dt>{{ 'DASHBOARD.TERM.WEEK' | translate }}</dt>
+        <dd class="tabular">{{ 'DASHBOARD.TERM.WEEK_VALUE' | translate: { week: term.week.current, total: term.week.total } }}</dd>
+      </dl>
 
-    <!-- Closing the grades is an Admin action (academic years page) -->
-    @if (isAdmin() && !data().areGradesClosed) {
-      <p class="notice warn">
-        <mat-icon aria-hidden="true">info</mat-icon>
-        <span>{{ 'DASHBOARD.TERM.CLOSE_NOTE' | translate }}</span>
+      <div
+        class="progress"
+        role="img"
+        [attr.aria-label]="'DASHBOARD.TERM.WEEK_VALUE' | translate: { week: term.week.current, total: term.week.total }"
+      >
+        <span class="progress-fill" [style.inline-size.%]="term.week.percent"></span>
+      </div>
+
+      <!-- Closing the grades is an Admin action (academic years page) -->
+      @if (isAdmin() && !term.areGradesClosed) {
+        <p class="notice warn">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>{{ 'DASHBOARD.TERM.CLOSE_NOTE' | translate }}</span>
+        </p>
+      }
+
+    } @else {
+
+      <p class="no-term">
+        {{ (isAdmin() ? 'DASHBOARD.TERM.NONE_ADMIN' : 'DASHBOARD.NO_TERM') | translate }}
       </p>
+
     }
 
   </div>
 
-  <!-- No action until the dashboard is connected to the backend -->
   @if (showYearsLink()) {
     <div class="card-foot">
-      <button type="button" class="text-link">{{ 'DASHBOARD.TERM.YEARS_LINK' | translate }}</button>
+      <a class="text-link" routerLink="/settings/academic-years">{{ 'DASHBOARD.TERM.YEARS_LINK' | translate }}</a>
     </div>
   }
 

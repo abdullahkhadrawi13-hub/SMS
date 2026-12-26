@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatIconModule } from '@angular/material/icon';
@@ -10,12 +11,10 @@ import { DashboardNotice } from '../dashboard.models';
 // dashboard builds itself (DashboardNotice), with the same look as
 // app-attention-card on the Admin dashboard.
 // An empty list shows "لا شيء يحتاج انتباهك الآن".
-//
-// For now the links have no action: they get their routes when the
-// dashboard is connected to the backend.
 @Component({
   selector: 'app-notices-card',
   imports: [
+    RouterLink,
     TranslatePipe,
     MatIconModule,
   ],

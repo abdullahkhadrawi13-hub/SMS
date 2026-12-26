@@ -143,7 +143,6 @@
     "SUBTITLE": "Today's attendance, what needs your attention, and the current term.",
     "ADD_STUDENT": "Add Student",
     "RECORD_ATTENDANCE": "Record attendance",
-    "SAMPLE_NOTE": "Sample data for display only. It is replaced by the real numbers when the dashboard is connected to the backend.",
     "LOADING": "Loading the dashboard...",
     "TERM_SUBTITLE": "{{term}} · {{year}}",
     "NO_TERM": "There is no current term.",
@@ -167,6 +166,10 @@
       "TITLE": "Today's attendance",
       "UPDATED": "Updated {{time}}",
       "REFRESH": "Refresh today's attendance",
+      "DAY_OFF": "Attendance is not recorded today.",
+      "DAY_OFF_RECORDS": "No new attendance is recorded today. The numbers below are for records saved earlier.",
+      "NO_TERM": "Today is outside the academic terms",
+      "NO_TERM_MESSAGE": "Attendance is recorded on the days an academic term covers.",
       "COMPLETE_LABEL": "Sections that finished attendance",
       "OF": "of {{total}}",
       "PROGRESS_ARIA": "{{done}} of {{total}} sections finished attendance",
@@ -273,6 +276,7 @@
       "WEEK": "Week",
       "WEEK_VALUE": "{{week}} of {{total}}",
       "CLOSE_NOTE": "Once the grades are approved at the end of the term, close them from Academic years before the student rollover.",
+      "NONE_ADMIN": "There is no current term. Set it from Academic years and terms.",
       "YEARS_LINK": "Academic years and terms"
     },
 
@@ -342,6 +346,7 @@
           "MANY": "{{name}}: {{count}} students",
           "OTHER": "{{name}}: {{count}} students"
         },
+        "MORE": "{{count}} more",
         "PLAN_ONE": "The {{name}} plan is incomplete",
         "PLANS": {
           "ZERO": "Every plan is complete",

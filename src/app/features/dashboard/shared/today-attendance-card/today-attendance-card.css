@@ -47,6 +47,23 @@
   color: var(--muted);
 }
 
+.is-refreshing mat-icon {
+  animation: refresh-turn 0.8s linear infinite;
+}
+
+@keyframes refresh-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .is-refreshing mat-icon {
+    animation: none;
+
+    opacity: 0.5;
+  }
+}
+
 .card-body {
   padding: var(--sp-4) 20px 20px;
 }
@@ -170,7 +187,7 @@
   grid-template-rows: repeat(var(--map-lines, 5), auto);
   grid-auto-flow: column;
 
-  gap: var(--sp-2) var(--sp-8);
+  gap: var(--sp-2) var(--sp-6);
 
   margin: 0;
   padding: 0;
@@ -181,15 +198,24 @@
 .map-row {
   display: flex;
   align-items: center;
+
+  gap: var(--sp-2);
+}
+
+/* Many sections: the next line starts under the first square */
+.map-cells {
+  display: flex;
   flex-wrap: wrap;
 
   gap: var(--sp-2);
+
+  min-width: 0;
 }
 
 .map-class {
   flex-shrink: 0;
 
-  inline-size: 72px;
+  inline-size: 84px;
 
   color: var(--muted);
 
@@ -212,6 +238,7 @@
 
   font-family: var(--font);
   line-height: 1.1;
+  text-decoration: none;
 
   cursor: pointer;
   transition: background-color var(--dur), border-color var(--dur);
@@ -272,6 +299,7 @@
   font-family: var(--font);
   font-size: var(--fs-14);
   font-weight: 600;
+  text-decoration: none;
 
   cursor: pointer;
 }
@@ -319,6 +347,9 @@
   }
 
   .text-link {
+    display: inline-flex;
+    align-items: center;
+
     min-block-size: 44px;
   }
 

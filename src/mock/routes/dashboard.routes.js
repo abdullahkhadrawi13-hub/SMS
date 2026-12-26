@@ -8,6 +8,12 @@ const academicYears = require('../data/academic-years');
 const { parents, parentStudents } = require('../data/parents');
 const dashboardData = require('../data/dashboard');
 const attendanceRecords = require('../data/attendance');
+const teachers = require('../data/teachers');
+const teacherAssignments = require('../data/teacher-assignments');
+const subjectPlans = require('../data/subject-plans');
+const schoolSettings = require('../data/school-settings');
+const { getDayOff } = require('../data/special-days');
+const { getAssignmentSheet } = require('./student-grades.routes');
 
 
 // =====================================================
@@ -27,6 +33,12 @@ const NO_CURRENT_TERM = false;
 // The real links stay in data/parents.js. [] = none.
 const EXTRA_CHILDREN_OF_PARENT_1 = [7];
 
+// The staff home pages: the date shown as "today". null = the real today.
+// On a day off, write a school day ('2026-12-24') to see the sections map.
+const STAFF_TODAY = null;
+
+const SCHOOL_ROLES = [0, 1];   // Admin, AssistantPrincipal
+const TEACHER_ROLE = 2;
 const STUDENT_ROLE = 3;
 const PARENT_ROLE = 4;
 
@@ -167,7 +179,185 @@ function buildCard(student) {
 
 
 // =====================================================
+// The staff home pages (Admin, AssistantPrincipal, Teacher)
+// =====================================================
+
+const isActiveStudent = student => student.studentStatus !== 2 && student.isActive;
+
+const weightOf = plan => plan.components.reduce((sum, c) => sum + c.weight, 0);
+
+function getTermCard() {
+
+  const term = NO_CURRENT_TERM ? null : academicTerms.find(t => t.isCurrent);
+
+  if (!term) {
+    return null;
+  }
+
+  const year = academicYears.find(y => y.academicYearId === term.academicYearId);
+
+  return {
+    nameAr: term.nameAr,
+    nameEn: term.nameEn,
+    yearName: year ? year.yearName : '',
+    startDate: term.startDate.slice(0, 10),
+    endDate: term.endDate.slice(0, 10),
+    areGradesClosed: term.areGradesClosed
+  };
+}
+
+// The active classes with their active sections that have students,
+// like GET /api/attendance/daily-summary. null: no term covers the day.
+function buildToday() {
+
+  const date = STAFF_TODAY || today();
+
+  if (!academicTerms.some(t => t.startDate.slice(0, 10) <= date && date <= t.endDate.slice(0, 10))) {
+    return null;
+  }
+
+  const classes = schoolClasses
+    .filter(c => c.isActive)
+    .sort((a, b) => a.level - b.level)
+    .map(c => ({
+      classId: c.schoolClassId,
+      nameAr: c.classNameAr,
+      nameEn: c.classNameEn,
+      sections: sections
+        .filter(s => s.classId === c.schoolClassId && s.isActive)
+        .map(s => {
+          const ids = students
+            .filter(student => student.sectionId === s.sectionId && isActiveStudent(student))
+            .map(student => student.studentId);
+
+          const records = attendanceRecords.filter(r => r.date === date && ids.includes(r.studentId));
+
+          return {
+            sectionId: s.sectionId,
+            nameAr: s.sectionAr,
+            nameEn: s.sectionEn,
+            state: records.length === 0
+              ? 'notStarted'
+              : records.length < ids.length ? 'partial' : 'complete',
+            studentCount: ids.length,
+            recordedCount: records.length,
+            absentCount: records.filter(r => r.status === 1).length
+          };
+        })
+        .filter(s => s.studentCount > 0)
+    }))
+    .filter(c => c.sections.length > 0);
+
+  const all = classes.flatMap(c => c.sections);
+  const count = state => all.filter(s => s.state === state).length;
+  const recordedCount = all.reduce((sum, s) => sum + s.recordedCount, 0);
+  const absentCount = all.reduce((sum, s) => sum + s.absentCount, 0);
+
+  return {
+    updatedAt: new Date().toISOString(),
+    ...getDayOff(date),
+    sectionsTotal: all.length,
+    sectionsComplete: count('complete'),
+    sectionsPartial: count('partial'),
+    sectionsNotStarted: count('notStarted'),
+    recordedCount,
+    presentCount: recordedCount - absentCount,
+    absentCount,
+    classes
+  };
+}
+
+function buildSchoolDashboard() {
+
+  const todayCard = buildToday();
+  const term = NO_CURRENT_TERM ? null : academicTerms.find(t => t.isCurrent);
+  const officer = teachers.find(t => t.teacherId === schoolSettings.attendanceOfficerTeacherId);
+
+  const activeClasses = schoolClasses.filter(c => c.isActive).sort((a, b) => a.level - b.level);
+  const className = c => c ? { nameAr: c.classNameAr, nameEn: c.classNameEn } : null;
+
+  // On a day off nobody has to record: the two lists are empty.
+  const sectionsIn = state => !todayCard || todayCard.isDayOff
+    ? []
+    : todayCard.classes.flatMap(c => c.sections
+        .filter(s => s.state === state)
+        .map(s => ({
+          classNameAr: c.nameAr,
+          classNameEn: c.nameEn,
+          sectionNameAr: s.nameAr,
+          sectionNameEn: s.nameEn,
+          ...(state === 'partial'
+            ? { recordedCount: s.recordedCount, studentCount: s.studentCount }
+            : {})
+        })));
+
+  return {
+    today: todayCard,
+    stats: {
+      activeStudents: students.filter(s => s.studentStatus === 0).length,
+      activeSections: sections.filter(s => s.isActive).length,
+      activeTeachers: teachers.filter(t => t.isActive).length,
+      linkedParents: parents.filter(p =>
+        p.isActive && parentStudents.some(link => link.parentId === p.parentId)).length,
+      activeClasses: activeClasses.length,
+      firstClass: className(activeClasses[0]),
+      lastClass: className(activeClasses[activeClasses.length - 1])
+    },
+    attention: {
+      notStartedSections: sectionsIn('notStarted'),
+      partialSections: sectionsIn('partial'),
+      incompletePlansCount: term
+        ? subjectPlans.filter(p => p.academicTermId === term.academicTermId && weightOf(p) !== 100).length
+        : 0,
+      attendanceOfficer: officer
+        ? {
+            nameAr: `${officer.firstNameAr} ${officer.fatherNameAr} ${officer.familyNameAr}`,
+            nameEn: `${officer.firstNameEn} ${officer.fatherNameEn} ${officer.familyNameEn}`
+          }
+        : null
+    },
+    term: getTermCard()
+  };
+}
+
+function buildTeacherDashboard(teacher) {
+
+  const term = NO_CURRENT_TERM ? null : academicTerms.find(t => t.isCurrent);
+
+  const assignments = term
+    ? teacherAssignments.filter(a =>
+        a.isActive && a.teacherId === teacher.teacherId && a.academicTermId === term.academicTermId)
+    : [];
+
+  return {
+    rows: assignments.map(assignment => {
+      const sheet = getAssignmentSheet(assignment);
+
+      return {
+        teacherAssignmentId: assignment.teacherAssignmentId,
+        classNameAr: sheet.classNameAr,
+        classNameEn: sheet.classNameEn,
+        sectionNameAr: sheet.sectionAr,
+        sectionNameEn: sheet.sectionEn,
+        subjectNameAr: sheet.subjectAr,
+        subjectNameEn: sheet.subjectEn,
+        isPlanComplete: sheet.totalWeight === 100,
+        studentCount: sheet.students.length,
+        completeCount: sheet.students.filter(s => s.total !== null).length,
+        assessmentCount: sheet.assessments.length
+      };
+    }),
+    classCount: new Set(assignments.map(a => a.classId)).size,
+    term: getTermCard(),
+    today: teacher.teacherId === schoolSettings.attendanceOfficerTeacherId ? buildToday() : null
+  };
+}
+
+
+// =====================================================
 // Routes
+//   GET /api/dashboard/school     (Admin, AssistantPrincipal)
+//   GET /api/dashboard/teacher/me (Teacher)
 //   GET /api/dashboard/student/me (Student)
 //   GET /api/dashboard/parent/me  (Parent)
 // =====================================================
@@ -178,6 +368,30 @@ function handleDashboard(req, res, pathname) {
 
   if (!currentUser) {
     sendError(res, 401, 'يجب تسجيل الدخول.', 'You must log in.');
+    return;
+  }
+
+  if (pathname === '/api/dashboard/school') {
+
+    if (!SCHOOL_ROLES.includes(currentUser.role)) {
+      sendError(res, 403, 'ليس لديك صلاحية لتنفيذ هذا الإجراء.', 'You do not have permission to do this.');
+      return;
+    }
+
+    sendOk(res, 'تم جلب لوحة التحكم بنجاح.', 'Dashboard retrieved successfully.', buildSchoolDashboard());
+    return;
+  }
+
+  if (pathname === '/api/dashboard/teacher/me') {
+
+    const teacher = teachers.find(t => t.userId === currentUser.userId);
+
+    if (currentUser.role !== TEACHER_ROLE || !teacher) {
+      sendError(res, 403, 'ليس لديك صلاحية لتنفيذ هذا الإجراء.', 'You do not have permission to do this.');
+      return;
+    }
+
+    sendOk(res, 'تم جلب لوحة التحكم بنجاح.', 'Dashboard retrieved successfully.', buildTeacherDashboard(teacher));
     return;
   }
 

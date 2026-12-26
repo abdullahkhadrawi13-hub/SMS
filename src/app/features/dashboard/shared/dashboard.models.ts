@@ -1,131 +1,11 @@
 import { StudentStatus } from '../../../core/models/student';
 
 
-// What the role dashboards show.
-//
-// These are the shapes the dashboard components read (view models),
-// not API responses. For now dashboard-sample-data.ts fills them.
-// When the backend endpoints are ready, a service will build the same
-// shapes from the API, and the components stay as they are.
+// The shapes the dashboard components build for themselves (view models).
+// The answers of the API are in core/models/dashboard.ts.
 
 
-// A name in both languages (class, section, term, person).
-export interface LocalizedName {
-  nameAr: string;
-  nameEn: string;
-}
-
-
-// ===== Today's attendance (card "حضور اليوم") =====
-
-// How far a section got with today's attendance sheet.
-//   complete    every student has a status
-//   partial     some students have a status
-//   notStarted  nobody has a status yet
-export type SectionAttendanceState = 'complete' | 'partial' | 'notStarted';
-
-// One square in the sections map.
-export interface DashboardMapSection extends LocalizedName {
-  sectionId: number;
-  state: SectionAttendanceState;
-  studentCount: number;   // students in the section
-  recordedCount: number;  // students with a status today
-  absentCount: number;    // students marked absent today
-}
-
-// One line in the sections map: a class and its sections.
-export interface DashboardMapClass extends LocalizedName {
-  classId: number;
-  sections: DashboardMapSection[];
-}
-
-export interface TodayAttendance {
-  // Last time the numbers were loaded (a UTC time from the API,
-  // read with fromApiDateTime from shared/utils/date-time.ts).
-  updatedAt: string;
-
-  sectionsTotal: number;
-  sectionsComplete: number;
-  sectionsPartial: number;
-  sectionsNotStarted: number;
-
-  recordedCount: number;  // students with a status today
-  presentCount: number;
-  absentCount: number;
-
-  classes: DashboardMapClass[];
-}
-
-
-// ===== The numbers strip (spec: الأرقام المجمّعة) =====
-
-export interface DashboardStats {
-  activeStudents: number;
-  activeSections: number;
-  activeTeachers: number;
-  linkedParents: number;    // parents linked to at least one student
-  activeClasses: number;
-
-  // The first and last class by level ("الأول إلى العاشر").
-  firstClass: LocalizedName | null;
-  lastClass: LocalizedName | null;
-}
-
-
-// ===== Needs your attention (card "يحتاج انتباهك") =====
-
-// A section named by its class: "الثامن ج" / "Grade 8 C".
-export interface DashboardSectionRef {
-  classNameAr: string;
-  classNameEn: string;
-  sectionNameAr: string;
-  sectionNameEn: string;
-}
-
-export interface DashboardPartialSection extends DashboardSectionRef {
-  recordedCount: number;
-  studentCount: number;
-}
-
-export interface DashboardAttention {
-  notStartedSections: DashboardSectionRef[];
-  partialSections: DashboardPartialSection[];
-
-  // Subject plans of the current term whose weights are under 100%
-  // (isComplete = false), so teachers cannot enter marks yet.
-  incompletePlansCount: number;
-
-  // The person in SchoolSettings.AttendanceResponsibleUserId (null: nobody).
-  attendanceOfficer: LocalizedName | null;
-}
-
-
-// ===== The current term (card "الفصل الحالي") =====
-
-export interface DashboardTerm extends LocalizedName {
-  yearName: string;          // "2026/2027"
-  startDate: string;         // date only: "2026-09-01"
-  endDate: string;           // date only: "2027-01-14"
-  areGradesClosed: boolean;
-}
-
-
-// ===== Everything one dashboard needs =====
-
-export interface DashboardData {
-  today: TodayAttendance;
-  stats: DashboardStats;
-  attention: DashboardAttention;
-  term: DashboardTerm;
-}
-
-
-// ===================================================================
-// The Teacher, Student and Parent dashboards
-// ===================================================================
-
-
-// ===== Shared by the three =====
+// ===== The notices of the Teacher and Parent dashboards =====
 
 // A piece of the second line of a notice: a translation key with its
 // params, or a text already in the UI language. The pieces are joined by " · ".
@@ -133,6 +13,13 @@ export interface NoticePart {
   key?: string;
   params?: Record<string, string | number>;
   text?: string;
+}
+
+// The text link of a notice, and the page it opens.
+export interface NoticeLink {
+  labelKey: string;
+  route: string;
+  queryParams?: Record<string, string | number>;
 }
 
 // One line of a "يحتاج انتباهك" list built by a dashboard
@@ -146,35 +33,7 @@ export interface DashboardNotice {
   titleKey: string;
   titleParams?: Record<string, string | number>;
   parts: NoticePart[];
-  linkKey?: string;      // a text link at the end (no action yet)
-}
-
-
-// ===== Teacher (card "علاماتي هذا الفصل") =====
-
-// One section and subject the teacher teaches this term
-// (later: GET /api/teacherassignments/mine + the plan + the grade sheet).
-export interface TeacherGradesRow {
-  teacherAssignmentId: number;
-
-  classNameAr: string;
-  classNameEn: string;
-  sectionNameAr: string;
-  sectionNameEn: string;
-  subjectNameAr: string;
-  subjectNameEn: string;
-
-  // false: the subject plan is under 100%, so no marks can be entered yet.
-  isPlanComplete: boolean;
-
-  studentCount: number;
-  completeCount: number;  // students with every mark of the plan entered
-  assessmentCount: number;
-}
-
-export interface TeacherDashboardData {
-  rows: TeacherGradesRow[];
-  classCount: number;     // the classes the sections belong to
+  link?: NoticeLink;     // a text link at the end
 }
 
 

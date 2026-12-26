@@ -1,4 +1,4 @@
-import { DashboardSectionRef, LocalizedName } from './dashboard.models';
+import { DashboardSectionRef, LocalizedName, TeacherGradesRow } from '../../../core/models/dashboard';
 
 
 // Small helpers that put dashboard names in the language of the page.
@@ -43,4 +43,18 @@ export function groupSectionsByClass(sections: DashboardSectionRef[], isArabic: 
 // A list of names joined in the language of the page: "العلوم، الرياضيات" / "Science, Mathematics"
 export function joinNames(names: string[], isArabic: boolean): string {
   return names.join(isArabic ? '، ' : ', ');
+}
+
+
+// The different sections in the teacher's rows: one section with two
+// subjects is two rows. The API gives no section id, so the names tell them
+// apart (a section's name is unique in its class).
+export function uniqueSections(rows: TeacherGradesRow[]): TeacherGradesRow[] {
+  return [
+    ...new Map(rows.map(row => [`${row.classNameAr}|${row.sectionNameAr}`, row])).values(),
+  ];
+}
+
+export function countSections(rows: TeacherGradesRow[]): number {
+  return uniqueSections(rows).length;
 }

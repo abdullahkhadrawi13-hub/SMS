@@ -247,7 +247,7 @@ if (academicTermsRoutes(req, res)) {
 
 
   // =========================
-  // Dashboard API (student and parent home pages)
+  // Dashboard API (the home pages of every role)
   // =========================
 
   if (dashboardRoutes(req, res)) {

@@ -2,50 +2,63 @@
   [title]="'DASHBOARD.TITLE' | translate"
   [subtitle]="(isOfficer() ? 'DASHBOARD.TEACHER.SUBTITLE_OFFICER' : 'DASHBOARD.TEACHER.SUBTITLE') | translate"
 >
-  <!-- No action until the dashboard is connected to the backend.
-       One primary button: attendance for the officer, grades for the others. -->
+  <!-- One primary button: attendance for the officer, grades for the others. -->
   @if (isOfficer()) {
-    <button actions mat-stroked-button type="button" class="secondary-action">
+    <a actions mat-stroked-button class="secondary-action" routerLink="/grades">
       <mat-icon>edit_note</mat-icon>
       {{ 'DASHBOARD.TEACHER.ENTER_GRADES' | translate }}
-    </button>
+    </a>
   }
 
   @if (isOfficer()) {
-    <button actions mat-flat-button type="button">
+    <a actions mat-flat-button routerLink="/attendance">
       <mat-icon>fact_check</mat-icon>
       {{ 'DASHBOARD.RECORD_ATTENDANCE' | translate }}
-    </button>
+    </a>
   } @else {
-    <button actions mat-flat-button type="button">
+    <a actions mat-flat-button routerLink="/grades">
       <mat-icon>edit_note</mat-icon>
       {{ 'DASHBOARD.TEACHER.ENTER_GRADES' | translate }}
-    </button>
+    </a>
   }
 </app-page-header>
 
 
-<!-- TEMPORARY: removed together with dashboard-sample-data.ts -->
-<p class="sample-note" role="note">
-  <mat-icon aria-hidden="true">info</mat-icon>
-  <span>{{ 'DASHBOARD.SAMPLE_NOTE' | translate }}</span>
-</p>
+@if (loader.errorMessage()) {
 
+  <app-state-card
+    type="error"
+    [message]="loader.errorMessage()"
+    [showRetry]="loader.errorRetryable()"
+    (retry)="loader.load()"
+  />
 
-<div class="dashboard">
+} @else if (loader.data(); as data) {
 
-  <div class="dashboard-main">
-    @if (isOfficer()) {
-      <app-today-attendance-card [data]="school.today" />
-    }
+  <div class="dashboard">
 
-    <app-teacher-grades-card [rows]="data.rows" />
-    <app-numbers-strip [items]="numbers()" ariaKey="DASHBOARD.STATS.ARIA" />
+    <div class="dashboard-main">
+      @if (isOfficer()) {
+        <app-today-attendance-card
+          [data]="data.today"
+          [isRefreshing]="loader.isRefreshing()"
+          (refresh)="loader.refresh()"
+        />
+      }
+
+      <app-teacher-grades-card [rows]="data.rows" />
+      <app-numbers-strip [items]="numbers()" ariaKey="DASHBOARD.STATS.ARIA" />
+    </div>
+
+    <div class="dashboard-side">
+      <app-notices-card [notices]="notices()" />
+      <app-current-term-card [data]="data.term" [showYearsLink]="false" />
+    </div>
+
   </div>
 
-  <div class="dashboard-side">
-    <app-notices-card [notices]="notices()" />
-    <app-current-term-card [data]="school.term" [showYearsLink]="false" />
-  </div>
+} @else {
 
-</div>
+  <app-state-card type="loading" [message]="'DASHBOARD.LOADING' | translate" />
+
+}

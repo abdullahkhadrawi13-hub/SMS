@@ -1,12 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatIconModule } from '@angular/material/icon';
 
+import { DashboardAttention } from '../../../../core/models/dashboard';
 import { Language } from '../../../../core/services/language';
 import { pluralKey } from '../../../../shared/utils/plural';
 
-import { DashboardAttention } from '../dashboard.models';
 import { groupSectionsByClass, sectionName } from '../dashboard-names';
 
 
@@ -17,12 +18,10 @@ import { groupSectionsByClass, sectionName } from '../dashboard-names';
 // isAdmin changes what the AssistantPrincipal sees (it has no right to):
 //   - "راجع الخطط" becomes "عرض الخطط" (the plans are read only for them),
 //   - no "تغيير" link next to the attendance officer.
-//
-// For now the links have no action: they get their routes when the
-// dashboard is connected to the backend.
 @Component({
   selector: 'app-attention-card',
   imports: [
+    RouterLink,
     TranslatePipe,
     MatIconModule,
   ],
