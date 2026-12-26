@@ -1,0 +1,160 @@
+<article class="paper">
+  <div class="frame">
+
+    <header>
+      @if (schoolName(); as name) {
+        <p class="school">{{ name }}</p>
+      }
+      <h2 [class.is-main]="!schoolName()">
+        {{ 'ACADEMIC_HISTORY.CERTIFICATE' | translate: title() }}
+      </h2>
+
+      @if (!isActive()) {
+        <app-student-status [status]="term().studentStatus" />
+      } @else if (term().isCurrent) {
+        <span class="current">{{ 'ACADEMIC_HISTORY.CURRENT_TERM' | translate }}</span>
+      }
+    </header>
+
+    <dl>
+      <div>
+        <dt>{{ 'ACADEMIC_HISTORY.STUDENT' | translate }}</dt>
+        <dd>{{ studentName() }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ACADEMIC_HISTORY.STUDENT_NUMBER' | translate }}</dt>
+        <dd>{{ student().studentNumber }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ACADEMIC_HISTORY.CLASS' | translate }}</dt>
+        <dd>{{ classSection().class }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ACADEMIC_HISTORY.SECTION' | translate }}</dt>
+        <dd>{{ classSection().section }}</dd>
+      </div>
+    </dl>
+
+    @if (!isActive()) {
+
+      <!-- Withdrew, graduated or moved during the term: no subjects are sent -->
+      <app-state-card
+        type="empty"
+        size="compact"
+        [framed]="false"
+        [icon]="statusMessage().icon"
+        [message]="statusMessage().key | translate"
+      />
+
+      @if (absentDays() !== null) {
+        <p class="absent-line">
+          {{ 'ACADEMIC_HISTORY.ABSENT_DAYS' | translate }}
+          <b>{{ absentDays() }}</b>
+        </p>
+      }
+
+    } @else if (subjects().length === 0) {
+
+      <app-state-card
+        type="empty"
+        size="compact"
+        [framed]="false"
+        icon="menu_book"
+        [message]="'STUDENT_GRADES.EMPTY.NO_SUBJECTS' | translate"
+      />
+
+    } @else {
+
+      <table>
+        <caption class="visually-hidden">
+          {{ 'ACADEMIC_HISTORY.CERTIFICATE' | translate: title() }}
+        </caption>
+
+        <thead>
+          <tr>
+            <th scope="col">{{ 'ACADEMIC_HISTORY.SUBJECT' | translate }}</th>
+            <th scope="col">{{ 'ACADEMIC_HISTORY.PASSING_MARK' | translate }}</th>
+            <th scope="col">
+              {{ 'ACADEMIC_HISTORY.MARK' | translate }}
+              <small>{{ 'STUDENT_GRADES.CARD.OUT_OF_100' | translate }}</small>
+            </th>
+            <td class="arrow"></td>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (subject of subjects(); track subject.id) {
+
+            @let isOpen = openSubject() === subject.id;
+
+            <!-- The whole row opens it; the button is for the keyboard -->
+            <tr class="subject" [class.is-open]="isOpen" (click)="toggle(subject.id)">
+              <th scope="row">
+                <button type="button" [attr.aria-expanded]="isOpen">{{ subject.name }}</button>
+              </th>
+              <td class="passing">{{ subject.passingMark || '—' }}</td>
+              <td class="mark" [class.is-below]="subject.isBelow">
+                @if (subject.total) {
+                  {{ subject.total }}
+                  @if (subject.isBelow) {
+                    <span class="visually-hidden">{{ 'GRADES.SHEET.RESULT.BELOW' | translate }}</span>
+                  }
+                } @else {
+                  <span aria-hidden="true">—</span>
+                  <span class="visually-hidden">{{ 'ACADEMIC_HISTORY.MISSING' | translate }}</span>
+                }
+              </td>
+              <td class="arrow"><mat-icon aria-hidden="true">expand_more</mat-icon></td>
+            </tr>
+
+            @if (isOpen) {
+              @for (component of subject.components; track component.id) {
+                <tr class="component">
+                  <th scope="row" colspan="2">
+                    {{ component.name }}
+
+                    @if (component.assessments.length > 0) {
+                      <span class="assessments">
+                        @for (item of component.assessments; track item.id) {
+                          <span>{{ item.name }}: {{ 'STUDENT_GRADES.CARD.OUT_OF' | translate: { mark: item.mark, max: item.max } }}</span>
+                        }
+                      </span>
+                    }
+                  </th>
+                  <td>
+                    <b>{{ component.score }}</b>
+                    {{ 'ACADEMIC_HISTORY.OUT_OF' | translate: { max: component.weight } }}
+                  </td>
+                  <td class="arrow"></td>
+                </tr>
+              } @empty {
+                <tr class="component">
+                  <td class="no-marks" colspan="4">
+                    {{ (subject.hasTeacher || viewer() === 'portal'
+                      ? 'STUDENT_GRADES.CARD.NO_TEACHER_PORTAL'
+                      : 'STUDENT_GRADES.CARD.NO_TEACHER_STAFF') | translate }}
+                  </td>
+                </tr>
+              }
+            }
+          }
+        </tbody>
+
+        <tfoot>
+          <tr class="average">
+            <th scope="row" colspan="2">{{ 'STUDENT_GRADES.COUNTERS.TERM_AVERAGE' | translate }}</th>
+            <td>{{ average() || '—' }}</td>
+            <td class="arrow"></td>
+          </tr>
+          <tr class="absent">
+            <th scope="row" colspan="2">{{ 'ACADEMIC_HISTORY.ABSENT_DAYS' | translate }}</th>
+            <td>{{ absentDays() ?? '—' }}</td>
+            <td class="arrow"></td>
+          </tr>
+        </tfoot>
+      </table>
+
+    }
+
+  </div>
+</article>

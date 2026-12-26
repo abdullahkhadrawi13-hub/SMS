@@ -1,0 +1,83 @@
+@if (loading()) {
+
+  <app-state-card type="loading" [message]="'ACADEMIC_HISTORY.LOADING' | translate" />
+
+} @else if (errorMessage()) {
+
+  <app-state-card
+    type="error"
+    [message]="errorMessage()"
+    [showRetry]="errorRetryable()"
+    (retry)="load()"
+  />
+
+} @else if (selected(); as current) {
+
+  <div class="picker">
+
+    <!-- The year: the older one, the list, the newer one -->
+    <div class="year">
+      <button
+        type="button"
+        [attr.aria-label]="'ACADEMIC_HISTORY.OLDER_YEAR' | translate"
+        [disabled]="!years()[current.index + 1]"
+        (click)="openYear(current.index + 1)"
+      >
+        <mat-icon class="flip" aria-hidden="true">chevron_left</mat-icon>
+      </button>
+
+      <select
+        class="filter-select"
+        [attr.aria-label]="'ACADEMIC_HISTORY.YEAR' | translate"
+        (change)="openYear(+$any($event.target).value)"
+      >
+        @for (option of yearOptions(); track option.year; let index = $index) {
+          <option [value]="index" [selected]="index === current.index">
+            {{ 'ACADEMIC_HISTORY.YEAR_OPTION' | translate: option }}
+          </option>
+        }
+      </select>
+
+      <button
+        type="button"
+        [attr.aria-label]="'ACADEMIC_HISTORY.NEWER_YEAR' | translate"
+        [disabled]="current.index === 0"
+        (click)="openYear(current.index - 1)"
+      >
+        <mat-icon class="flip" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <!-- The terms the student has in that year -->
+    <div class="terms" role="group" [attr.aria-label]="'STUDENT_GRADES.TERM' | translate">
+      @for (option of termOptions(); track option.id) {
+        <button
+          type="button"
+          [attr.aria-pressed]="option.id === current.term.academicTermId"
+          (click)="openTerm(option.id)"
+        >
+          {{ option.name }}
+        </button>
+      }
+    </div>
+
+  </div>
+
+  <app-marks-certificate
+    [student]="report()!"
+    [term]="current.term"
+    [absentDays]="absentDays()"
+    [school]="school()"
+    [viewer]="viewer()"
+    [(openSubject)]="openSubject"
+  />
+
+  @if (current.term.subjects.length > 0) {
+    <p class="legend">{{ 'ACADEMIC_HISTORY.LEGEND' | translate }}</p>
+  }
+
+} @else {
+
+  <app-state-card type="empty" icon="history_edu" [message]="'ACADEMIC_HISTORY.EMPTY' | translate" />
+
+}

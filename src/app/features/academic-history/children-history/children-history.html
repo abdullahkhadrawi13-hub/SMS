@@ -1,0 +1,35 @@
+<app-page-header
+  [title]="'ACADEMIC_HISTORY.CHILDREN_TITLE' | translate"
+  [subtitle]="'ACADEMIC_HISTORY.CHILDREN_SUBTITLE' | translate"
+/>
+
+@if (loading()) {
+
+  <app-state-card type="loading" [message]="'ACADEMIC_HISTORY.LOADING' | translate" />
+
+} @else if (errorMessage()) {
+
+  <app-state-card type="error" [message]="errorMessage()" (retry)="load()" />
+
+} @else if (cards().length === 0) {
+
+  <app-state-card
+    type="empty"
+    icon="family_restroom"
+    [message]="'STUDENT_GRADES.CHILDREN.NONE' | translate"
+  />
+
+} @else {
+
+  @if (cards().length > 1) {
+    <app-child-picker
+      [cards]="cards()"
+      [selectedId]="selectedId()"
+      [label]="'STUDENT_GRADES.CHILDREN.LIST' | translate"
+      (pick)="pick($event)"
+    />
+  }
+
+  <app-student-history [studentId]="selectedId()" />
+
+}

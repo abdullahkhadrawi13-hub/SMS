@@ -200,6 +200,20 @@ export const routes: Routes = [
       },
 
 
+      // السجل الأكاديمي: كل سنة وفصولها. Student: سجله، Parent: سجل أبنائه.
+      // Admin / AssistantPrincipal: تبويب في صفحة الطالب.
+      {
+        path: 'academic-history',
+        loadChildren: () =>
+          import('./features/academic-history/academic-history.routes')
+            .then(m => m.ACADEMIC_HISTORY_ROUTES),
+        canActivate: [roleGuard],
+        data: {
+          roles: [UserRole.Student, UserRole.Parent]
+        }
+      },
+
+
       // التقارير (Admin / AssistantPrincipal): تقرير الحضور هو التقرير الوحيد الآن.
       {
         path: 'reports',

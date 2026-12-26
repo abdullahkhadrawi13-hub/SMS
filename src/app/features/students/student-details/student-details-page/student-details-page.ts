@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 
 import { CommonModule, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -31,6 +31,7 @@ import {
   getStudentSectionName
 } from '../student-details';
 import { getFullName, getInitials, getAvatarTone } from '../../../../shared/utils/person-name';
+import { StudentHistory } from '../../../academic-history/student-history/student-history';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
@@ -38,7 +39,7 @@ import { StudentStatusBadge } from '../../../../shared/components/student-status
 
 // The tabs of the page. The active one is in the URL: /students/5?tab=grades
 // (no ?tab = the details tab).
-export type StudentDetailsTab = 'details' | 'attendance' | 'grades' | 'parents';
+export type StudentDetailsTab = 'details' | 'attendance' | 'grades' | 'history' | 'parents';
 
 // Sent by the students list when it opens this page (router "state"),
 // so "Back" can return to the list with the same search, filter and page.
@@ -66,6 +67,7 @@ interface StudentDetailsNavigationState {
     StudentAttendanceTab,
     StudentParentsTab,
     StudentGradesTab,
+    StudentHistory,
     PageHeader,
     StateCard,
     StatusBadge,
@@ -130,7 +132,20 @@ export class StudentDetailsPage {
     (this.location.getState() as StudentDetailsNavigationState | null)
       ?.fromStudentsList === true;
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+
   constructor() {
+
+    // On the phone the tabs scroll sideways: the open one stays in sight.
+    // Again when the student loads: the tabs show then.
+    afterRenderEffect(() => {
+      this.activeTab();
+      this.student();
+
+      this.element.nativeElement
+        .querySelector('.details-tabs .mdc-tab--active')
+        ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
 
     // /students/:id — also when the id changes while the page stays open.
     this.route.paramMap
@@ -254,7 +269,8 @@ export class StudentDetailsPage {
 
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab: tab === 'details' ? null : tab },
+      // ?term= belongs to the history tab.
+      queryParams: { tab: tab === 'details' ? null : tab, term: null },
       queryParamsHandling: 'merge',
       // A new step for the browser's "Back": back to the previous tab.
       state: {
@@ -302,6 +318,8 @@ export class StudentDetailsPage {
         return this.canViewAttendance() ? 'attendance' : 'details';
       case 'grades':
         return this.canViewGrades() ? 'grades' : 'details';
+      case 'history':
+        return this.canViewGrades() ? 'history' : 'details';
       case 'parents':
         return this.canViewParents() ? 'parents' : 'details';
       default:

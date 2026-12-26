@@ -481,6 +481,7 @@
       "DETAILS": "Details",
       "ATTENDANCE": "Attendance",
       "GRADES": "Grades",
+      "HISTORY": "Academic history",
       "PARENTS": "Parents"
     },
     "INFO_TAB": {
@@ -1262,6 +1263,31 @@
     }
   },
 
+  "ACADEMIC_HISTORY": {
+    "TITLE": "Academic history",
+    "SUBTITLE": "Your classes, marks and absence in every school year.",
+    "CHILDREN_TITLE": "My children's academic history",
+    "CHILDREN_SUBTITLE": "Classes, marks and absence in every school year.",
+    "LOADING": "Loading the academic history...",
+    "EMPTY": "No history yet. Every term shows here once the student is enrolled in it.",
+    "CERTIFICATE": "Marks of {{term}}, {{year}}",
+    "CURRENT_TERM": "Current term",
+    "STUDENT": "Student",
+    "STUDENT_NUMBER": "Student number",
+    "CLASS": "Class",
+    "SECTION": "Section",
+    "SUBJECT": "Subject",
+    "PASSING_MARK": "Passing mark",
+    "MARK": "Mark",
+    "OUT_OF": "out of {{max}}",
+    "MISSING": "Marks not complete",
+    "ABSENT_DAYS": "Days absent",
+    "YEAR": "School year",
+    "YEAR_OPTION": "{{class}}, {{year}}",
+    "OLDER_YEAR": "Previous year",
+    "NEWER_YEAR": "Next year",
+    "LEGEND": "“—” means marks are still missing, and red is below the passing mark. Choose a subject to see its marks in detail."
+  },
   "ATTENDANCE_COUNTS": {
     "PRESENT": "Days present",
     "ABSENT": "Days absent",

@@ -132,6 +132,22 @@
           </a>
         }
 
+        @if (canViewGrades()) {
+          <a
+            mat-tab-link
+            [active]="activeTab() === 'history'"
+            (click)="openTab('history')"
+          >
+            <span class="tab-label">
+              <mat-icon aria-hidden="true">history_edu</mat-icon>
+
+              <span>
+                {{ 'STUDENT_DETAILS.TABS.HISTORY' | translate }}
+              </span>
+            </span>
+          </a>
+        }
+
         @if (canViewParents()) {
           <a
             mat-tab-link
@@ -172,6 +188,11 @@
             [studentId]="studentId()"
           ></app-student-parents-tab>
         </div>
+      }
+
+      <!-- Academic history tab: the marks certificate of every term -->
+      @if (activeTab() === 'history') {
+        <app-student-history [studentId]="studentId()" viewer="staff" />
       }
 
       <!-- Attendance tab: the student's attendance history.
