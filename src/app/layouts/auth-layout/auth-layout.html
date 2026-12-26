@@ -39,8 +39,10 @@
         </p>
       }
 
-      <p class="brand-description">
-        {{ 'AUTH.DESCRIPTION' | translate }}
+      <!-- Under the school's name the sentence names the system, so it is not
+           read as a description of the school. -->
+      <p class="brand-description" [class.is-loading]="isLoadingName()">
+        {{ (schoolName() ? 'AUTH.SCHOOL_DESCRIPTION' : 'AUTH.DESCRIPTION') | translate }}
       </p>
 
       <!-- قواعد حقيقية من النظام -->
@@ -87,8 +89,7 @@
          page, so its logo is not read as the school's logo. -->
     <p class="system-mark">
       <img src="/images/noesis-mark.svg" alt="" width="20" height="20">
-      <strong>{{ 'SIDEBAR.BRAND_NAME' | translate }}</strong>
-      <bdi>{{ 'SIDEBAR.BRAND_SUBTITLE' | translate }}</bdi>
+      <span>{{ 'AUTH.SYSTEM_MARK' | translate }}</span>
     </p>
 
   </main>

@@ -128,8 +128,9 @@
 }
 
 /* The name is on its way: keep the place, without showing the general
-   headline first and changing it a moment later. */
-.brand-title.is-loading {
+   headline and description first and changing them a moment later. */
+.brand-title.is-loading,
+.brand-description.is-loading {
   visibility: hidden;
 }
 
@@ -239,10 +240,6 @@
 .system-mark img {
   background: var(--logo-plate);
   border-radius: 4px;
-}
-
-.system-mark strong {
-  color: var(--text);
 }
 
 
