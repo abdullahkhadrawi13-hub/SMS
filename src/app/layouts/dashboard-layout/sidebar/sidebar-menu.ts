@@ -146,13 +146,13 @@ export const SIDEBAR_MENU: MenuItem[] = [
     group: 'academic'
   },
 
+  // The staff open a student's history from the student's page (a tab).
   {
     label: 'SIDEBAR.ACADEMIC_HISTORY',
     icon: 'history_edu',
     route: '/academic-history',
-    roles: [Admin, Student, Parent],
-    group: 'academic',
-    comingSoon: true
+    roles: [Student, Parent],
+    group: 'academic'
   },
 
 

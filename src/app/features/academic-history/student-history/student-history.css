@@ -1,0 +1,139 @@
+/* Colours and sizes from src/tokens.css only. Logical properties only. */
+
+:host {
+  display: block;
+}
+
+.picker {
+  margin-bottom: var(--sp-4);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+/* ===== The year ===== */
+
+.year {
+  height: var(--h-touch);
+
+  display: flex;
+  overflow: hidden;
+
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+}
+
+.year button {
+  width: var(--h-touch);
+  padding: 0;
+
+  display: grid;
+  place-items: center;
+  flex: none;
+
+  background: none;
+  color: var(--text);
+  border: 0;
+  cursor: pointer;
+}
+
+.year button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.year button:disabled {
+  color: var(--faint);
+  cursor: default;
+  opacity: .5;
+}
+
+/* The filters' own select (.filter-select, list-page.css), inside the box */
+.year select {
+  height: 100%;
+  min-width: 0;
+
+  flex: 1;
+
+  border: 0;
+  border-inline: 1px solid var(--border);
+  border-radius: 0;
+
+  font-weight: 600;
+}
+
+.year select:focus {
+  box-shadow: none;
+}
+
+/* The box is cut at its corners: the ring is drawn inside */
+.year button:focus-visible,
+.year select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* ===== The terms ===== */
+
+.terms {
+  padding: 3px;
+
+  display: flex;
+
+  background: var(--track);
+  border-radius: var(--r-control);
+}
+
+.terms button {
+  min-height: 38px;
+  padding: 0 18px;
+
+  flex: 1;
+
+  background: none;
+  color: var(--muted);
+  border: 0;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.terms button:hover {
+  color: var(--text);
+}
+
+.terms button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.legend {
+  margin: var(--sp-3) var(--sp-1) 0;
+
+  color: var(--muted);
+  font-size: var(--fs-13);
+  line-height: 1.6;
+}
+
+@media (max-width: 719.98px) {
+
+  .year,
+  .terms {
+    width: 100%;
+  }
+
+  /* 16px: iPhone does not zoom in on the field */
+  .year select {
+    font-size: var(--fs-16);
+  }
+
+  .terms button {
+    padding-inline: var(--sp-1);
+  }
+}

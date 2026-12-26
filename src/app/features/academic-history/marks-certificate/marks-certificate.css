@@ -1,0 +1,331 @@
+/* Colours and sizes from src/tokens.css only. Logical properties only. */
+
+:host {
+  display: block;
+}
+
+/* ===== The paper: a white sheet with a thin gold frame inside ===== */
+
+.paper {
+  padding: var(--sp-2);
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+
+.frame {
+  overflow: hidden;
+
+  border: 1px solid var(--gold-light);
+  border-radius: var(--r-pill);
+}
+
+header {
+  padding: var(--sp-4);
+
+  text-align: center;
+}
+
+.school {
+  margin: 0;
+
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+h2 {
+  margin: 0;
+
+  color: var(--muted);
+  font-size: var(--fs-14);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* No school name yet: the title takes its place */
+h2.is-main {
+  color: var(--text);
+  font-size: var(--fs-20);
+  font-weight: 700;
+}
+
+.current {
+  margin-top: 6px;
+  padding: 0 var(--sp-2);
+
+  display: inline-block;
+
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border: 1px solid var(--ok-line);
+  border-radius: var(--r-pill);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+app-student-status {
+  margin-top: 6px;
+}
+
+/* A term without subjects: no table, so the absence is a line */
+.absent-line {
+  margin: 0;
+  padding: var(--sp-3) 20px;
+
+  display: flex;
+  justify-content: space-between;
+
+  border-top: 1px solid var(--rule);
+
+  color: var(--muted);
+  font-size: var(--fs-14);
+}
+
+dl {
+  margin: 0;
+  padding: var(--sp-3) 20px;
+
+  display: grid;
+  grid-template-columns: 2fr 1.4fr 1.4fr 1fr;
+  gap: var(--sp-2) var(--sp-4);
+
+  background: var(--raised);
+}
+
+dt {
+  color: var(--muted);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+}
+
+dd {
+  margin: 0;
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ===== The table ===== */
+
+table {
+  width: 100%;
+
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  font-size: var(--fs-14);
+}
+
+th,
+td {
+  height: var(--h-touch);
+  padding: var(--sp-1) var(--sp-2);
+
+  border-top: 1px solid var(--rule);
+
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+th:first-child {
+  padding-inline-start: 20px;
+
+  text-align: start;
+}
+
+thead th,
+thead td {
+  height: 52px;
+
+  border-top: 0;
+
+  font-size: var(--fs-13);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+thead th:nth-child(2) { width: 200px; }
+thead th:nth-child(3) { width: 160px; }
+
+thead small {
+  display: block;
+
+  color: var(--muted);
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+.arrow {
+  width: 48px;
+  padding: 0;
+  padding-inline-end: var(--sp-3);
+}
+
+.arrow mat-icon {
+  width: 20px;
+  height: 20px;
+
+  display: block;
+  margin-inline: auto 0;
+
+  color: var(--faint);
+  font-size: 20px;
+
+  transition: transform var(--dur);
+}
+
+/* ===== A subject ===== */
+
+.subject {
+  cursor: pointer;
+}
+
+.subject:hover {
+  background: var(--hover);
+}
+
+.subject button {
+  min-height: 36px;
+  padding: 0;
+
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+
+  font: inherit;
+  text-align: start;
+}
+
+.passing {
+  color: var(--muted);
+}
+
+.mark {
+  font-size: var(--fs-16);
+  font-weight: 600;
+}
+
+.mark.is-below {
+  color: var(--bad-ink);
+  font-weight: 700;
+}
+
+.subject.is-open {
+  background: var(--accent-soft);
+}
+
+.subject.is-open button {
+  font-weight: 700;
+}
+
+.subject.is-open mat-icon {
+  transform: rotate(180deg);
+}
+
+/* ===== Its components, on the same columns ===== */
+
+.component {
+  background: var(--raised);
+}
+
+.component th,
+.component td {
+  height: 38px;
+
+  border-top: 0;
+
+  color: var(--muted);
+}
+
+.component th {
+  padding-inline-start: 36px;
+}
+
+.component b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.component .no-marks {
+  padding-inline: 36px;
+
+  text-align: start;
+}
+
+.assessments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-3);
+
+  font-size: var(--fs-12);
+  line-height: 1.6;
+}
+
+/* ===== The end: the average and the absence ===== */
+
+.average th,
+.average td {
+  height: 48px;
+
+  border-top-color: var(--control);
+
+  font-weight: 700;
+}
+
+.average td {
+  font-size: var(--fs-16);
+}
+
+.absent th,
+.absent td {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow mat-icon {
+    transition: none;
+  }
+}
+
+/* ===== Phone ===== */
+
+@media (max-width: 719.98px) {
+
+  .paper {
+    padding: 5px;
+  }
+
+  dl {
+    padding-inline: 14px;
+
+    grid-template-columns: 1.4fr 1fr;
+  }
+
+  th:first-child {
+    padding-inline-start: 14px;
+  }
+
+  .component th {
+    padding-inline-start: 26px;
+  }
+
+  thead th:nth-child(2) { width: 62px; }
+  thead th:nth-child(3) { width: 84px; }
+
+  th,
+  td {
+    padding-inline: var(--sp-1);
+  }
+
+  .arrow {
+    width: 36px;
+    padding-inline: 0 10px;
+  }
+}
