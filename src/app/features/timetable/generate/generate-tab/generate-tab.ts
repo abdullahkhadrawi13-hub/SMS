@@ -48,6 +48,7 @@ import { ActionResult } from '../../../../shared/services/action-result';
 import { formatApiDateTime, fromApiDateTime } from '../../../../shared/utils/date-time';
 import { pluralKey } from '../../../../shared/utils/plural';
 
+import { PreviousTimetableItem } from '../../published/previous-timetable/previous-timetable';
 import { TimetableInputsStore } from '../../shared/timetable-inputs-store';
 import { getWeekPeriods } from '../../shared/timetable-shared';
 import { toDraftLessons } from '../../draft-view/draft-shared';
@@ -196,6 +197,30 @@ export class GenerateTab implements OnInit {
 
   // Every version of the term, read together with the chosen draft.
   private readonly versions = signal<TimetableVersionItem[]>([]);
+
+  // The list was asked for (also when that failed).
+  readonly versionsChecked = signal(false);
+
+  // The timetables of the term that were published before, newest first. The
+  // API gives only when each one was published: it ended when the next one
+  // took its place (null: the term ended first, and that day is not known).
+  readonly history = computed<PreviousTimetableItem[]>(() => {
+
+    const published = this.versions()
+      .filter(v => v.publishedAt !== null && v.status !== TimetableVersionStatus.Draft)
+      .sort((a, b) =>
+        fromApiDateTime(b.publishedAt!).getTime() - fromApiDateTime(a.publishedAt!).getTime()
+      );
+
+    return published
+      .map((v, index) => ({
+        timetableVersionId: v.timetableVersionId,
+        publishedAt: v.publishedAt!,
+        until: published[index - 1]?.publishedAt ?? null,
+        status: v.status,
+      }))
+      .filter(v => v.status === TimetableVersionStatus.Archived);
+  });
 
   private readonly deletedIds = signal<number[]>([]);
 
@@ -346,6 +371,14 @@ export class GenerateTab implements OnInit {
 
   readonly isCurrentChosen = computed(() => this.draftRow()?.kind === 'CURRENT');
   readonly isCopyChosen = computed(() => this.draftRow()?.kind === 'COPY');
+
+  // The chosen copy is of a timetable that was published before.
+  readonly isCopyOfPrevious = computed(() => {
+
+    const sourceId = this.versionItem()?.sourceVersionId;
+
+    return this.history().some(v => v.timetableVersionId === sourceId);
+  });
 
   // The copy of the current timetable that was not published yet.
   private readonly waitingCopy = computed(() =>
@@ -560,6 +593,7 @@ export class GenerateTab implements OnInit {
         next: ({ list, version }) => {
 
           this.versionLoading.set(false);
+          this.versionsChecked.set(true);
 
           const failed = ([list, version] as (ApiResponse<unknown> | null)[]).find(r => r?.success === false);
 
@@ -576,6 +610,7 @@ export class GenerateTab implements OnInit {
           console.error('Failed to load the draft:', error);
 
           this.versionLoading.set(false);
+          this.versionsChecked.set(true);
           this.showVersionError(this.apiMessageService.getErrorMessage(error));
         },
       });
@@ -782,9 +817,8 @@ export class GenerateTab implements OnInit {
   }
 
 
-  // "Copy and edit": the current timetable is not edited, its copy is. With a
-  // copy that waits already, that one opens.
-  // POST /api/timetable/versions/{id}/clone
+  // "Copy and edit" on the current timetable: it is not edited, its copy is.
+  // With a copy that waits already, that one opens.
   editCurrent(): void {
 
     const waiting = this.waitingCopy();
@@ -796,15 +830,82 @@ export class GenerateTab implements OnInit {
       return;
     }
 
-    if (!current || !this.canCopy()) {
+    if (current) {
+      this.copyTimetable(current.timetableVersionId);
+    }
+  }
+
+  // Copies the current timetable, or one that was published before. There is
+  // one copy at a time: with another one it asks first, and then replaces it.
+  copyTimetable(versionId: number): void {
+
+    if (this.readOnly() || this.isSaving()) {
       return;
     }
+
+    const oldCopies = this.versions()
+      .filter(v => v.timetableJobId === null && v.status === TimetableVersionStatus.Draft)
+      .map(v => v.timetableVersionId);
+
+    if (oldCopies.length === 0) {
+      this.sendCopy(versionId, []);
+      return;
+    }
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        direction: this.language.currentDirection(),
+        data: {
+          icon: 'content_copy',
+          titleKey: 'TIMETABLE.COPY.REPLACE_TITLE',
+          messageKey: 'TIMETABLE.COPY.REPLACE_MESSAGE',
+          confirmKey: 'TIMETABLE.COPY.REPLACE_CONFIRM',
+          tone: 'danger',
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.sendCopy(versionId, oldCopies);
+        }
+      });
+  }
+
+  // POST /api/timetable/versions/{id}/clone, then DELETE the old copies.
+  // In this order: when the copy is refused, the old one is still there.
+  private sendCopy(versionId: number, oldCopies: number[]): void {
 
     this.isSaving.set(true);
 
     this.timetableService
-      .copyVersion(current.timetableVersionId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .copyVersion(versionId)
+      .pipe(
+        switchMap(response => {
+
+          if (!response.success || oldCopies.length === 0) {
+            return of(response);
+          }
+
+          return forkJoin(oldCopies.map(id =>
+            this.timetableService.deleteVersion(id).pipe(
+              map(deleted => deleted.success ? id : null),
+              catchError((error: HttpErrorResponse) => {
+                console.error('Failed to delete the old copy:', error);
+                return of(null);
+              })
+            )
+          )).pipe(
+            // One that was not deleted stays in the bar, with its bin.
+            map(ids => {
+              this.removeVersions(ids.filter(id => id !== null));
+              return response;
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe({
         next: (response) => {
 
@@ -831,6 +932,11 @@ export class GenerateTab implements OnInit {
           this.showEditError(this.apiMessageService.getErrorMessage(error));
         },
       });
+  }
+
+  private removeVersions(ids: number[]): void {
+    this.deletedIds.update(deleted => [...deleted, ...ids]);
+    this.versions.update(list => list.filter(v => !ids.includes(v.timetableVersionId)));
   }
 
 
@@ -884,8 +990,7 @@ export class GenerateTab implements OnInit {
             return;
           }
 
-          this.deletedIds.update(ids => [...ids, versionId]);
-          this.versions.update(list => list.filter(v => v.timetableVersionId !== versionId));
+          this.removeVersions([versionId]);
           this.actionResult.show('success', this.apiMessageService.getMessage(response));
         },
 

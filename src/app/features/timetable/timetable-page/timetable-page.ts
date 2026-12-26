@@ -287,6 +287,19 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     this.generateTab()?.editCurrent();
   }
 
+  // The timetables published before: the generate tab reads the list.
+  readonly history = computed(() => this.generateTab()?.history() ?? []);
+
+  readonly historyLoading = computed(
+    () => this.canManage() && !(this.generateTab()?.versionsChecked() ?? false)
+  );
+
+  readonly canCopyPrevious = computed(() => this.generateTab()?.isSaving() === false);
+
+  copyPrevious(versionId: number): void {
+    this.generateTab()?.copyTimetable(versionId);
+  }
+
   openCurrentTerm(): void {
 
     const term = this.store.terms().find(t => t.isCurrent);

@@ -1,0 +1,23 @@
+@if (isShown()) {
+
+  <label class="field-label" for="timetable-choice">{{ 'TIMETABLE.HISTORY.SHOWN' | translate }}</label>
+
+  <div class="field-box is-select">
+    <select id="timetable-choice" (change)="onChange($any($event.target).value)">
+
+      @if (hasCurrent()) {
+        <option value="" [selected]="selectedId() === null">{{ 'TIMETABLE.PUBLISHED.TITLE' | translate }}</option>
+      }
+
+      @for (item of history(); track item.timetableVersionId) {
+        <option [value]="item.timetableVersionId" [selected]="item.timetableVersionId === selectedId()">
+          {{ getLabel(item) }}
+        </option>
+      }
+
+    </select>
+
+    <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+  </div>
+
+}

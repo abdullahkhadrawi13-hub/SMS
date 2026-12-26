@@ -247,10 +247,14 @@
           [showEdit]="!readOnly()"
           [canEdit]="canEditCurrent()"
           [hasWaitingCopy]="hasWaitingCopy()"
+          [history]="history()"
+          [historyLoading]="historyLoading()"
+          [canCopy]="canCopyPrevious()"
           [isTermLocked]="hasChanges()"
           (checked)="onPublishedChecked($event)"
           (openDrafts)="goToTab('generate')"
           (edit)="editCurrent()"
+          (copyPrevious)="copyPrevious($event)"
           (openCurrentTerm)="openCurrentTerm()"
         />
       </div>

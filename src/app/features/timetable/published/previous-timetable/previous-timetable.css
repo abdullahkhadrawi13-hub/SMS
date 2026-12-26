@@ -1,0 +1,11 @@
+/* The card is the one of the current timetable (published-tab.css), in grey:
+   nobody uses this one now. */
+
+.status > mat-icon {
+  color: var(--muted);
+}
+
+/* In one line with the box of the choice, not with its label */
+.edit {
+  align-self: flex-end;
+}

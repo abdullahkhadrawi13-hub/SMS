@@ -9,6 +9,7 @@
 
 .status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 
   gap: var(--sp-3);
@@ -19,6 +20,24 @@
 
 .status > div {
   flex: 1;
+
+  min-width: 220px;
+}
+
+/* In one line with the box of the choice, not with its label */
+app-timetable-choice:not(:empty) + .edit {
+  align-self: flex-end;
+}
+
+.none-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+
+  gap: var(--sp-3);
+
+  text-align: start;
 }
 
 .status > mat-icon {

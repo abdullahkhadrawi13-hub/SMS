@@ -3304,7 +3304,24 @@
       "LOADING": "Comparing…",
       "CLOSE": "Close"
     },
+    "HISTORY": {
+      "SHOWN": "Timetable shown",
+      "FROM_TO": "{{from}} to {{to}}",
+      "ON_DAY": "{{day}}, {{from}} to {{to}}",
+      "PUBLISHED_ON": "Published {{from}}",
+      "TITLE": "Previous timetable",
+      "TERM_TITLE": "Timetable published in this term",
+      "WAS_FROM_TO": "Published from {{from}} to {{to}}. Nobody sees it now.",
+      "WAS_ON_DAY": "Published on {{day}}, from {{from}} to {{to}}. Nobody sees it now.",
+      "WAS_PUBLISHED_ON": "Published {{from}}. Nobody sees it now.",
+      "COPY": "Copy this timetable",
+      "NONE_TITLE": "No timetable was published in this term"
+    },
     "COPY": {
+      "INFO_PREVIOUS": "This is a copy of a previous timetable. To make it the current one, press “Publish the copy”. Nothing changes for teachers and students before that.",
+      "REPLACE_TITLE": "Replace the copy you have?",
+      "REPLACE_MESSAGE": "You have a copy that is not published yet. Copying this timetable deletes it and starts a new copy.",
+      "REPLACE_CONFIRM": "Delete it and copy this one",
       "BUTTON": "Copy and edit",
       "CONTINUE": "Continue editing",
       "INFO": "You are editing a copy of the current timetable. To apply the changes to it, press “Publish the copy”. Nothing changes for teachers and students before that.",

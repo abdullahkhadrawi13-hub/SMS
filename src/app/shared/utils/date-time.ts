@@ -53,3 +53,28 @@ export function formatApiDateTimeAsDate(
     year: 'numeric'
   }).format(fromApiDateTime(value));
 }
+
+
+// The same day without its year, where the year is known from the page:
+// "22 تشرين الأول" or "22 October".
+export function formatApiDateTimeAsDay(
+  value: string,
+  isArabic: boolean
+): string {
+  return new Intl.DateTimeFormat(isArabic ? LOCALE_AR : LOCALE_EN, {
+    day: 'numeric',
+    month: 'long'
+  }).format(fromApiDateTime(value));
+}
+
+
+// Only the local time of the day: "11:42 ص" or "11:42".
+export function formatApiDateTimeAsTime(
+  value: string,
+  isArabic: boolean
+): string {
+  return new Intl.DateTimeFormat(isArabic ? LOCALE_AR : LOCALE_EN, {
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(fromApiDateTime(value));
+}
