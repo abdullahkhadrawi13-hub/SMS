@@ -7,7 +7,7 @@
   @if (isStale() && !isRunning()) {
     <p class="stale" role="status">
       <mat-icon aria-hidden="true">warning</mat-icon>
-      {{ 'TIMETABLE.GENERATE.DRAFTS.STALE' | translate }}
+      {{ (isStaleByPublish() ? 'TIMETABLE.GENERATE.DRAFTS.STALE_PUBLISHED' : 'TIMETABLE.GENERATE.DRAFTS.STALE') | translate }}
     </p>
   }
 
@@ -27,7 +27,15 @@
             (change)="draftSelect.emit(row.timetableVersionId)"
           />
 
-          <span class="name">{{ 'TIMETABLE.GENERATE.DRAFTS.DRAFT_NUMBER' | translate: { number: row.number } }}</span>
+          <span class="name">
+            {{ 'TIMETABLE.GENERATE.DRAFTS.DRAFT_NUMBER' | translate: { number: row.number } }}
+
+            @if (row.timetableVersionId === publishedId()) {
+              <span class="chip" [class.is-review]="isUnderReview()">
+                {{ (isUnderReview() ? 'TIMETABLE.PUBLISH.CHIP_REVIEW' : 'TIMETABLE.PUBLISH.CHIP') | translate }}
+              </span>
+            }
+          </span>
 
           <span class="numbers">
             <span [matTooltip]="'TIMETABLE.GENERATE.DRAFTS.GAPS_HELP' | translate" matTooltipPosition="above">
@@ -51,57 +59,85 @@
       }
     </div>
 
-    @if (showGenerate()) {
-      <div class="again" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+    @if (showGenerate() || showPublish()) {
+      <div class="again">
 
-        <button
-          mat-stroked-button
-          type="button"
-          aria-haspopup="dialog"
-          [attr.aria-expanded]="isMenuOpen()"
-          [disabled]="!canGenerate()"
-          (click)="isMenuOpen.set(true)"
-        >
-          <mat-icon aria-hidden="true">refresh</mat-icon>
-          <span class="again-text">{{ 'TIMETABLE.GENERATE.GENERATE_AGAIN' | translate }}</span>
-        </button>
+        @if (showGenerate()) {
+          <button
+            mat-stroked-button
+            type="button"
+            class="again-button"
+            cdkOverlayOrigin
+            #origin="cdkOverlayOrigin"
+            aria-haspopup="dialog"
+            [attr.aria-expanded]="isMenuOpen()"
+            [disabled]="!canGenerate()"
+            (click)="isMenuOpen.set(true)"
+          >
+            <mat-icon aria-hidden="true">refresh</mat-icon>
+            <span class="again-text">{{ 'TIMETABLE.GENERATE.GENERATE_AGAIN' | translate }}</span>
+          </button>
+
+          <ng-template
+            cdkConnectedOverlay
+            [cdkConnectedOverlayOrigin]="origin"
+            [cdkConnectedOverlayOpen]="isMenuOpen()"
+            [cdkConnectedOverlayPositions]="[
+              { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 6 },
+              { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -6 }
+            ]"
+            [cdkConnectedOverlayViewportMargin]="16"
+            [cdkConnectedOverlayPush]="true"
+            cdkConnectedOverlayHasBackdrop
+            cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+            (backdropClick)="isMenuOpen.set(false)"
+            (detach)="isMenuOpen.set(false)"
+          >
+            <div
+              class="menu"
+              role="dialog"
+              [attr.aria-label]="'TIMETABLE.GENERATE.GENERATE_AGAIN' | translate"
+              cdkTrapFocus
+              cdkTrapFocusAutoCapture
+            >
+              <app-draft-count name="timetable-draft-count-again" [(count)]="count" />
+
+              <p>{{ 'TIMETABLE.GENERATE.REPLACES' | translate }}</p>
+
+              <button mat-flat-button type="button" (click)="confirmGenerate()">
+                {{ 'TIMETABLE.GENERATE.GENERATE' | translate }}
+              </button>
+            </div>
+          </ng-template>
+        }
+
+        @if (showPublish()) {
+          <button
+            mat-flat-button
+            type="button"
+            class="publish"
+            [disabled]="!canPublish()"
+            (click)="publish.emit()"
+          >
+            <mat-icon aria-hidden="true">publish</mat-icon>
+            {{ 'TIMETABLE.PUBLISH.BUTTON' | translate: { number: selectedNumber() } }}
+          </button>
+        }
 
       </div>
-
-      <ng-template
-        cdkConnectedOverlay
-        [cdkConnectedOverlayOrigin]="origin"
-        [cdkConnectedOverlayOpen]="isMenuOpen()"
-        [cdkConnectedOverlayPositions]="[
-          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 6 },
-          { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -6 }
-        ]"
-        [cdkConnectedOverlayViewportMargin]="16"
-        [cdkConnectedOverlayPush]="true"
-        cdkConnectedOverlayHasBackdrop
-        cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-        (backdropClick)="isMenuOpen.set(false)"
-        (detach)="isMenuOpen.set(false)"
-      >
-        <div
-          class="menu"
-          role="dialog"
-          [attr.aria-label]="'TIMETABLE.GENERATE.GENERATE_AGAIN' | translate"
-          cdkTrapFocus
-          cdkTrapFocusAutoCapture
-        >
-          <app-draft-count name="timetable-draft-count-again" [(count)]="count" />
-
-          <p>{{ 'TIMETABLE.GENERATE.REPLACES' | translate }}</p>
-
-          <button mat-flat-button type="button" (click)="confirmGenerate()">
-            {{ 'TIMETABLE.GENERATE.GENERATE' | translate }}
-          </button>
-        </div>
-      </ng-template>
     }
 
   </div>
+
+  <!-- Phone: the whole width, under the numbers -->
+  @if (showPublish()) {
+    <div class="publish-phone">
+      <button mat-flat-button type="button" [disabled]="!canPublish()" (click)="publish.emit()">
+        <mat-icon aria-hidden="true">publish</mat-icon>
+        {{ 'TIMETABLE.PUBLISH.BUTTON' | translate: { number: selectedNumber() } }}
+      </button>
+    </div>
+  }
 
   <ng-content />
 

@@ -1,5 +1,7 @@
 const crypto = require('crypto');
 
+const teachers = require('../data/teachers');
+
 
 // =====================================================
 // The timetable check and generator of the mock
@@ -37,6 +39,7 @@ const versions = [];
 
 let nextJobId = 1;
 let nextVersionId = 1;
+let nextRowVersion = 8143;
 
 
 // =====================================================
@@ -519,6 +522,7 @@ function createJob(termId, options, getInputs) {
     options,
     createdAt: Date.now(),
     fingerprint: getFingerprint(inputs),
+    publishedId: getPublishedId(termId),
     drafts,
     result: null
   };
@@ -572,6 +576,14 @@ function endJob(job, getInputs) {
     versions.push({
       jobId: job.id,
       fingerprint: job.fingerprint,
+
+      // Publishing another one after this job started makes its drafts stale.
+      publishedIdBefore: job.publishedId,
+
+      isUnderReview: false,
+      publishedAt: null,
+      rowVersion: getNextRowVersion(),
+
       dto: {
         timetableVersionId: nextVersionId++,
         academicTermId: job.termId,
@@ -649,12 +661,178 @@ function getVersion(id, getInputs) {
   const version = versions.find(v => v.dto.timetableVersionId === id);
 
   return version
-    ? {
-        ...version.dto,
-        isStale: getFingerprint(getInputs(version.dto.academicTermId)) !== version.fingerprint
-      }
+    ? { ...version.dto, isStale: isStale(version, getInputs) }
     : null;
 }
 
 
-module.exports = { getReadiness, createJob, getJob, getLatestJob, getVersion };
+// =====================================================
+// Publishing (PR #55)
+// =====================================================
+
+const DRAFT = 1;
+const PUBLISHED = 2;
+const ARCHIVED = 3;
+
+// A new one after every change, like the SQL Server column.
+function getNextRowVersion() {
+  const bytes = Buffer.alloc(8);
+
+  bytes.writeUInt32BE(nextRowVersion++, 4);
+
+  return bytes.toString('base64');
+}
+
+function findPublished(termId) {
+
+  const version = versions.find(v => v.dto.academicTermId === termId && v.dto.status === PUBLISHED);
+
+  // A teacher with lessons in it was deactivated. Activating the teacher
+  // again does not undo it. (The backend does this in the same request that
+  // deactivates; here it is noticed the next time the timetable is read.)
+  if (version && !version.isUnderReview) {
+
+    const inactiveIds = new Set(teachers.filter(t => !t.isActive).map(t => t.teacherId));
+
+    version.isUnderReview = version.dto.sections.some(s =>
+      s.lessons.some(l => inactiveIds.has(l.teacherId))
+    );
+  }
+
+  return version || null;
+}
+
+function getPublishedId(termId) {
+  return findPublished(termId)?.dto.timetableVersionId ?? null;
+}
+
+function isStale(version, getInputs) {
+
+  const { status, academicTermId } = version.dto;
+
+  return status === DRAFT && (
+    getFingerprint(getInputs(academicTermId)) !== version.fingerprint
+    || getPublishedId(academicTermId) !== version.publishedIdBefore
+  );
+}
+
+function toItemDto(version, getInputs) {
+
+  const { periods, sections, ...dto } = version.dto;
+
+  return {
+    ...dto,
+    isStale: isStale(version, getInputs),
+    isUnderReview: version.isUnderReview,
+    publishedAt: version.publishedAt,
+    rowVersion: version.rowVersion
+  };
+}
+
+function getVersions(termId, getInputs) {
+
+  findPublished(termId);
+
+  return versions
+    .filter(v => v.dto.academicTermId === termId)
+    .map(v => toItemDto(v, getInputs))
+    .reverse();
+}
+
+
+// { status, error: [ar, en] } or { data }
+function publishVersion(id, rowVersion, term, getInputs) {
+
+  const version = versions.find(v => v.dto.timetableVersionId === id);
+  const fail = (status, ar, en) => ({ status, error: [ar, en] });
+
+  if (!term.isActive) {
+    return fail(400,
+      'الفصل الأكاديمي غير نشط، ولا يمكن نشر جدول دراسي له.',
+      'This academic term is inactive, so a timetable cannot be published for it.');
+  }
+
+  if (!term.isCurrent) {
+    return fail(400,
+      'يمكن نشر الجدول الدراسي للفصل الأكاديمي الحالي فقط.',
+      'A timetable can only be published for the current academic term.');
+  }
+
+  if (version.dto.status !== DRAFT) {
+    return fail(400, 'يمكن نشر المسودة فقط.', 'Only a draft can be published.');
+  }
+
+  if (rowVersion !== version.rowVersion) {
+    return fail(409,
+      'تغيّرت هذه المسودة بعد أن فتحتها. حدّث الصفحة وراجعها قبل النشر.',
+      'This draft changed after you opened it. Refresh and check it before publishing.');
+  }
+
+  if (isStale(version, getInputs)) {
+    return fail(400,
+      'هذه المسودة قديمة: تغيّرت المدخلات أو الجدول المنشور بعد توليدها. ولّد مسودة جديدة.',
+      'This draft is out of date: the inputs or the published timetable changed after it was made. Generate a new one.');
+  }
+
+  const previous = findPublished(term.academicTermId);
+
+  if (previous) {
+    previous.dto.status = ARCHIVED;
+    previous.isUnderReview = false;
+    previous.rowVersion = getNextRowVersion();
+  }
+
+  version.dto.status = PUBLISHED;
+  version.publishedAt = toTime(Date.now());
+  version.rowVersion = getNextRowVersion();
+
+  return { data: toItemDto(version, getInputs) };
+}
+
+
+// The published timetable of a term, with the lessons that match.
+// Returns { data, messageAr, messageEn } (the state is in data).
+function getPublished(termId, isShown) {
+
+  const version = termId === null ? null : findPublished(termId);
+
+  if (!version || version.isUnderReview) {
+    return {
+      messageAr: version ? 'الجدول الدراسي قيد المراجعة.' : 'الجدول الدراسي غير متاح بعد.',
+      messageEn: version ? 'The timetable is under review.' : 'The timetable is not available yet.',
+      data: {
+        academicTermId: termId,
+        state: version ? 3 : 2,
+        publishedAt: null,
+        periods: [],
+        lessons: []
+      }
+    };
+  }
+
+  return {
+    messageAr: 'تم جلب الجدول الدراسي بنجاح.',
+    messageEn: 'Timetable retrieved successfully.',
+    data: {
+      academicTermId: termId,
+      state: 1,
+      publishedAt: version.publishedAt,
+      periods: version.dto.periods,
+      lessons: version.dto.sections.flatMap(({ lessons, ...section }) =>
+        lessons.map(({ isLocked, ...lesson }) => ({ ...lesson, ...section }))
+      ).filter(isShown)
+    }
+  };
+}
+
+
+module.exports = {
+  getReadiness,
+  createJob,
+  getJob,
+  getLatestJob,
+  getVersion,
+  getVersions,
+  publishVersion,
+  getPublished
+};

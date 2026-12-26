@@ -13,7 +13,7 @@ import { ProblemGuide } from '../problem-guide';
 import { getProblemPlace, ProblemPlace, TimetableTab } from '../timetable-shared';
 
 
-type InputTab = Exclude<TimetableTab, 'generate'>;
+type InputTab = Exclude<TimetableTab, 'published' | 'generate'>;
 
 const INPUT_TABS: InputTab[] = ['periods', 'days', 'subjects'];
 

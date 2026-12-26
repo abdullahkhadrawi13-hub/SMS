@@ -13,10 +13,12 @@
         <app-draft-lesson
           [lesson]="lesson"
           [mode]="mode()"
+          [readOnly]="readOnly()"
+          [isNow]="row.number === nowPeriod()"
           (lessonSelect)="lessonSelect.emit($event)"
         />
       } @else {
-        <span class="empty" [class.is-gap]="row.empty === 'GAP'">
+        <span class="empty" [class.is-gap]="row.empty === 'GAP' && !readOnly()">
           {{ row.empty ? ('TIMETABLE.DRAFT_VIEW.EMPTY.' + row.empty | translate) : '—' }}
         </span>
       }

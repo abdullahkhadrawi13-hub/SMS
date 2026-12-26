@@ -1,0 +1,90 @@
+/* ================================
+   Today: the date, the lesson of now and the next one
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+section {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+}
+
+section > div {
+  display: grid;
+  align-content: center;
+
+  min-width: 0;
+  padding: 14px 20px;
+}
+
+section > div + div {
+  border-inline-start: 1px solid var(--rule);
+}
+
+.message {
+  grid-column: 2 / -1;
+}
+
+strong {
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+small,
+span {
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.is-now {
+  background: var(--accent-soft);
+}
+
+.is-now strong {
+  color: var(--accent-ink);
+}
+
+
+/* ---------- Phone (under 720px): the date above the two lessons ---------- */
+
+@media (max-width: 719.98px) {
+
+  section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  section > div {
+    align-content: start;
+
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  section > .date {
+    grid-column: 1 / -1;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+
+    gap: 0 var(--sp-2);
+
+    border-block-end: 1px solid var(--rule);
+  }
+
+  section > .date + div {
+    border-inline-start: 0;
+  }
+
+  .message {
+    grid-column: 1 / -1;
+  }
+
+}

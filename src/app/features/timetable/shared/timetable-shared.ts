@@ -10,14 +10,16 @@ import {
 // Shared types and helpers of the Timetable section
 // =========================
 
-// The tabs of the Timetable page, in the order the admin fills them.
+// The tabs of the Timetable page: the published timetable, then the steps in
+// the order the admin fills them.
+// - published: the timetable everybody sees now
 // - periods: when each period starts and ends
 // - days:    how many periods each class has on each day
 // - subjects: how the week of a class is shared between its subjects
 // - generate: the check of the inputs, then the drafts
-export type TimetableTab = 'periods' | 'days' | 'subjects' | 'generate';
+export type TimetableTab = 'published' | 'periods' | 'days' | 'subjects' | 'generate';
 
-export const TIMETABLE_TABS: TimetableTab[] = ['periods', 'days', 'subjects', 'generate'];
+export const TIMETABLE_TABS: TimetableTab[] = ['published', 'periods', 'days', 'subjects', 'generate'];
 
 
 // The API takes period numbers from 1 to 12.
@@ -247,7 +249,7 @@ export function getShortName(fullName: string): string {
 
 // Where a problem is fixed: a tab of this page, or another section.
 export type ProblemPlace =
-  | Exclude<TimetableTab, 'generate'>
+  | Exclude<TimetableTab, 'published' | 'generate'>
   | 'assignments'
   | 'teachers';
 

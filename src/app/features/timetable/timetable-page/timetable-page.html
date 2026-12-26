@@ -47,7 +47,7 @@
   </app-page-header>
 
 
-  <!-- Tabs, in the order the admin fills them -->
+  <!-- Tabs: the published timetable, then the steps in their order -->
   <nav
     mat-tab-nav-bar
     mat-stretch-tabs="false"
@@ -55,6 +55,18 @@
     class="timetable-tabs"
     [tabPanel]="tabPanel"
   >
+
+    <a
+      mat-tab-link
+      [active]="isActive('published')"
+      (click)="selectTab('published')"
+    >
+      <span class="tab-label">
+        <mat-icon aria-hidden="true">event_available</mat-icon>
+
+        <span>{{ 'TIMETABLE.TABS.PUBLISHED' | translate }}</span>
+      </span>
+    </a>
 
     <a
       mat-tab-link
@@ -221,6 +233,20 @@
           [hasUnsavedInputs]="hasChanges()"
           (openProblem)="goToProblem($event)"
           (jobChecked)="onJobChecked($event)"
+          (published)="onPublished()"
+        />
+      </div>
+
+      <!-- After the input tabs: hasChanges() asks them, so they come first -->
+      <div [hidden]="!isActive('published')">
+        <app-published-tab
+          [inputs]="inputs"
+          [isCurrentTerm]="store.selectedTerm()?.isCurrent ?? false"
+          [canManage]="canManage()"
+          [isTermLocked]="hasChanges()"
+          (checked)="onPublishedChecked($event)"
+          (openDrafts)="goToTab('generate')"
+          (openCurrentTerm)="openCurrentTerm()"
         />
       </div>
 

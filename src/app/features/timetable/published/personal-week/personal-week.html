@@ -1,0 +1,92 @@
+@if (timetable().state === State.NotAvailable) {
+
+  <app-state-card
+    type="empty"
+    icon="calendar_view_week"
+    [title]="message()"
+    [message]="'TIMETABLE.MY.NOT_AVAILABLE' | translate"
+  />
+
+} @else if (timetable().state === State.UnderReview) {
+
+  <app-state-card
+    type="empty"
+    icon="hourglass_empty"
+    [title]="message()"
+    [message]="'TIMETABLE.MY.UNDER_REVIEW' | translate"
+  />
+
+} @else if (lessons().length === 0) {
+
+  <app-state-card
+    type="empty"
+    icon="event_available"
+    [title]="'TIMETABLE.MY.NO_LESSONS' | translate"
+    [message]="'TIMETABLE.MY.NO_LESSONS_MESSAGE' | translate"
+  />
+
+} @else {
+
+  @if (today(); as today) {
+    <app-today-strip
+      [today]="today"
+      [date]="date()"
+      [holidayName]="holidayName()"
+      [schoolReturns]="schoolReturns()"
+      [mode]="mode()"
+    />
+  }
+
+  <section class="data-card" aria-labelledby="personal-week-title">
+
+    <header>
+      <h2 id="personal-week-title">{{ title() }}</h2>
+
+      <p>
+        @let periods = pluralKey('TIMETABLE.GENERATE.PERIODS', lessons().length) | translate: { count: lessons().length };
+
+        {{ 'TIMETABLE.DRAFT_VIEW.IN_WEEK' | translate: { periods } }}
+        @if (mode() === 'teacher') {
+          · {{ pluralKey('TIMETABLE.SECTIONS', sectionCount()) | translate: { count: sectionCount() } }}
+        }
+      </p>
+    </header>
+
+    <app-draft-week
+      class="on-computer"
+      [lessons]="lessons()"
+      [columns]="columns()"
+      [days]="days()"
+      [mode]="mode()"
+      [readOnly]="true"
+      [today]="todayWeekday()"
+      [nowPeriod]="today()?.nowPeriod ?? null"
+    />
+
+    <div class="on-phone">
+
+      <div class="day-buttons" role="group" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.DAYS' | translate">
+        @for (option of days(); track option) {
+          <button
+            type="button"
+            [class.is-today]="option === todayWeekday()"
+            [attr.aria-pressed]="option === day()"
+            (click)="selectDay(option)"
+          >{{ 'SCHOOL_INFO.DAYS.' + option | translate }}</button>
+        }
+      </div>
+
+      <app-draft-day-list
+        [lessons]="lessons()"
+        [columns]="columns()"
+        [day]="day()"
+        [mode]="mode()"
+        [readOnly]="true"
+        [nowPeriod]="day() === todayWeekday() ? today()?.nowPeriod ?? null : null"
+      />
+
+    </div>
+
+  </section>
+
+}

@@ -126,15 +126,14 @@ export const SIDEBAR_MENU: MenuItem[] = [
     group: 'academic'
   },
 
-  // The inputs and the drafts (Admin, AssistantPrincipal). The others wait
-  // until the backend can publish a timetable.
+  // Admin and AssistantPrincipal: the inputs, the drafts and the published
+  // timetable. The others: their own published week.
   {
     label: 'SIDEBAR.TIMETABLE',
     icon: 'schedule',
     route: '/timetable',
     roles: [Admin, AssistantPrincipal, Teacher, Student, Parent],
-    group: 'academic',
-    comingSoon: [Teacher, Student, Parent]
+    group: 'academic'
   },
 
   {

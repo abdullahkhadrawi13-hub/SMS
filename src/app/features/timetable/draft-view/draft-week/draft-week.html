@@ -22,8 +22,13 @@
   <tbody>
     @for (row of rows(); track row.day; let isFirst = $first) {
 
-      <tr>
-        <th scope="row">{{ 'SCHOOL_INFO.DAYS.' + row.day | translate }}</th>
+      <tr [class.is-today]="row.day === today()">
+        <th scope="row">
+          {{ 'SCHOOL_INFO.DAYS.' + row.day | translate }}
+          @if (row.day === today()) {
+            <small>{{ 'TIMETABLE.TODAY.TODAY' | translate }}</small>
+          }
+        </th>
 
         @for (cell of row.cells; track cell.period) {
 
@@ -32,12 +37,14 @@
               <app-draft-lesson
                 [lesson]="lesson"
                 [mode]="mode()"
+                [readOnly]="readOnly()"
+                [isNow]="isNow(row.day, cell)"
                 [pressed]="markedId() === lesson.assignmentId"
                 [dimmed]="markedId() !== null && markedId() !== lesson.assignmentId"
                 (lessonSelect)="lessonSelect.emit($event)"
               />
             } @else if (cell.empty) {
-              <span class="empty" [class.is-gap]="cell.empty === 'GAP'">
+              <span class="empty" [class.is-gap]="cell.empty === 'GAP' && !readOnly()">
                 {{ 'TIMETABLE.DRAFT_VIEW.EMPTY.' + cell.empty | translate }}
               </span>
             }

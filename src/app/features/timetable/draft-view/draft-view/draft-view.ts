@@ -1,11 +1,11 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, model, signal } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { TimetableVersion } from '../../../../core/models/timetable';
+import { TimetablePeriod } from '../../../../core/models/timetable';
 import { Language } from '../../../../core/services/language';
 import { pluralKey } from '../../../../shared/utils/plural';
 
@@ -15,15 +15,29 @@ import {
   countGaps,
   DraftLesson,
   DraftViewMode,
-  toDraftLessons,
   toPeriodColumns,
+  toSortedIds,
 } from '../draft-shared';
 import { DraftWeek } from '../draft-week/draft-week';
 import { DraftWholeDay } from '../draft-whole-day/draft-whole-day';
 
 
-// The chosen draft: the week of one section or one teacher, or every section
-// on one day.
+// What can be picked, when the lessons are only of the open week.
+export interface WeekChoices {
+  sections: SectionChoice[];
+  teachers: TeacherChoice[];
+  days: number[];
+}
+
+// The drafts and the published timetable are on the page together.
+let nextId = 0;
+
+const DRAFT_MODES: DraftViewMode[] = ['section', 'teacher', 'day'];
+const WEEK_MODES: DraftViewMode[] = ['section', 'teacher'];
+
+
+// A draft or the published timetable: the week of one section or one
+// teacher, or (a draft) every section on one day.
 //   - draft-picker:    which one (beside the week)
 //   - draft-week:      the week, a row for every day (computer)
 //   - draft-day-list:  one day of it (phone)
@@ -32,6 +46,10 @@ import { DraftWholeDay } from '../draft-whole-day/draft-whole-day';
 // Pressing a lesson marks the ones like it (the same subject, or the same
 // teacher in a whole day), with a button to the week of its teacher or
 // section. On the phone, where one day shows, it opens that week directly.
+//
+// A draft comes with all its lessons, and the lists are read from them. The
+// published timetable comes one week at a time: its tab gives the lists
+// (choices), and loads the week the user picks.
 //
 // What the user picked stays when another draft opens, so the same week can
 // be compared between the drafts.
@@ -53,9 +71,15 @@ export class DraftView {
 
   private readonly language = inject(Language);
 
-  readonly version = input.required<TimetableVersion>();
+  readonly titleId = `week-title-${nextId++}`;
 
-  // Another draft is loading: this one is faded.
+  readonly lessons = input.required<DraftLesson[]>();
+  readonly periods = input.required<TimetablePeriod[]>();
+
+  // null: the lessons are of the whole school.
+  readonly choices = input<WeekChoices | null>(null);
+
+  // Another draft or week is loading: this one is faded.
   readonly isRefreshing = input(false);
 
   private readonly isArabic = computed(
@@ -65,10 +89,12 @@ export class DraftView {
 
   // ===== What the user picked =====
 
-  readonly mode = signal<DraftViewMode>('section');
+  readonly modes = computed(() => this.choices() ? WEEK_MODES : DRAFT_MODES);
 
-  private readonly pickedSectionId = signal<number | null>(null);
-  private readonly pickedTeacherId = signal<number | null>(null);
+  readonly mode = model<DraftViewMode>('section');
+  readonly pickedSectionId = model<number | null>(null);
+  readonly pickedTeacherId = model<number | null>(null);
+
   private readonly pickedDay = signal<number | null>(null);
 
   // The pressed lesson (null: none).
@@ -77,11 +103,9 @@ export class DraftView {
 
   // ===== Lists =====
 
-  readonly lessons = computed(() => toDraftLessons(this.version(), this.isArabic()));
-
   // In the order of the backend (class, then section).
   readonly sections = computed<SectionChoice[]>(() =>
-    [...new Map(this.lessons().map(l => [l.sectionId, l])).values()].map(l => ({
+    this.choices()?.sections ?? [...new Map(this.lessons().map(l => [l.sectionId, l])).values()].map(l => ({
       id: l.sectionId,
       name: l.sectionName,
       className: l.className,
@@ -91,6 +115,12 @@ export class DraftView {
 
   // The ones with the most gaps first: they are what a draft is judged by.
   readonly teachers = computed<TeacherChoice[]>(() => {
+
+    const choices = this.choices();
+
+    if (choices) {
+      return choices.teachers;
+    }
 
     const byTeacher = new Map<number, DraftLesson[]>();
 
@@ -112,7 +142,7 @@ export class DraftView {
 
   // Every day with lessons in the draft, so all the weeks have the same shape.
   readonly days = computed(() =>
-    [...new Set(this.lessons().map(l => l.day))].sort((a, b) => a - b)
+    this.choices()?.days ?? toSortedIds(this.lessons().map(l => l.day))
   );
 
   readonly day = computed(() => {
@@ -122,7 +152,7 @@ export class DraftView {
   });
 
   // What the arrows and the phone list go through.
-  readonly choices = computed<{ id: number; name: string }[]>(() =>
+  readonly options = computed<{ id: number; name: string }[]>(() =>
     this.mode() === 'teacher' ? this.teachers() : this.sections()
   );
 
@@ -131,13 +161,13 @@ export class DraftView {
 
     const id = this.mode() === 'teacher' ? this.pickedTeacherId() : this.pickedSectionId();
 
-    return this.choices().find(c => c.id === id) ?? this.choices()[0] ?? null;
+    return this.options().find(c => c.id === id) ?? this.options()[0] ?? null;
   });
 
 
   // ===== The week =====
 
-  readonly weekLessons = computed(() => {
+  private readonly pickedLessons = computed(() => {
 
     const id = this.current()?.id;
 
@@ -148,7 +178,17 @@ export class DraftView {
     }
   });
 
-  readonly columns = computed(() => toPeriodColumns(this.version(), this.weekLessons()));
+  // While a published week loads, the last one stays (faded).
+  readonly weekLessons = linkedSignal<{ lessons: DraftLesson[]; isWaiting: boolean }, DraftLesson[]>({
+    source: () => ({
+      lessons: this.pickedLessons(),
+      isWaiting: this.choices() !== null && this.isRefreshing(),
+    }),
+    computation: ({ lessons, isWaiting }, previous) =>
+      isWaiting && previous ? previous.value : lessons,
+  });
+
+  readonly columns = computed(() => toPeriodColumns(this.periods(), this.weekLessons()));
 
   readonly gapCount = computed(() => countGaps(this.weekLessons()));
 
@@ -221,7 +261,7 @@ export class DraftView {
     const id = this.current()?.id;
 
     if (id !== undefined) {
-      this.selectChoice(this.next(this.choices().map(c => c.id), id, by));
+      this.selectChoice(this.next(this.options().map(c => c.id), id, by));
     }
   }
 

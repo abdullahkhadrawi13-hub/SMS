@@ -10,6 +10,7 @@ import {
   DraftViewMode,
   EmptyReason,
   getEmptyReason,
+  isSameDouble,
   PeriodColumn,
 } from '../draft-shared';
 
@@ -48,6 +49,13 @@ export class DraftWeek {
   // The assignment whose lessons are marked (null: none).
   readonly markedId = input<number | null>(null);
 
+  // The teacher's, student's or parent's own page: the lessons are only read.
+  readonly readOnly = input(false);
+
+  // The row of today, and the period of now in it (null: not marked).
+  readonly today = input<number | null>(null);
+  readonly nowPeriod = input<number | null>(null);
+
   readonly lessonSelect = output<DraftLesson>();
 
   readonly rows = computed(() => this.days().map(day => {
@@ -62,7 +70,7 @@ export class DraftWeek {
 
       // The second half of the cell before. A break has its own column, so
       // a cell cannot go over it.
-      if (last && last.breakAfter === 0 && last.colSpan === 1 && this.isSameDouble(last.lesson, lesson)) {
+      if (last && last.breakAfter === 0 && last.colSpan === 1 && isSameDouble(last.lesson, lesson)) {
         last.colSpan = 2;
         last.breakAfter = breakAfter;
         continue;
@@ -80,13 +88,15 @@ export class DraftWeek {
     return { day, cells };
   }));
 
-  readonly pluralKey = pluralKey;
+  isNow(day: number, cell: WeekCell): boolean {
 
-  private isSameDouble(a: DraftLesson | null, b: DraftLesson | null): boolean {
-    return a !== null
-      && b !== null
-      && a.doubleGroup !== null
-      && a.doubleGroup === b.doubleGroup
-      && a.assignmentId === b.assignmentId;
+    const now = this.nowPeriod();
+
+    return day === this.today()
+      && now !== null
+      && now >= cell.period
+      && now < cell.period + cell.colSpan;
   }
+
+  readonly pluralKey = pluralKey;
 }

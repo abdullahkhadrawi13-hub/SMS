@@ -1,14 +1,33 @@
-<button
-  type="button"
-  [class.is-dimmed]="dimmed()"
-  [attr.aria-pressed]="pressed()"
-  [title]="lesson().subject + ' · ' + lesson().teacherName + ' · ' + lesson().sectionName"
-  (click)="lessonSelect.emit(lesson())"
->
+@if (readOnly()) {
+
+  <div class="lesson" [class.is-now]="isNow()">
+    <ng-container [ngTemplateOutlet]="content" />
+  </div>
+
+} @else {
+
+  <button
+    type="button"
+    class="lesson"
+    [class.is-dimmed]="dimmed()"
+    [attr.aria-pressed]="pressed()"
+    [title]="lesson().subject + ' · ' + lesson().teacherName + ' · ' + lesson().sectionName"
+    (click)="lessonSelect.emit(lesson())"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+
+}
+
+<ng-template #content>
   <span class="lesson-title">{{ title() }}</span>
   <span class="lesson-detail">{{ detail() }}</span>
 
   @if (lesson().doubleGroup !== null) {
     <span class="lesson-double">{{ 'TIMETABLE.DRAFT_VIEW.BACK_TO_BACK' | translate }}</span>
   }
-</button>
+
+  @if (isNow()) {
+    <span class="visually-hidden">{{ 'TIMETABLE.TODAY.NOW' | translate }}</span>
+  }
+</ng-template>

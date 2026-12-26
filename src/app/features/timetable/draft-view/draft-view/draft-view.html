@@ -2,13 +2,14 @@
 
   <section
     class="data-card"
-    aria-labelledby="draft-view-title"
+    [attr.aria-labelledby]="titleId"
     [class.is-day]="mode() === 'day'"
     [class.is-loading]="isRefreshing()"
     [attr.aria-busy]="isRefreshing()"
   >
 
     <app-draft-picker
+      [modes]="modes()"
       [mode]="mode()"
       [sections]="sections()"
       [teachers]="teachers()"
@@ -32,7 +33,7 @@
               [attr.aria-label]="(mode() === 'section' ? 'TIMETABLE.DRAFT_VIEW.SECTION' : 'TIMETABLE.DRAFT_VIEW.TEACHER') | translate"
               (change)="selectChoice(+$any($event.target).value)"
             >
-              @for (option of choices(); track option.id) {
+              @for (option of options(); track option.id) {
                 <option [value]="option.id" [selected]="option.id === choice.id">{{ option.name }}</option>
               }
             </select>
@@ -42,7 +43,7 @@
         }
 
         <div class="title">
-          <h2 id="draft-view-title">
+          <h2 [id]="titleId">
             {{ mode() === 'day' ? ('SCHOOL_INFO.DAYS.' + day() | translate) : choice.name }}
           </h2>
 
