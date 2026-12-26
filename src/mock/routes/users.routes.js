@@ -244,21 +244,245 @@ async function resetPassword(req, res, userId) {
 
 
 // =====================================================
+// The accounts (SMS API Reference - section 3). Admin only.
+//
+// GET  /api/users?pageNumber=&pageSize=&search=&role=&isActive=
+// GET  /api/users/{userId}
+// PUT  /api/users/{userId}
+// PUT  /api/users/{userId}/status?isActive=   (400 on your own account)
+// POST /api/auth/createUser                   (role 0 or 1 only)
+//
+// Things to try (Settings > Admin accounts):
+// - Add an account, then sign in with it: it asks for a new password.
+// - Use the login ID "assistant" again: the field turns red.
+// - Deactivate "assistant": they cannot sign in any more.
+// =====================================================
+
+const ASSISTANT_ROLE = 1;
+
+const NAME_FIELDS = [
+  'firstNameAr', 'fatherNameAr', 'grandFatherNameAr', 'familyNameAr',
+  'firstNameEn', 'fatherNameEn', 'grandFatherNameEn', 'familyNameEn'
+];
+
+const EDITABLE_FIELDS = [...NAME_FIELDS, 'loginId', 'phoneNumber'];
+
+// Without the reset password's delay.
+function answer(res, statusCode, messageAr, messageEn, data = null) {
+  res.writeHead(statusCode);
+  res.end(JSON.stringify({ success: statusCode < 400, messageAr, messageEn, data }));
+}
+
+// The user as the real API returns it (no password and no token).
+function toUserDto(user) {
+
+  const dto = {};
+
+  for (const field of ['userId', ...EDITABLE_FIELDS, 'role', 'isActive', 'mustChangePassword']) {
+    dto[field] = user[field];
+  }
+
+  return dto;
+}
+
+function getUsers(res, params) {
+
+  const pageNumber = Number(params.get('pageNumber') ?? 1);
+  const pageSize = Number(params.get('pageSize') ?? 10);
+
+  // Unlike the other lists, this one refuses wrong values.
+  if (!(pageNumber >= 1) || !(pageSize >= 1 && pageSize <= 100)) {
+    answer(res, 400, 'رقم الصفحة أو حجمها غير صالح.', 'Invalid page number or page size.');
+    return;
+  }
+
+  const role = params.get('role');
+  const isActive = params.get('isActive');
+  const words = (params.get('search') ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+
+  const found = users.filter(user =>
+    (role === null || user.role === Number(role)) &&
+    (isActive === null || String(user.isActive) === isActive) &&
+    words.every(word =>
+      [user.loginId, ...NAME_FIELDS.map(field => user[field])]
+        .some(value => String(value).toLowerCase().includes(word))
+    )
+  );
+
+  answer(res, 200, 'تم جلب المستخدمين بنجاح.', 'Users retrieved successfully.', {
+    items: found.slice((pageNumber - 1) * pageSize, pageNumber * pageSize).map(toUserDto),
+    totalCount: found.length,
+    pageNumber,
+    pageSize,
+    totalPages: Math.ceil(found.length / pageSize)
+  });
+}
+
+const isMissing = (body, fields) =>
+  fields.some(field => !String(body[field] ?? '').trim());
+
+function sendMissing(res) {
+  answer(
+    res, 400,
+    'فشل التحقق من صحة البيانات: جميع الحقول مطلوبة.',
+    'Validation failed: every field is required.'
+  );
+}
+
+async function createUser(req, res) {
+
+  const body = await readBody(req);
+
+  if (isMissing(body, [...EDITABLE_FIELDS, 'temporaryPassword'])) {
+    sendMissing(res);
+    return;
+  }
+
+  if (body.role !== ADMIN_ROLE && body.role !== ASSISTANT_ROLE) {
+    answer(
+      res, 400,
+      'هذا الرابط ينشئ حساب مدير أو مساعد مدير فقط.',
+      'Only an Admin or an AssistantPrincipal can be created here. Use /api/teachers or /api/students.'
+    );
+    return;
+  }
+
+  if (users.some(user => user.loginId === body.loginId)) {
+    answer(res, 400, 'اسم المستخدم موجود بالفعل.', 'Login ID already exists.');
+    return;
+  }
+
+  const user = {
+    userId: Math.max(...users.map(item => item.userId)) + 1,
+    role: body.role,
+    password: body.temporaryPassword,
+    mustChangePassword: true,
+    isActive: true,
+    token: `mock-${body.loginId}-token`
+  };
+
+  for (const field of EDITABLE_FIELDS) {
+    user[field] = body[field];
+  }
+
+  users.push(user);
+
+  answer(res, 200, 'تم إنشاء المستخدم بنجاح.', 'User created successfully.');
+}
+
+async function updateUser(req, res, user) {
+
+  const body = await readBody(req);
+
+  if (isMissing(body, EDITABLE_FIELDS)) {
+    sendMissing(res);
+    return;
+  }
+
+  if (users.some(item => item !== user && item.loginId === body.loginId)) {
+    answer(
+      res, 400,
+      'اسم المستخدم هذا مستخدم من قبل مستخدم آخر.',
+      'This login ID is already used by another user.'
+    );
+    return;
+  }
+
+  for (const field of EDITABLE_FIELDS) {
+    user[field] = body[field];
+  }
+
+  answer(res, 200, 'تم تعديل المستخدم بنجاح.', 'User updated successfully.', toUserDto(user));
+}
+
+function updateStatus(res, user, currentUser, isActive) {
+
+  if (user === currentUser && !isActive) {
+    answer(res, 400, 'لا يمكنك تعطيل حسابك.', 'You cannot deactivate your own account.');
+    return;
+  }
+
+  user.isActive = isActive;
+
+  answer(
+    res, 200,
+    isActive ? 'تم تفعيل المستخدم بنجاح.' : 'تم تعطيل المستخدم بنجاح.',
+    isActive ? 'User activated successfully.' : 'User deactivated successfully.',
+    toUserDto(user)
+  );
+}
+
+function accountRoutes(req, res, url) {
+
+  const pathname = url.pathname.toLowerCase();
+  const isCreate = req.method === 'POST' && pathname === '/api/auth/createuser';
+  const match = pathname.match(/^\/api\/users(?:\/(\d+)(\/status)?)?$/);
+
+  if (!isCreate && !(match && (req.method === 'GET' || req.method === 'PUT'))) {
+    return false;
+  }
+
+  const currentUser = getCurrentUser(req);
+
+  if (!currentUser || !currentUser.isActive) {
+    answer(res, 401, 'يجب تسجيل الدخول.', 'You must log in.');
+    return true;
+  }
+
+  if (currentUser.role !== ADMIN_ROLE) {
+    answer(res, 403, 'ليس لديك صلاحية.', 'You do not have permission.');
+    return true;
+  }
+
+  const invalidBody = () =>
+    answer(res, 400, 'الطلب غير صالح.', 'Invalid request body.');
+
+  if (isCreate) {
+    createUser(req, res).catch(invalidBody);
+    return true;
+  }
+
+  const [, userId, status] = match;
+
+  if (!userId) {
+    getUsers(res, url.searchParams);
+    return true;
+  }
+
+  const user = users.find(item => item.userId === Number(userId));
+
+  if (!user) {
+    answer(res, 404, 'المستخدم غير موجود.', 'User not found.');
+  } else if (req.method === 'GET') {
+    answer(res, 200, 'تم جلب المستخدم بنجاح.', 'User retrieved successfully.', toUserDto(user));
+  } else if (status) {
+    updateStatus(res, user, currentUser, url.searchParams.get('isActive') === 'true');
+  } else {
+    updateUser(req, res, user).catch(invalidBody);
+  }
+
+  return true;
+}
+
+
+// =====================================================
 // Router
 // =====================================================
 
 function usersRoutes(req, res) {
 
-  const pathname = req.url.split('?')[0].toLowerCase();
+  const url = new URL(req.url, 'http://localhost');
 
-  const match = pathname.match(/^\/api\/users\/(\d+)\/reset-password$/);
+  const match = url.pathname
+    .toLowerCase()
+    .match(/^\/api\/users\/(\d+)\/reset-password$/);
 
   if (req.method === 'POST' && match) {
     resetPassword(req, res, Number(match[1]));
     return true;
   }
 
-  return false;
+  return accountRoutes(req, res, url);
 }
 
 module.exports = usersRoutes;

@@ -1,0 +1,422 @@
+<!-- ================= Header (fixed) ================= -->
+<header class="fd-head">
+
+  <div class="fd-head-text">
+    <h2 mat-dialog-title>
+      {{ (isEditMode() ? 'ADMIN_ACCOUNTS.FORM.EDIT_TITLE' : 'ADMIN_ACCOUNTS.FORM.ADD_TITLE') | translate }}
+    </h2>
+
+    @if (!isEditMode()) {
+      <p class="fd-head-sub explain">
+        {{ 'ADMIN_ACCOUNTS.FORM.ADD_SUBTITLE' | translate }}
+      </p>
+    } @else if (account()) {
+      <p class="fd-head-sub">
+        <span>{{ accountName() }}</span>
+        ·
+        <span>{{ accountRoleKey() | translate }}</span>
+      </p>
+    }
+  </div>
+
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="'ADMIN_ACCOUNTS.FORM.CLOSE' | translate"
+    [disabled]="isSubmitting()"
+    (click)="requestClose()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+</header>
+
+
+@if (isLoading()) {
+
+  <!-- ================= Edit: loading ================= -->
+  <div class="fd-body">
+    <app-state-card
+      type="loading"
+      [framed]="false"
+      [message]="'ADMIN_ACCOUNTS.FORM.LOADING' | translate"
+    />
+  </div>
+
+  <footer class="fd-foot">
+    <span class="fd-foot-note"></span>
+
+    <button mat-stroked-button type="button" (click)="requestClose()">
+      {{ 'ADMIN_ACCOUNTS.FORM.CANCEL' | translate }}
+    </button>
+  </footer>
+
+} @else if (loadError()) {
+
+  <!-- ================= Edit: loading failed ================= -->
+  <div class="fd-body">
+    <app-state-card
+      type="error"
+      [framed]="false"
+      [message]="loadError() | translate"
+      [showRetry]="!isOtherAccount()"
+      (retry)="loadAccount()"
+    />
+  </div>
+
+  <footer class="fd-foot">
+    <span class="fd-foot-note"></span>
+
+    <button mat-stroked-button type="button" (click)="requestClose()">
+      {{ 'ADMIN_ACCOUNTS.FORM.CANCEL' | translate }}
+    </button>
+  </footer>
+
+} @else {
+
+  <form class="fd-form" [formGroup]="accountForm" (ngSubmit)="onSubmit()" novalidate>
+
+    <!-- ================= Body (scrolls) ================= -->
+    <div class="fd-body">
+
+      <!-- ---------- Role (add only: it never changes after that) ---------- -->
+      @if (!isEditMode()) {
+        <section class="fd-section" aria-labelledby="af-role-title">
+
+          <div class="fd-section-head">
+            <h3 id="af-role-title">{{ 'ADMIN_ACCOUNTS.FORM.ROLE.TITLE' | translate }}</h3>
+            <span class="fd-section-hint">· {{ 'ADMIN_ACCOUNTS.FORM.ROLE.HINT' | translate }}</span>
+          </div>
+
+          <div
+            class="roles"
+            role="radiogroup"
+            aria-labelledby="af-role-title"
+            [attr.aria-describedby]="isRoleInvalid() ? 'af-role-error' : null"
+          >
+            @for (role of roles; track role.value; let first = $first) {
+              <label [class.is-invalid]="isRoleInvalid()">
+                <input
+                  type="radio"
+                  formControlName="role"
+                  [value]="role.value"
+                  [attr.cdkFocusInitial]="first ? '' : null"
+                />
+
+                <span>
+                  <strong>{{ role.labelKey | translate }}</strong>
+                  {{ role.hintKey | translate }}
+                </span>
+              </label>
+            }
+          </div>
+
+          @if (isRoleInvalid()) {
+            <div class="field-error" id="af-role-error">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.ROLE' | translate }}</span>
+            </div>
+          }
+
+        </section>
+      }
+
+
+      <!-- ---------- Name ---------- -->
+      <section class="fd-section" aria-labelledby="af-name-title">
+
+        <div class="fd-section-head">
+          <h3 id="af-name-title">{{ 'ADMIN_ACCOUNTS.FORM.NAME.TITLE' | translate }}</h3>
+          <span class="fd-section-hint">· {{ 'ADMIN_ACCOUNTS.FORM.NAME.HINT' | translate }}</span>
+        </div>
+
+        <!-- In Arabic -->
+        <fieldset class="fd-name-row">
+          <legend>
+            <span>{{ 'ADMIN_ACCOUNTS.FORM.NAME.IN_ARABIC' | translate }}</span>
+            <span class="fd-lang-tag" lang="ar" aria-hidden="true">ع</span>
+          </legend>
+
+          <div class="fd-grid fd-grid-4">
+            @for (p of nameParts; track p.part) {
+              @let name = nameControl(p.part, 'Ar');
+
+              <div class="field">
+                <label class="field-label" [for]="'af-' + name">{{ p.labelKey | translate }}</label>
+
+                <div class="field-box" [class.is-invalid]="isFieldInvalid(name)">
+                  <input
+                    [id]="'af-' + name"
+                    [formControlName]="name"
+                    [maxlength]="nameMaxLength"
+                    [attr.aria-invalid]="isFieldInvalid(name)"
+                    [attr.aria-describedby]="describedBy(name)"
+                    dir="rtl"
+                    autocomplete="off"
+                  />
+                </div>
+
+                @if (isFieldInvalid(name)) {
+                  <div class="field-error" [id]="'af-' + name + '-error'">
+                    <mat-icon aria-hidden="true">error</mat-icon>
+                    <span>
+                      @if (accountForm.controls[name].hasError('required')) {
+                        {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.REQUIRED' | translate }}
+                      } @else if (accountForm.controls[name].hasError('pattern')) {
+                        {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.ARABIC_ONLY' | translate }}
+                      } @else {
+                        {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.MIN_LENGTH' | translate }}
+                      }
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </fieldset>
+
+        <!-- In English -->
+        <fieldset class="fd-name-row">
+          <legend>
+            <span>{{ 'ADMIN_ACCOUNTS.FORM.NAME.IN_ENGLISH' | translate }}</span>
+            <span class="fd-lang-tag" lang="en" aria-hidden="true">EN</span>
+          </legend>
+
+          <div class="fd-grid fd-grid-4">
+            @for (p of nameParts; track p.part) {
+              @let name = nameControl(p.part, 'En');
+
+              <div class="field">
+                <label class="field-label" [for]="'af-' + name">{{ p.labelKey | translate }}</label>
+
+                <div class="field-box" [class.is-invalid]="isFieldInvalid(name)">
+                  <input
+                    [id]="'af-' + name"
+                    [formControlName]="name"
+                    [maxlength]="nameMaxLength"
+                    [attr.aria-invalid]="isFieldInvalid(name)"
+                    [attr.aria-describedby]="describedBy(name)"
+                    dir="ltr"
+                    autocomplete="off"
+                  />
+                </div>
+
+                @if (isFieldInvalid(name)) {
+                  <div class="field-error" [id]="'af-' + name + '-error'">
+                    <mat-icon aria-hidden="true">error</mat-icon>
+                    <span>
+                      @if (accountForm.controls[name].hasError('required')) {
+                        {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.REQUIRED' | translate }}
+                      } @else if (accountForm.controls[name].hasError('pattern')) {
+                        {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.ENGLISH_ONLY' | translate }}
+                      } @else {
+                        {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.MIN_LENGTH' | translate }}
+                      }
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </fieldset>
+
+      </section>
+
+
+      <!-- ---------- Account ---------- -->
+      <section class="fd-section" aria-labelledby="af-account-title">
+
+        <div class="fd-section-head">
+          <h3 id="af-account-title">{{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.TITLE' | translate }}</h3>
+          <span class="fd-section-hint">· {{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.HINT' | translate }}</span>
+        </div>
+
+        <div class="fd-grid fd-grid-3">
+
+          <!-- Login ID -->
+          <div class="field">
+            <label class="field-label" for="af-loginId">{{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.LOGIN_ID' | translate }}</label>
+
+            <div class="field-box" [class.is-invalid]="isFieldInvalid('loginId')">
+              <input
+                id="af-loginId"
+                formControlName="loginId"
+                [maxlength]="loginIdMaxLength"
+                [attr.aria-invalid]="isFieldInvalid('loginId')"
+                [attr.aria-describedby]="describedBy('loginId', true)"
+                dir="ltr"
+                autocomplete="off"
+              />
+            </div>
+
+            @if (isFieldInvalid('loginId')) {
+              <div class="field-error" id="af-loginId-error">
+                <mat-icon aria-hidden="true">error</mat-icon>
+                <span>
+                  @if (accountForm.controls.loginId.hasError('required')) {
+                    {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.REQUIRED' | translate }}
+                  } @else if (accountForm.controls.loginId.hasError('taken')) {
+                    {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.LOGIN_ID_TAKEN' | translate }}
+                  } @else {
+                    {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.LOGIN_ID' | translate }}
+                  }
+                </span>
+              </div>
+            } @else {
+              <div class="field-help" id="af-loginId-help">{{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.LOGIN_ID_HELP' | translate }}</div>
+            }
+          </div>
+
+          <!-- Temporary password (add only) -->
+          @if (!isEditMode()) {
+            <div class="field">
+              <label class="field-label" for="af-temporaryPassword">{{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.TEMPORARY_PASSWORD' | translate }}</label>
+
+              <div class="field-box" [class.is-invalid]="isFieldInvalid('temporaryPassword')">
+                <input
+                  id="af-temporaryPassword"
+                  type="text"
+                  formControlName="temporaryPassword"
+                  [maxlength]="passwordMaxLength"
+                  [attr.aria-invalid]="isFieldInvalid('temporaryPassword')"
+                  [attr.aria-describedby]="describedBy('temporaryPassword', true)"
+                  dir="ltr"
+                  autocomplete="new-password"
+                  spellcheck="false"
+                />
+
+                <button
+                  type="button"
+                  class="field-action"
+                  [attr.aria-label]="'ADMIN_ACCOUNTS.FORM.ACCOUNT.GENERATE_LABEL' | translate"
+                  (click)="generatePassword()"
+                >
+                  <mat-icon aria-hidden="true">autorenew</mat-icon>
+                  {{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.GENERATE' | translate }}
+                </button>
+              </div>
+
+              @if (isFieldInvalid('temporaryPassword')) {
+                <div class="field-error" id="af-temporaryPassword-error">
+                  <mat-icon aria-hidden="true">error</mat-icon>
+                  <span>
+                    @if (accountForm.controls.temporaryPassword.hasError('required')) {
+                      {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.REQUIRED' | translate }}
+                    } @else {
+                      {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.PASSWORD' | translate }}
+                    }
+                  </span>
+                </div>
+              } @else {
+                <div class="field-help" id="af-temporaryPassword-help">{{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.PASSWORD_HELP' | translate }}</div>
+              }
+            </div>
+          }
+
+          <!-- Phone -->
+          <div class="field">
+            <label class="field-label" for="af-phoneNumber">{{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.PHONE_NUMBER' | translate }}</label>
+
+            <div class="field-box" [class.is-invalid]="isFieldInvalid('phoneNumber')">
+              <input
+                id="af-phoneNumber"
+                type="tel"
+                inputmode="numeric"
+                maxlength="10"
+                formControlName="phoneNumber"
+                (input)="onPhoneInput($event)"
+                [attr.aria-invalid]="isFieldInvalid('phoneNumber')"
+                [attr.aria-describedby]="describedBy('phoneNumber', true)"
+                dir="ltr"
+                autocomplete="off"
+                class="tabular"
+              />
+            </div>
+
+            @if (isFieldInvalid('phoneNumber')) {
+              <div class="field-error" id="af-phoneNumber-error">
+                <mat-icon aria-hidden="true">error</mat-icon>
+                <span>
+                  @if (accountForm.controls.phoneNumber.hasError('required')) {
+                    {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.REQUIRED' | translate }}
+                  } @else if (accountForm.controls.phoneNumber.hasError('digitsOnly')) {
+                    {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.DIGITS_ONLY' | translate }}
+                  } @else {
+                    {{ 'ADMIN_ACCOUNTS.FORM.VALIDATION.PHONE_NUMBER' | translate }}
+                  }
+                </span>
+              </div>
+            } @else {
+              <div class="field-help" id="af-phoneNumber-help">{{ 'ADMIN_ACCOUNTS.FORM.ACCOUNT.PHONE_HELP' | translate }}</div>
+            }
+          </div>
+
+        </div>
+
+        @if (isEditMode()) {
+          <div class="fd-note info">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>{{ (isOwnAccount() ? 'ADMIN_ACCOUNTS.FORM.ACCOUNT.OWN_PASSWORD_NOTE' : 'ADMIN_ACCOUNTS.FORM.ACCOUNT.RESET_NOTE') | translate }}</span>
+          </div>
+        }
+
+      </section>
+
+
+      @if (errorMessage()) {
+        <div class="fd-note bad" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ errorMessage() | translate }}</span>
+        </div>
+      }
+
+    </div>
+
+
+    <!-- ================= Footer (fixed) ================= -->
+    <footer class="fd-foot">
+
+      <span class="fd-foot-note" aria-live="polite">
+        @if (submitAttempted() && invalidCount() > 0) {
+          <mat-icon aria-hidden="true">error</mat-icon>
+          {{ invalidCountKey() | translate: { count: invalidCount() } }}
+        }
+      </span>
+
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="isSubmitting()"
+        (click)="requestClose()"
+      >
+        {{ 'ADMIN_ACCOUNTS.FORM.CANCEL' | translate }}
+      </button>
+
+      <button
+        mat-flat-button
+        type="submit"
+        class="fd-submit"
+        [class.is-busy]="isSubmitting()"
+        [attr.aria-disabled]="isSubmitting() ? 'true' : null"
+      >
+        <!-- The icon stays outside @if so mat-button can place it;
+             while saving it is hidden and the spinner shows instead. -->
+        <mat-icon aria-hidden="true" [class.fd-hidden]="isSubmitting()">
+          {{ isEditMode() ? 'save' : 'person_add' }}
+        </mat-icon>
+
+        @if (isSubmitting()) {
+          <mat-spinner class="fd-submit-spinner" diameter="18" aria-hidden="true" />
+        }
+
+        {{
+          (isSubmitting()
+            ? 'ADMIN_ACCOUNTS.FORM.SAVING'
+            : isEditMode() ? 'ADMIN_ACCOUNTS.FORM.UPDATE' : 'ADMIN_ACCOUNTS.FORM.CREATE') | translate
+        }}
+      </button>
+
+    </footer>
+
+  </form>
+}

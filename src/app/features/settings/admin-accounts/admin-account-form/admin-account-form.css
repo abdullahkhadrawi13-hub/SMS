@@ -1,0 +1,79 @@
+/* Only the choice of the role: the dialog and its fields are shared
+   (styles/dialogs.css, styles/fields.css). Colours and sizes from
+   src/tokens.css only. */
+
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.roles label {
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-3);
+
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+
+  cursor: pointer;
+}
+
+.roles label:hover {
+  background: var(--hover);
+}
+
+.roles label.is-invalid {
+  border-color: var(--bad);
+}
+
+.roles label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.roles label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.roles input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+
+  flex: none;
+
+  accent-color: var(--accent);
+  outline: none;
+  cursor: inherit;
+}
+
+.roles span {
+  color: var(--muted);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+.roles strong {
+  display: block;
+
+  color: var(--text);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.roles + .field-error {
+  margin-block-start: 6px;
+}
+
+@media (max-width: 719.98px) {
+
+  .roles {
+    grid-template-columns: 1fr;
+  }
+}

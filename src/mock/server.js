@@ -87,7 +87,7 @@ const server = http.createServer((req, res) => {
 
 
   // =========================
-  // Users API (reset password)
+  // Users API (accounts, reset password)
   // =========================
 
   if (usersRoutes(req, res)) {

@@ -1,0 +1,39 @@
+<app-page-header
+  [title]="'ADMIN_ACCOUNTS.HEADER.TITLE' | translate"
+  [subtitle]="'ADMIN_ACCOUNTS.HEADER.SUBTITLE' | translate"
+  backLink="/settings"
+  [backLabel]="'ADMIN_ACCOUNTS.HEADER.BACK' | translate"
+>
+  <button actions mat-flat-button type="button" (click)="form.openNew()">
+    <mat-icon aria-hidden="true">person_add</mat-icon>
+    {{ 'ADMIN_ACCOUNTS.HEADER.ADD' | translate }}
+  </button>
+</app-page-header>
+
+@if (errorMessage()) {
+
+  <app-state-card
+    type="error"
+    [message]="errorMessage()"
+    [showRetry]="errorRetryable()"
+    (retry)="load()"
+  />
+
+} @else if (accounts().length === 0) {
+
+  <!-- Never empty after loading: the signed-in Admin is in it -->
+  <app-state-card type="loading" [message]="'ADMIN_ACCOUNTS.LOADING' | translate" />
+
+} @else {
+
+  <app-admin-accounts-table
+    [accounts]="accounts()"
+    [currentUserId]="currentUserId()"
+    [isRefreshing]="isLoading()"
+    [isPhone]="isPhone()"
+    (editAccount)="form.openEdit($event)"
+    (resetPassword)="openResetPassword($event)"
+    (toggleStatus)="toggleStatus($event)"
+  />
+
+}

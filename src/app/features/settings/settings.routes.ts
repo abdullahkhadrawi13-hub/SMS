@@ -46,6 +46,18 @@ export const SETTINGS_ROUTES: Routes = [
         .then(m => m.SpecialDaysPage)
   },
 
+  // /settings/admin-accounts : the Admins and Assistant Principals (Admin only)
+  {
+    path: 'admin-accounts',
+    canActivate: [roleGuard],
+    data: {
+      roles: [UserRole.Admin]
+    },
+    loadComponent: () =>
+      import('./admin-accounts/admin-accounts-page/admin-accounts-page')
+        .then(m => m.AdminAccountsPage)
+  },
+
   // /settings/attendance-officer : choose the attendance officer (Admin only)
   {
     path: 'attendance-officer',

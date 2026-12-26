@@ -1,5 +1,31 @@
+import { LoginResponse } from './login-response';
+import { UserRole } from './user-role';
+
+
 // User accounts (API Reference, section 3: Authentication & Users).
 // Admin only.
+
+
+// One account (GET /api/users and GET /api/users/{userId}):
+// the login's user, without the token.
+export type UserAccount = Omit<LoginResponse, 'token'>;
+
+
+// PUT /api/users/{userId}. Every field is required.
+// The role and the password are not here: the role never changes.
+export type UpdateUserRequest = Omit<
+  UserAccount,
+  'userId' | 'role' | 'isActive' | 'mustChangePassword'
+>;
+
+
+// POST /api/auth/createUser: an Admin or an Assistant Principal only.
+// Any other role is refused (400): teachers, students and parents are
+// created by their own endpoints.
+export interface CreateUserRequest extends UpdateUserRequest {
+  role: UserRole;
+  temporaryPassword: string;
+}
 
 
 // POST /api/users/{userId}/reset-password
