@@ -1,0 +1,141 @@
+<header>
+  <div>
+    <div class="school">{{ schoolName() }}</div>
+    @if (school()?.address; as address) {
+      <div class="contact">{{ address }}</div>
+    }
+    @if (school()?.phoneNumber; as phone) {
+      <div class="contact"><bdi dir="ltr">{{ phone }}</bdi></div>
+    }
+  </div>
+
+  <dl>
+    @if (yearName()) {
+      <dt>{{ 'ATTENDANCE_REPORT.PAPER.YEAR' | translate }}</dt>
+      <dd>{{ yearName() }}</dd>
+    }
+    @if (termName()) {
+      <dd class="term">{{ termName() }}</dd>
+    }
+    <dt>{{ 'ATTENDANCE_REPORT.PAPER.DATE' | translate }}</dt>
+    <dd>{{ formatDate(printedOn()) }}</dd>
+  </dl>
+</header>
+
+
+<h1>
+  {{ 'ATTENDANCE_REPORT.PAPER.TITLE' | translate: {
+    name: sectionName()
+      ? ('STUDENT_GRADES.CLASS_SECTION' | translate: { class: className(), section: sectionName() })
+      : className()
+  } }}
+</h1>
+
+<p class="period">
+  {{ 'ATTENDANCE_REPORT.PERIOD' | translate: { from: formatDate(report().from), to: formatDate(report().to) } }}
+</p>
+
+
+<div class="summary" [class.has-sections]="showSections()">
+
+  <!-- innerHTML: the texts have <b> around the two main numbers -->
+  <p>
+    <span [innerHTML]="'ATTENDANCE_REPORT.PAPER.SUMMARY' | translate: {
+      rate: formatRate(report().summary.attendanceRate),
+      days: (pluralKey('ATTENDANCE_REPORT.PAPER.DAYS', report().schoolDays) | translate: { count: report().schoolDays })
+    }"></span>
+    {{ ' ' }}
+    @if (absent().length > 0) {
+      <span [innerHTML]="'ATTENDANCE_REPORT.PAPER.ABSENT' | translate: {
+        students: (pluralKey('ATTENDANCE_REPORT.PAPER.STUDENTS_COUNT', absent().length) | translate: { count: absent().length }),
+        count: report().summary.studentCount,
+        days: (pluralKey('ATTENDANCE_REPORT.PAPER.DAYS', report().summary.absentCount) | translate: { count: report().summary.absentCount })
+      }"></span>
+    } @else {
+      {{ 'ATTENDANCE_REPORT.PAPER.NO_ABSENT' | translate }}
+    }
+  </p>
+
+  @if (showSections()) {
+    <table class="sections">
+      <thead>
+        <tr>
+          <th>{{ 'ATTENDANCE.RECORD_SELECTOR.SECTION' | translate }}</th>
+          <th>{{ 'ATTENDANCE_REPORT.PAPER.STUDENTS' | translate }}</th>
+          <th>{{ 'ATTENDANCE_REPORT.STUDENTS.ABSENT_DAYS' | translate }}</th>
+          <th>{{ 'ATTENDANCE_REPORT.NUMBERS.RATE' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (section of sections(); track section.sectionId) {
+          <tr>
+            <td>{{ section.name }}</td>
+            <td>{{ section.studentCount }}</td>
+            <td>{{ section.absentCount }}</td>
+            <td>{{ formatRate(section.attendanceRate) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+</div>
+
+
+@if (absent().length > 0) {
+  <table class="students">
+    <thead>
+      <tr>
+        <th class="serial">{{ 'ATTENDANCE_REPORT.PAPER.SERIAL' | translate }}</th>
+        <th class="name">{{ 'ATTENDANCE_REPORT.PAPER.STUDENT' | translate }}</th>
+        <th>{{ 'ATTENDANCE_REPORT.PAPER.NUMBER' | translate }}</th>
+        @if (!sectionName()) {
+          <th>{{ 'ATTENDANCE.RECORD_SELECTOR.SECTION' | translate }}</th>
+        }
+        <th class="narrow">{{ 'ATTENDANCE_REPORT.STUDENTS.ABSENT_DAYS' | translate }}</th>
+        <th class="narrow">{{ 'ATTENDANCE_REPORT.STUDENTS.PRESENT_DAYS' | translate }}</th>
+        <th class="narrow">{{ 'ATTENDANCE_REPORT.NUMBERS.RATE' | translate }}</th>
+        <th class="narrow">{{ 'ATTENDANCE_REPORT.STUDENTS.LAST_ABSENT' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (student of absent(); track student.studentId) {
+        <tr>
+          <td class="serial">{{ $index + 1 }}</td>
+          <td class="name">{{ student.name }}</td>
+          <td>{{ student.studentNumber }}</td>
+          @if (!sectionName()) {
+            <td>{{ student.section }}</td>
+          }
+          <td class="absent">{{ student.absentCount }}</td>
+          <td>{{ student.presentCount }}</td>
+          <td>{{ formatRate(student.attendanceRate) }}</td>
+          <td>{{ shortDate(student.lastAbsentDate) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+
+@for (list of nameLists(); track list.key) {
+  <h2>{{ list.key | translate: { count: list.students.length } }}</h2>
+
+  <div class="names">
+    @for (student of list.students; track student.studentId) {
+      <div>
+        @if (sectionName()) {
+          {{ student.name }}
+        } @else {
+          {{ 'ATTENDANCE_REPORT.PAPER.NAME_SECTION' | translate: { name: student.name, section: student.section } }}
+        }
+      </div>
+    }
+  </div>
+}
+
+
+<div class="signature">
+  <div>{{ 'ATTENDANCE_REPORT.PAPER.PRINCIPAL' | translate }}<i></i></div>
+  <div>{{ 'ATTENDANCE_REPORT.PAPER.SIGNATURE' | translate }}<i></i></div>
+</div>

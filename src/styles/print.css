@@ -1,0 +1,89 @@
+/* ==========================================================
+   Printing a report
+   A report that can be printed puts its paper (<app-report-print>) at the
+   end of <body>. It is hidden on the screen; on paper it is the only thing.
+   The other pages print as before.
+   Part of the global styles (src/styles.css imports it).
+   Colours come from src/tokens.css (--print-…, the same in both themes).
+   ========================================================== */
+
+/* One page per language: the foot of the page is written here, not in i18n.
+   (Chrome and Edge print it; other browsers may leave it out.) */
+@page report-ar {
+  size: A4 portrait;
+  margin: 15mm 16mm 20mm;
+
+  @bottom-right {
+    content: "تُحسب الأيام التي سُجّل فيها الحضور فقط.";
+
+    color: var(--print-muted);
+
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: rtl;
+  }
+
+  @bottom-left {
+    content: "صفحة " counter(page) " من " counter(pages);
+
+    color: var(--print-muted);
+
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: rtl;
+  }
+}
+
+@page report-en {
+  size: A4 portrait;
+  margin: 15mm 16mm 20mm;
+
+  @bottom-left {
+    content: "Only the days with recorded attendance count.";
+
+    color: var(--print-muted);
+
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: ltr;
+  }
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+
+    color: var(--print-muted);
+
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: ltr;
+  }
+}
+
+app-report-print {
+  display: none;
+}
+
+@media print {
+
+  body:has(> app-report-print) {
+    height: auto;
+
+    background: var(--print-paper);
+
+    overflow: visible;
+  }
+
+  body > app-report-print {
+    display: block;
+
+    page: report-ar;
+  }
+
+  html[lang='en'] body > app-report-print {
+    page: report-en;
+  }
+
+  body:has(> app-report-print) > :not(app-report-print) {
+    display: none;
+  }
+}

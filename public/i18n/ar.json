@@ -3156,5 +3156,92 @@
       "NO_STUDENTS": "لا يوجد طلاب في هذه الشعبة في هذا الفصل.",
       "NO_MATCH": "لا يوجد طلاب ضمن هذا الاختيار."
     }
+  },
+  "ATTENDANCE_REPORT": {
+    "TITLE": "تقرير الحضور",
+    "SUBTITLE": "أيام الحضور والغياب لصف أو شعبة خلال فترة تختارها.",
+    "PRINT": "طباعة",
+    "LOADING": "جاري تحميل التقرير...",
+    "ALL_SECTIONS": "كل الشعب",
+    "SECTION": "شعبة {{section}}",
+    "FROM": "من",
+    "TO": "إلى",
+    "PERIOD": "من {{from}} إلى {{to}}",
+    "NOTE": "تُحسب الأيام المسجَّلة فقط. اليوم الذي لم يُسجَّل لا يُعدّ حضورًا ولا غيابًا.",
+    "QUICK": {
+      "LABEL": "فترة سريعة:",
+      "WEEK": "هذا الأسبوع",
+      "MONTH": "هذا الشهر",
+      "TERM": "الفصل كله"
+    },
+    "NUMBERS": {
+      "ARIA": "ملخص الحضور في الفترة",
+      "RATE": "نسبة الحضور",
+      "RATE_CAPTION": "من الأيام المسجَّلة",
+      "SCHOOL_DAYS": "أيام الدوام",
+      "SCHOOL_DAYS_CAPTION": "بلا العطل في الفترة",
+      "ABSENT_STUDENTS": "طلاب غابوا",
+      "ABSENT_STUDENTS_CAPTION": "من أصل {{count}}",
+      "ABSENT_DAYS": "مجموع أيام الغياب",
+      "ABSENT_DAYS_CAPTION": "لكل الطلاب معًا"
+    },
+    "SECTIONS": {
+      "TITLE": "مقارنة الشعب",
+      "ABSENT": "أيام الغياب: {{count}}"
+    },
+    "STUDENTS": {
+      "ORDER": "الأكثر غيابًا أولًا",
+      "ALL": "كل الطلاب",
+      "ABSENT": "لديهم غياب",
+      "STUDENT": "الطالب",
+      "ABSENT_DAYS": "أيام الغياب",
+      "PRESENT_DAYS": "أيام الحضور",
+      "LAST_ABSENT": "آخر غياب",
+      "ABSENT_DAYS_LINE": "أيام الغياب: {{count}}",
+      "LAST_ABSENT_LINE": "آخر غياب {{date}}",
+      "NO_ABSENCE": "بلا غياب"
+    },
+    "EMPTY": {
+      "SELECT_TITLE": "اختر الصف لعرض التقرير",
+      "SELECT_MESSAGE": "يمكنك بعدها اختيار شعبة واحدة وتغيير الفترة.",
+      "RANGE_TITLE": "غيّر الفترة لعرض التقرير",
+      "RANGE_MESSAGE": "اختر فترة سريعة، أو تاريخين ضمن فصل دراسي واحد.",
+      "NO_RECORDS_TITLE": "لم يُسجَّل حضور في هذه الفترة",
+      "NO_RECORDS_MESSAGE": "أيام الدوام في الفترة: {{count}}، ولم يُسجَّل الحضور في أي منها.",
+      "NO_ABSENCES": "لا يوجد غياب في هذه الفترة."
+    },
+    "PAPER": {
+      "TITLE": "كشف الحضور والغياب، {{name}}",
+      "YEAR": "العام الدراسي",
+      "DATE": "التاريخ",
+      "SUMMARY": "نسبة الحضور في هذه الفترة <b>⁦{{rate}}⁩</b>، وعدد أيام الدوام فيها {{days}}.",
+      "ABSENT": "غاب {{students}} من أصل {{count}}، ومجموع الغياب <b>{{days}}</b>.",
+      "NO_ABSENT": "لم يغب أي طالب.",
+      "DAYS": {
+        "ZERO": "{{count}} يوم",
+        "ONE": "يوم واحد",
+        "TWO": "يومان",
+        "FEW": "{{count}} أيام",
+        "MANY": "{{count}} يومًا",
+        "OTHER": "{{count}} يوم"
+      },
+      "STUDENTS_COUNT": {
+        "ZERO": "{{count}} طالب",
+        "ONE": "طالب واحد",
+        "TWO": "طالبان",
+        "FEW": "{{count}} طلاب",
+        "MANY": "{{count}} طالبًا",
+        "OTHER": "{{count}} طالب"
+      },
+      "STUDENTS": "الطلاب",
+      "SERIAL": "م",
+      "STUDENT": "اسم الطالب",
+      "NUMBER": "الرقم المدرسي",
+      "NEVER_ABSENT": "لم يغيبوا في هذه الفترة ({{count}})",
+      "NOT_RECORDED": "لم يُسجَّل حضورهم في هذه الفترة ({{count}})",
+      "NAME_SECTION": "{{name}}، {{section}}",
+      "PRINCIPAL": "المدير",
+      "SIGNATURE": "التوقيع"
+    }
   }
 }

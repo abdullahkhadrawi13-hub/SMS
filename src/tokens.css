@@ -144,6 +144,13 @@
   --tt-night-line-on-navy: #4a5f8c;   /* the same switch on the navy phone navbar */
   --tt-moon: #efe6cf;   --tt-crater: #d6c9a6;   --tt-star: #c9d1e2;
 
+  /* the printed report: black on white, also from the dark theme
+     (not repeated in the dark theme), in the naskh letters of school
+     papers — added 26 Dec 2026 */
+  --font-print: "Noto Naskh Arabic", "Traditional Arabic", serif;
+  --print-paper: #ffffff; --print-ink: #111111; --print-muted: #444444;
+  --print-line: #c4c4c4;  --print-line-strong: #666666;
+
   /* motion */
   --dur: 150ms;
   --dur-switch: 350ms;   /* the theme switch: sun ↔ moon */

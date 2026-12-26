@@ -270,6 +270,127 @@ function getSectionStudents(sectionId) {
 }
 
 
+// GET /api/attendance/report (SMS API Reference, section 11).
+function sendReport(res, url) {
+
+  const from = url.searchParams.get('from');
+  const to = url.searchParams.get('to');
+  const classId = Number(url.searchParams.get('classId'));
+  const sectionId = Number(url.searchParams.get('sectionId')) || null;
+
+  if (!isValidDate(from) || !isValidDate(to)) {
+    sendError(res, 400, 'تاريخ البداية (from) مطلوب. / تاريخ النهاية (to) مطلوب.', 'from is required. / to is required.');
+    return;
+  }
+
+  if (to < from) {
+    sendError(res, 400, 'تاريخ النهاية يجب ألا يكون قبل تاريخ البداية.', 'The end date cannot be before the start date.');
+    return;
+  }
+
+  if (to > getToday()) {
+    sendError(res, 400, 'لا يمكن عرض تقرير الحضور لتاريخ في المستقبل.', 'The attendance report cannot be shown for a future date.');
+    return;
+  }
+
+  const schoolClass = schoolClasses.find(c => c.schoolClassId === classId);
+
+  if (!schoolClass) {
+    sendError(res, 400, 'الصف الدراسي غير موجود.', 'School class not found.');
+    return;
+  }
+
+  const section = sections.find(s => s.sectionId === sectionId && s.classId === classId);
+
+  if (sectionId && !section) {
+    sendError(res, 400, 'الشعبة غير موجودة أو لا تتبع الصف المحدد.', 'The section was not found or does not belong to the specified class.');
+    return;
+  }
+
+  const term = getTermByDate(from);
+
+  if (!term || getTermByDate(to) !== term) {
+    sendError(res, 400, 'يجب أن تقع الفترة كلها ضمن فصل أكاديمي واحد.', 'The whole range must be inside one academic term.');
+    return;
+  }
+
+  let schoolDays = 0;
+
+  for (const day = new Date(`${from}T12:00:00Z`); day.toISOString().slice(0, 10) <= to; day.setUTCDate(day.getUTCDate() + 1)) {
+    if (!getDayOff(day.toISOString().slice(0, 10)).isDayOff) {
+      schoolDays++;
+    }
+  }
+
+  const count = rows => {
+    const presentCount = rows.reduce((sum, row) => sum + row.presentCount, 0);
+    const absentCount = rows.reduce((sum, row) => sum + row.absentCount, 0);
+    const total = presentCount + absentCount;
+
+    return {
+      studentCount: rows.length,
+      presentCount,
+      absentCount,
+      attendanceRate: total ? Math.round(presentCount / total * 10000) / 100 : null
+    };
+  };
+
+  const shownSections = section
+    ? [section]
+    : sections.filter(s => s.classId === classId && s.isActive);
+
+  const rows = shownSections.flatMap(s => getSectionStudents(s.sectionId).map(student => {
+
+    const records = attendanceRecords.filter(r =>
+      r.studentId === student.studentId && r.date >= from && r.date <= to);
+
+    const absences = records.filter(r => r.status === STATUS_ABSENT).map(r => r.date).sort();
+    const presentCount = records.length - absences.length;
+
+    return {
+      studentId: student.studentId,
+      studentNumber: student.studentNumber,
+      nameAr: `${student.firstNameAr} ${student.fatherNameAr} ${student.familyNameAr}`,
+      nameEn: `${student.firstNameEn} ${student.fatherNameEn} ${student.familyNameEn}`,
+      sectionId: s.sectionId,
+      sectionAr: s.sectionAr,
+      sectionEn: s.sectionEn,
+      presentCount,
+      absentCount: absences.length,
+      attendanceRate: records.length ? Math.round(presentCount / records.length * 10000) / 100 : null,
+      lastAbsentDate: absences[absences.length - 1] ?? null
+    };
+  }));
+
+  sendJson(res, 200, {
+    success: true,
+    messageAr: 'تم جلب تقرير الحضور بنجاح.',
+    messageEn: 'Attendance report retrieved successfully.',
+    data: {
+      from,
+      to,
+      academicTermId: term.academicTermId,
+      classId,
+      classNameAr: schoolClass.classNameAr,
+      classNameEn: schoolClass.classNameEn,
+      sectionId: section ? section.sectionId : null,
+      sectionAr: section ? section.sectionAr : null,
+      sectionEn: section ? section.sectionEn : null,
+      schoolDays,
+      summary: count(rows),
+      sections: shownSections.map(s => ({
+        sectionId: s.sectionId,
+        sectionAr: s.sectionAr,
+        sectionEn: s.sectionEn,
+        ...count(rows.filter(row => row.sectionId === s.sectionId))
+      })),
+      students: rows.sort((a, b) =>
+        b.absentCount - a.absentCount || a.nameAr.localeCompare(b.nameAr, 'ar'))
+    }
+  });
+}
+
+
 function getStudentNameAr(student) {
   return [
     student.firstNameAr,
@@ -873,6 +994,27 @@ function handleAttendance(req, res, url, pathname) {
       }
     });
 
+    return;
+  }
+
+
+  // =====================================================
+  // GET /api/attendance/report?from=&to=&classId=&sectionId=
+  // (Admin, Assistant Principal). sectionId is optional.
+  // The whole range must be inside one term, today at the latest.
+  // =====================================================
+
+  if (
+    req.method === 'GET' &&
+    pathname === '/api/attendance/report'
+  ) {
+
+    if (!FULL_ACCESS_ROLES.includes(currentUser.role)) {
+      sendEmpty(res, 403);
+      return;
+    }
+
+    sendReport(res, url);
     return;
   }
 

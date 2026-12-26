@@ -1,0 +1,284 @@
+/* ================================
+   The paper of the attendance report
+   (when it shows, the size of the paper and the foot of the pages:
+   src/styles/print.css)
+   Black on white and no fills: it must read on a black-and-white printer.
+   Colours from src/tokens.css (--print-…). Logical properties only.
+   ================================ */
+
+:host {
+  color: var(--print-ink);
+
+  font-family: var(--font-print);
+  font-size: 11pt;
+  line-height: 1.6;
+}
+
+p,
+h1,
+h2,
+dl,
+dd {
+  margin: 0;
+}
+
+
+/* ===== The school, over a thick and a thin line ===== */
+
+header {
+  position: relative;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 10mm;
+
+  padding-block-end: 3mm;
+
+  border-block-end: 1.6pt solid var(--print-ink);
+}
+
+header::after {
+  content: '';
+
+  position: absolute;
+  inset-block-start: calc(100% + 1.6pt + 0.7mm);
+  inset-inline: 0;
+
+  border-block-start: 0.5pt solid var(--print-ink);
+}
+
+.school {
+  font-size: 19pt;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.contact {
+  color: var(--print-muted);
+
+  font-size: 9.5pt;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  flex-shrink: 0;
+
+  gap: 0 4mm;
+
+  font-size: 10pt;
+}
+
+dt {
+  color: var(--print-muted);
+}
+
+dd {
+  font-weight: 600;
+}
+
+.term {
+  grid-column: 1 / -1;
+}
+
+
+/* ===== The title and the numbers ===== */
+
+h1 {
+  margin-block-start: 8mm;
+
+  font-size: 16pt;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.period {
+  font-size: 11.5pt;
+}
+
+.summary {
+  margin-block: 4mm 7mm;
+}
+
+.summary.has-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 74mm;
+  align-items: start;
+
+  gap: 9mm;
+}
+
+.summary p {
+  line-height: 1.85;
+}
+
+
+/* ===== Tables: lines between the rows only ===== */
+
+table {
+  inline-size: 100%;
+
+  border-collapse: collapse;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* The heads are repeated on every page */
+thead {
+  display: table-header-group;
+}
+
+/* A student is never cut between two pages */
+tr {
+  break-inside: avoid;
+}
+
+th,
+td {
+  text-align: center;
+}
+
+.sections {
+  font-size: 10pt;
+}
+
+.sections th,
+.sections td {
+  padding: 0.7mm 1mm;
+
+  border-block-end: 0.4pt solid var(--print-line);
+}
+
+.sections th {
+  border-block-end: 0.8pt solid var(--print-ink);
+
+  color: var(--print-muted);
+
+  font-weight: 400;
+}
+
+.sections tr > :first-child {
+  font-weight: 600;
+  text-align: start;
+}
+
+.sections tbody tr:last-child td {
+  border-block-end: 0.8pt solid var(--print-ink);
+}
+
+.students th {
+  padding: 1mm 1.2mm;
+
+  border-block: 0.9pt solid var(--print-ink);
+
+  font-size: 10pt;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: bottom;
+}
+
+.students td {
+  padding: 0.75mm 1.2mm;
+
+  border-block-end: 0.35pt solid var(--print-line);
+}
+
+/* A darker line every five students, to follow a row across the paper */
+.students tbody tr:nth-child(5n) td {
+  border-block-end: 0.7pt solid var(--print-line-strong);
+}
+
+.students tbody tr:last-child td {
+  border-block-end: 0.9pt solid var(--print-ink);
+}
+
+/* Two words, one above the other */
+.students .narrow {
+  inline-size: 17mm;
+  padding-inline: 2mm;
+}
+
+.students .serial {
+  inline-size: 9mm;
+
+  font-size: 9.5pt;
+}
+
+td.serial {
+  color: var(--print-muted);
+}
+
+/* A name of three or four words stays on one line, also in English */
+.students .name {
+  inline-size: 34%;
+
+  text-align: start;
+}
+
+td.name {
+  font-weight: 600;
+}
+
+.students .absent {
+  font-size: 12.5pt;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+
+/* ===== The names of the others ===== */
+
+h2 {
+  margin-block-start: 6mm;
+
+  font-size: 11.5pt;
+  font-weight: 700;
+
+  break-after: avoid;
+}
+
+.names {
+  columns: 3;
+  column-gap: 8mm;
+
+  font-size: 10.5pt;
+  line-height: 1.75;
+}
+
+.names > div {
+  break-inside: avoid;
+}
+
+
+/* ===== The principal ===== */
+
+.signature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 20mm;
+
+  margin-block-start: 13mm;
+  padding-inline-end: 20mm;
+
+  font-weight: 600;
+
+  break-inside: avoid;
+}
+
+.signature div {
+  display: flex;
+  align-items: flex-end;
+
+  gap: 2mm;
+}
+
+.signature i {
+  flex: 1;
+
+  block-size: 6mm;
+
+  border-block-end: 0.7pt solid var(--print-ink);
+}

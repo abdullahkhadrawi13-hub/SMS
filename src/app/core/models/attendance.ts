@@ -221,3 +221,62 @@ export interface StudentAttendanceSummary {
   // Newest term first.
   terms: AttendanceTermSummary[];
 }
+
+
+// GET /api/attendance/report?from=&to=&classId=&sectionId=
+// (Admin, AssistantPrincipal)
+// The attendance of a class, or one section, in a range of dates inside one
+// term. Only recorded days count: a day nobody recorded is neither present
+// nor absent.
+export interface AttendanceReportQuery {
+  from: string;          // "YYYY-MM-DD"
+  to: string;            // today at the latest
+  classId: number;
+  sectionId?: number;    // not sent: every section of the class
+}
+
+// attendanceRate: a percentage (66.67), null when nothing is recorded.
+export interface AttendanceReportCounts {
+  presentCount: number;
+  absentCount: number;
+  attendanceRate: number | null;
+}
+
+export interface AttendanceReportSection extends AttendanceReportCounts {
+  sectionId: number;
+  sectionAr: string;
+  sectionEn: string;
+  studentCount: number;
+}
+
+export interface AttendanceReportStudent extends AttendanceReportCounts {
+  studentId: number;
+  studentNumber: string;
+  nameAr: string;
+  nameEn: string;
+  sectionId: number;
+  sectionAr: string;
+  sectionEn: string;
+  lastAbsentDate: string | null;
+}
+
+export interface AttendanceReport {
+  from: string;
+  to: string;
+  academicTermId: number;
+  classId: number;
+  classNameAr: string;
+  classNameEn: string;
+
+  // null when the report is for every section.
+  sectionId: number | null;
+  sectionAr: string | null;
+  sectionEn: string | null;
+
+  // The days of the range that are not a day off.
+  schoolDays: number;
+
+  summary: AttendanceReportCounts & { studentCount: number };
+  sections: AttendanceReportSection[];
+  students: AttendanceReportStudent[];   // the most absences first
+}

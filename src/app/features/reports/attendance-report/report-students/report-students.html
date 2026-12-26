@@ -1,0 +1,122 @@
+<section class="card" aria-labelledby="report-students-title">
+
+  <div class="head">
+    <div class="head-text">
+      <h2 id="report-students-title">
+        @if (showSection()) {
+          {{ isArabic() ? report().classNameAr : report().classNameEn }}
+        } @else {
+          {{ 'STUDENT_GRADES.CLASS_SECTION' | translate: {
+            class: isArabic() ? report().classNameAr : report().classNameEn,
+            section: isArabic() ? report().sectionAr : report().sectionEn
+          } }}
+        }
+      </h2>
+      <p class="tabular">
+        {{ 'ATTENDANCE_REPORT.PERIOD' | translate: { from: formatDate(report().from), to: formatDate(report().to) } }}
+        · {{ 'ATTENDANCE_REPORT.STUDENTS.ORDER' | translate }}
+      </p>
+    </div>
+
+    @if (!showSection()) {
+      <button type="button" class="filter-pill all-sections" (click)="showAllSections.emit()">
+        <mat-icon aria-hidden="true">close</mat-icon>
+        {{ 'ATTENDANCE_REPORT.ALL_SECTIONS' | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="tools" role="group" [attr.aria-label]="'RESULTS.FILTER.ARIA' | translate">
+    <button type="button" class="filter-pill" [attr.aria-pressed]="!onlyAbsent()" (click)="onlyAbsent.set(false)">
+      {{ 'ATTENDANCE_REPORT.STUDENTS.ALL' | translate }}
+      <span class="tabular">({{ report().students.length }})</span>
+    </button>
+
+    <button type="button" class="filter-pill" [attr.aria-pressed]="onlyAbsent()" (click)="onlyAbsent.set(true)">
+      {{ 'ATTENDANCE_REPORT.STUDENTS.ABSENT' | translate }}
+      <span class="tabular">({{ absentStudents() }})</span>
+    </button>
+  </div>
+
+
+  @if (rows().length === 0) {
+
+    <app-state-card
+      type="empty"
+      size="compact"
+      icon="event_available"
+      [framed]="false"
+      [message]="'ATTENDANCE_REPORT.EMPTY.NO_ABSENCES' | translate"
+    />
+
+  } @else if (isNarrow()) {
+
+    <ul>
+      @for (row of rows(); track row.id) {
+        <li>
+          <a [routerLink]="['/students', row.id]" [queryParams]="{ tab: 'attendance' }">
+            <span class="name">{{ row.name }}</span>
+            <span class="rate tabular">{{ row.rateText }}</span>
+            <span class="line tabular">
+              @if (showSection()) {
+                {{ 'ATTENDANCE_REPORT.SECTION' | translate: { section: row.section } }} ·
+              }
+              @if (row.absent > 0) {
+                <strong>{{ 'ATTENDANCE_REPORT.STUDENTS.ABSENT_DAYS_LINE' | translate: { count: row.absent } }}</strong>
+                · {{ 'ATTENDANCE_REPORT.STUDENTS.LAST_ABSENT_LINE' | translate: { date: row.lastAbsent } }}
+              } @else {
+                {{ 'ATTENDANCE_REPORT.STUDENTS.NO_ABSENCE' | translate }}
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+
+  } @else {
+
+    <div class="wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th class="student" scope="col">{{ 'ATTENDANCE_REPORT.STUDENTS.STUDENT' | translate }}</th>
+            @if (showSection()) {
+              <th scope="col">{{ 'ATTENDANCE.RECORD_SELECTOR.SECTION' | translate }}</th>
+            }
+            <th scope="col">{{ 'ATTENDANCE_REPORT.STUDENTS.ABSENT_DAYS' | translate }}</th>
+            <th scope="col">{{ 'ATTENDANCE_REPORT.STUDENTS.PRESENT_DAYS' | translate }}</th>
+            <th scope="col">{{ 'ATTENDANCE_REPORT.NUMBERS.RATE' | translate }}</th>
+            <th scope="col">{{ 'ATTENDANCE_REPORT.STUDENTS.LAST_ABSENT' | translate }}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th class="student" scope="row">
+                <a [routerLink]="['/students', row.id]" [queryParams]="{ tab: 'attendance' }">{{ row.name }}</a>
+                <small class="tabular">{{ row.number }}</small>
+              </th>
+              @if (showSection()) {
+                <td>{{ row.section }}</td>
+              }
+              <td><span [class.has-absence]="row.absent > 0">{{ row.absent }}</span></td>
+              <td>{{ row.present }}</td>
+              <td>
+                <span class="rate-cell">
+                  <span class="bar" aria-hidden="true"><span class="bar-fill" [style.inline-size.%]="row.rate"></span></span>
+                  {{ row.rateText }}
+                </span>
+              </td>
+              <td [class.missing]="!row.lastAbsent">{{ row.lastAbsent || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  }
+
+  <p class="legend">{{ 'ATTENDANCE_REPORT.NOTE' | translate }}</p>
+
+</section>

@@ -1,0 +1,15 @@
+<section class="card" aria-labelledby="report-sections-title">
+
+  <h2 id="report-sections-title">{{ 'ATTENDANCE_REPORT.SECTIONS.TITLE' | translate }}</h2>
+
+  @for (line of lines(); track line.id) {
+    <button type="button" class="line" (click)="choose.emit(line.id)">
+      <span class="name">{{ 'ATTENDANCE_REPORT.SECTION' | translate: { section: line.name } }}</span>
+      <span class="bar" aria-hidden="true"><span class="bar-fill" [style.inline-size.%]="line.rate"></span></span>
+      <span class="rate tabular">{{ line.rateText }}</span>
+      <span class="absent tabular">{{ 'ATTENDANCE_REPORT.SECTIONS.ABSENT' | translate: { count: line.absent } }}</span>
+      <mat-icon class="flip" aria-hidden="true">chevron_right</mat-icon>
+    </button>
+  }
+
+</section>

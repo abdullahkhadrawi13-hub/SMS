@@ -37,7 +37,7 @@
       @for (item of filters(); track item.value) {
         <button
           type="button"
-          class="filter"
+          class="filter-pill"
           [attr.aria-pressed]="filter() === item.value"
           (click)="filter.set(item.value)"
         >
@@ -48,7 +48,7 @@
 
       <!-- On the computer the order is in the head of the table -->
       @if (isNarrow() && showAverage()) {
-        <button type="button" class="filter" [attr.aria-pressed]="sort() === 'average'" (click)="toggleSort()">
+        <button type="button" class="filter-pill" [attr.aria-pressed]="sort() === 'average'" (click)="toggleSort()">
           {{ 'RESULTS.SORT.HIGHEST' | translate }}
         </button>
       }
