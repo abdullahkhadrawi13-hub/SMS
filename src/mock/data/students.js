@@ -38,18 +38,24 @@ const students = [
 // =====================================================
 //
 // Students 2 to 73 go around the classes and their sections (2 → class 1 / A,
-// 3 → class 2 / A...). Students 74 to 199 fill the active sections, so every
-// active section has 12 to 14 students.
+// 3 → class 2 / A...). Students 74 to 428 fill the active sections up to
+// SECTION_SIZES: from a small section (18 students) to a crowded one (40).
+// Students 429 to 440 graduated last year (more of them at the end of the file).
 //
 // Families (the father comes from data/parents.js for the linked ones):
 // - Student 2 is the "student" login (Omar Khaled), and student 8 is his
 //   sister: both are children of the "parent" login. Student 7 is their
 //   graduated brother.
 // - Every 7th student from 74 on has the same father as the student before,
-//   so some parents have two children.
+//   so some parents have two children. From 200 on, 3 of every 10 students
+//   are brothers and sisters (201, 202 and 203 for example), so some parents
+//   have three children.
+// - Students 205 and 215 have very long names, to check the tables, the cards
+//   and the printed report.
 // The names are the same after every restart (data/example-values.js).
 
-const LAST_STUDENT_ID = 199;
+const LAST_STUDENT_ID = 440;
+const FIRST_NEW_GRADUATE_ID = 429;
 
 const classSections = {
   1: [1, 2, 3],
@@ -69,6 +75,16 @@ const ACTIVE_SECTIONS = [
   [5, 13], [5, 14],
   [6, 15], [6, 16]
 ];
+
+// sectionId → the number of students from student 200 on.
+const SECTION_SIZES = {
+  1: 32, 2: 30, 3: 28,
+  4: 35, 5: 18,
+  7: 31, 8: 30, 9: 29,
+  10: 34, 11: 33,
+  13: 27, 14: 26,
+  15: 40, 16: 24
+};
 
 // [ Arabic, English ]
 const FIRST_NAMES = [
@@ -112,7 +128,11 @@ const FIXED_NAMES = {
 
   3: [['سامي', 'Sami'], ['محمد', 'Mohammad'], ['يوسف', 'Yousef'], ['العمري', 'Al-Omari']],
   4: [['هلا', 'Hala'], ['محمد', 'Mohammad'], ['يوسف', 'Yousef'], ['العمري', 'Al-Omari']],
-  5: [['طارق', 'Tareq'], ['محمد', 'Mohammad'], ['يوسف', 'Yousef'], ['العمري', 'Al-Omari']]
+  5: [['طارق', 'Tareq'], ['محمد', 'Mohammad'], ['يوسف', 'Yousef'], ['العمري', 'Al-Omari']],
+
+  // Very long names
+  205: [['عبدالرحمن', 'Abdulrahman'], ['عبدالمجيد', 'Abdulmajeed'], ['عبدالكريم', 'Abdulkareem'], ['أبو الهيجاء', 'Abu Al-Hayjaa']],
+  215: [['شهد الإيمان', 'Shahd Al-Eman'], ['محمد نور الدين', 'Mohammad Nour Al-Deen'], ['عبدالفتاح', 'Abdulfattah'], ['العبداللات', 'Al-Abdallat']]
 };
 
 // Students 20 to 27: the children of parents 7 to 14, in the same order.
@@ -130,6 +150,12 @@ const FIXED_NAMES = {
 
 let previousNames = null;
 
+function hasFatherOfPrevious(studentId) {
+  return studentId >= 200
+    ? [2, 3, 7].includes(studentId % 10)
+    : studentId >= 74 && studentId % 7 === 0;
+}
+
 function namesOf(studentId) {
 
   if (FIXED_NAMES[studentId]) {
@@ -139,7 +165,7 @@ function namesOf(studentId) {
   const first = FIRST_NAMES[studentId % FIRST_NAMES.length];
 
   // A brother or a sister of the student before.
-  if (studentId >= 74 && studentId % 7 === 0) {
+  if (hasFatherOfPrevious(studentId)) {
     return [first, ...previousNames.slice(1)];
   }
 
@@ -152,6 +178,15 @@ function namesOf(studentId) {
 }
 
 function placeOf(studentId) {
+
+  // The new graduates, from both sections of the graduation class.
+  if (studentId >= FIRST_NEW_GRADUATE_ID) {
+    return [6, studentId % 2 === 0 ? 15 : 16];
+  }
+
+  if (studentId >= 200) {
+    return sectionWithMostRoom();
+  }
 
   if (studentId >= 74) {
     return sectionToFill();
@@ -173,10 +208,32 @@ function sectionToFill() {
   );
 }
 
+// The active section with the most empty places (SECTION_SIZES).
+function sectionWithMostRoom() {
+
+  const room = sectionId =>
+    SECTION_SIZES[sectionId] - students.filter(s => s.sectionId === sectionId).length;
+
+  return ACTIVE_SECTIONS.reduce((best, place) =>
+    room(place[1]) > room(best[1]) ? place : best
+  );
+}
+
+const hasNames = (student, names) =>
+  student.firstNameAr === names[0][0] &&
+  student.fatherNameAr === names[1][0] &&
+  student.grandFatherNameAr === names[2][0] &&
+  student.familyNameAr === names[3][0];
+
 for (let i = 2; i <= LAST_STUDENT_ID; i++) {
 
   const [classId, sectionId] = placeOf(i);
   const names = namesOf(i);
+
+  // Two families can get the same names: no two children with the same full name.
+  for (let next = i + 1; students.some(s => hasNames(s, names)); next++) {
+    names[0] = FIRST_NAMES[next % FIRST_NAMES.length];
+  }
 
   previousNames = names;
 
@@ -184,9 +241,9 @@ for (let i = 2; i <= LAST_STUDENT_ID; i++) {
     studentId: i,
     studentNumber: `STU${String(i).padStart(3, '0')}`,
 
-    // 500 and more from student 74 on: the teachers have 101, 102...
+    // 1000 and more from student 74 on: the teachers have 101, 102...
     // and the parents 201, 202...
-    userId: i < 74 ? 10 + i : 500 + i,
+    userId: i < 74 ? 10 + i : 1000 + i,
 
     firstNameAr: names[0][0],
     fatherNameAr: names[1][0],
@@ -240,5 +297,28 @@ students.find(s => s.studentId === 3).studentStatus = 1;
 
 students.find(s => s.studentId === 5).studentStatus = 3;
 students.find(s => s.studentId === 5).isActive = false;
+
+// More of them, among the new students (200 and more):
+// - Students 429 to 440: graduated last year, with their marks and results of
+//   last year. Every third one is deactivated.
+// - Withdrawn: 230, 310 and 390. Transferred: 250, 330 and 410. All of them
+//   are deactivated except 310 and 330.
+// - Regular students with a deactivated account: 270 and 350.
+for (const student of students) {
+  if (student.studentId >= FIRST_NEW_GRADUATE_ID) {
+    student.studentStatus = 2;
+    student.isActive = student.studentId % 3 !== 0;
+  }
+}
+
+function setStudents(ids, changes) {
+  students
+    .filter(s => ids.includes(s.studentId))
+    .forEach(student => Object.assign(student, changes));
+}
+
+setStudents([230, 310, 390], { studentStatus: 1 });
+setStudents([250, 330, 410], { studentStatus: 3 });
+setStudents([230, 390, 250, 410, 270, 350], { isActive: false });
 
 module.exports = students;

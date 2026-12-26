@@ -2,7 +2,6 @@ const students = require('../data/students');
 const users = require('../data/users');
 const schoolClasses = require('../data/school-classes');
 const sections = require('../data/sections');
-const subjects = require('../data/subjects');
 const academicTerms = require('../data/academic-terms');
 const academicYears = require('../data/academic-years');
 const { parents, parentStudents } = require('../data/parents');
@@ -13,7 +12,8 @@ const teacherAssignments = require('../data/teacher-assignments');
 const subjectPlans = require('../data/subject-plans');
 const schoolSettings = require('../data/school-settings');
 const { getDayOff } = require('../data/special-days');
-const { getAssignmentSheet } = require('./student-grades.routes');
+const studentGrades = require('../data/student-grades');
+const { getAssignmentSheet, getStudentTerm } = require('./student-grades.routes');
 
 
 // =====================================================
@@ -98,6 +98,36 @@ function getCurrentTerm() {
 }
 
 
+// The student's newest marks in a term, from the grade sheets, so a mark saved
+// in a sheet shows here too.
+const LATEST_MARKS_COUNT = 5;
+
+function getLatestMarks(student, term) {
+
+  return getStudentTerm(student, term).subjects
+    .flatMap(subject => subject.components
+      .flatMap(component => component.assessments)
+      .filter(assessment => assessment.mark !== null)
+      .map(assessment => {
+        const grade = studentGrades.find(g => g.studentGradeId === assessment.studentGradeId);
+
+        return {
+          subjectAr: subject.subjectAr,
+          subjectEn: subject.subjectEn,
+          assessmentNameAr: assessment.nameAr,
+          assessmentNameEn: assessment.nameEn,
+          mark: assessment.mark,
+          maxMark: assessment.maxMark,
+          savedAt: grade.editedAt || grade.recordedAt,
+          isEdited: assessment.isEdited
+        };
+      })
+    )
+    .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+    .slice(0, LATEST_MARKS_COUNT);
+}
+
+
 // One student's card (StudentDashboardCard).
 // Name = first + father + family name, like the real API.
 function buildCard(student) {
@@ -145,20 +175,9 @@ function buildCard(student) {
       lastAbsenceDate: last === 'TODAY' ? today() : last
     };
 
-    latestMarks = (data ? data.latestMarks : []).map(mark => {
-      const subject = subjects.find(s => s.subjectId === mark.subjectId);
-
-      return {
-        subjectAr: subject ? subject.subjectAr : '',
-        subjectEn: subject ? subject.subjectEn : '',
-        assessmentNameAr: mark.assessmentNameAr,
-        assessmentNameEn: mark.assessmentNameEn,
-        mark: mark.mark,
-        maxMark: mark.maxMark,
-        savedAt: mark.savedAt,
-        isEdited: mark.isEdited
-      };
-    });
+    latestMarks = isActive
+      ? getLatestMarks(student, academicTerms.find(t => t.isCurrent))
+      : [];
   }
 
   return {

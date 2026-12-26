@@ -1,5 +1,8 @@
 const http = require('http');
 
+// A login for every student, teacher and parent (password 123).
+require('./data/login-accounts');
+
 const authRoutes = require('./routes/auth.routes');
 const usersRoutes = require('./routes/users.routes');
 const studentsRoutes = require('./routes/students.routes');
