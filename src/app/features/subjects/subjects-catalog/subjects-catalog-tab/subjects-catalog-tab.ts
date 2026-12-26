@@ -21,6 +21,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { SubjectsService } from '../../../../core/services/subjects';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { ActionResult } from '../../../../shared/services/action-result';
+import { toSearchText } from '../../../../shared/utils/search-text';
 import { SearchField } from '../../../../shared/components/search-field/search-field';
 import { pluralKey } from '../../../../shared/utils/plural';
 import { PHONE_QUERY } from '../../../../layouts/dashboard-layout/dashboard-layout';
@@ -108,15 +109,15 @@ export class SubjectsCatalogTab implements OnInit {
   // The subjects shown in the table after the search and the filter.
   readonly filteredSubjects = computed(() => {
 
-    const text = this.search().trim().toLowerCase();
+    const text = toSearchText(this.search().trim());
     const status = this.statusFilter();
 
     return this.subjects().filter(subject => {
 
       const matchesText =
         !text
-        || subject.subjectAr.toLowerCase().includes(text)
-        || subject.subjectEn.toLowerCase().includes(text);
+        || toSearchText(subject.subjectAr).includes(text)
+        || toSearchText(subject.subjectEn).includes(text);
 
       const matchesStatus =
         status === undefined || subject.isActive === status;

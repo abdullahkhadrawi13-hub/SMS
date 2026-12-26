@@ -212,6 +212,8 @@
                 <span>
                   @if (studentForm.controls.loginId.hasError('required')) {
                     {{ 'STUDENTS_FORM.VALIDATION.REQUIRED' | translate }}
+                  } @else if (studentForm.controls.loginId.hasError('taken')) {
+                    {{ 'STUDENTS_FORM.VALIDATION.LOGIN_ID_TAKEN' | translate }}
                   } @else {
                     {{ 'STUDENTS_FORM.VALIDATION.LOGIN_ID' | translate }}
                   }

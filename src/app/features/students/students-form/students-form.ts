@@ -37,6 +37,7 @@ import {
   TEMP_PASSWORD_MAX_LENGTH
 } from '../../../shared/utils/temp-password';
 import { toEnglishDigits } from '../../../shared/utils/english-digits';
+import { isLoginIdTaken } from '../../../shared/utils/login-id-taken';
 import {
   ARABIC_NAME,
   ENGLISH_NAME,
@@ -704,6 +705,7 @@ export class StudentsForm {
 
           this.isSubmitting.set(false);
 
+          this.markLoginIdTaken(error);
           this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
         }
       });
@@ -767,6 +769,7 @@ export class StudentsForm {
 
           this.isSubmitting.set(false);
 
+          this.markLoginIdTaken(error);
           this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
         }
       });
@@ -776,6 +779,24 @@ export class StudentsForm {
   // =========================
   // Errors
   // =========================
+
+  // The login ID belongs to someone else: its field turns red too, until it
+  // is changed. The focus goes there first, so it comes back to the field
+  // when the message is closed.
+  private markLoginIdTaken(error: HttpErrorResponse): void {
+    if (!isLoginIdTaken(error)) {
+      return;
+    }
+
+    this.studentForm.controls.loginId.setErrors({ taken: true });
+
+    const field = this.host.nativeElement
+      .querySelector<HTMLElement>('input[formControlName="loginId"]');
+
+    field?.focus();
+    field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
 
   // Enabled fields that are still wrong (a disabled field is never invalid).
   private countInvalid(): number {
@@ -817,7 +838,7 @@ export class StudentsForm {
       return true;
     }
 
-    if (control.hasError('pattern') || control.hasError('digitsOnly')) {
+    if (control.hasError('pattern') || control.hasError('digitsOnly') || control.hasError('taken')) {
       return true;
     }
 

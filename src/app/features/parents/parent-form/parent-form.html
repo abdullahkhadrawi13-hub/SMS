@@ -374,6 +374,8 @@
                 <span>
                   @if (parentForm.controls.loginId.hasError('required')) {
                     {{ 'PARENTS.FORM.VALIDATION.REQUIRED' | translate }}
+                  } @else if (parentForm.controls.loginId.hasError('taken')) {
+                    {{ 'PARENTS.FORM.VALIDATION.LOGIN_ID_TAKEN' | translate }}
                   } @else {
                     {{ 'PARENTS.FORM.VALIDATION.LOGIN_ID' | translate }}
                   }

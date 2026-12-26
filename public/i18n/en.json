@@ -587,6 +587,7 @@
       "ENGLISH_ONLY": "English letters and spaces only.",
       "MIN_LENGTH": "At least 2 characters.",
       "LOGIN_ID": "Login ID must contain at least 3 characters.",
+      "LOGIN_ID_TAKEN": "This username is already taken. Choose another one.",
       "PASSWORD": "Password must contain at least 8 characters.",
       "PHONE_NUMBER": "Phone number must contain exactly 10 digits.",
       "DIGITS_ONLY": "Digits only.",
@@ -979,6 +980,7 @@
         "ENGLISH_ONLY": "English letters and spaces only.",
         "MIN_LENGTH": "At least 2 characters.",
         "LOGIN_ID": "Login ID must contain at least 3 characters.",
+        "LOGIN_ID_TAKEN": "This username is already taken. Choose another one.",
         "PASSWORD": "Password must contain at least 8 characters.",
         "PHONE_NUMBER": "Phone number must contain exactly 10 digits.",
         "DIGITS_ONLY": "Digits only."
@@ -1137,6 +1139,7 @@
         "ENGLISH_ONLY": "English letters and spaces only.",
         "MIN_LENGTH": "At least 2 characters.",
         "LOGIN_ID": "Login ID must contain at least 3 characters.",
+        "LOGIN_ID_TAKEN": "This username is already taken. Choose another one.",
         "PASSWORD": "Password must contain at least 8 characters.",
         "PHONE_NUMBER": "Phone number must contain exactly 10 digits.",
         "DIGITS_ONLY": "Digits only."

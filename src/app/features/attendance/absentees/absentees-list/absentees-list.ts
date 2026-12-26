@@ -23,6 +23,7 @@ import { DayBar } from '../../shared/day-bar/day-bar';
 import { DayOffCard } from '../../shared/day-off-card/day-off-card';
 import { SearchField } from '../../../../shared/components/search-field/search-field';
 import { getFullName, getInitials, getAvatarTone } from '../../../../shared/utils/person-name';
+import { toSearchText } from '../../../../shared/utils/search-text';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 
@@ -265,9 +266,8 @@ export class AbsenteesList {
   // The search words. Every word must match (in any order),
   // the same as the search of the students page.
   private readonly words = computed(() =>
-    this.search()
+    toSearchText(this.search())
       .trim()
-      .toLowerCase()
       .split(/\s+/)
       .filter(word => word.length > 0)
   );
@@ -421,7 +421,7 @@ export class AbsenteesList {
       student.fatherNameEn,
       student.grandFatherNameEn,
       student.familyNameEn
-    ].map(field => (field ?? '').toLowerCase());
+    ].map(field => toSearchText(field ?? ''));
 
     return words.every(word => fields.some(field => field.includes(word)));
   }
@@ -433,16 +433,17 @@ export class AbsenteesList {
       return [{ text, match: false }];
     }
 
-    const lower = text.toLowerCase();
+    // Same length as the text, so the positions fit it.
+    const searched = toSearchText(text);
     const marked = new Array<boolean>(text.length).fill(false);
 
     for (const word of words) {
 
-      let index = lower.indexOf(word);
+      let index = searched.indexOf(word);
 
       while (index !== -1) {
         marked.fill(true, index, index + word.length);
-        index = lower.indexOf(word, index + word.length);
+        index = searched.indexOf(word, index + word.length);
       }
     }
 
