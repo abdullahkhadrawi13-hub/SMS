@@ -47,8 +47,34 @@
             {{ mode() === 'day' ? ('SCHOOL_INFO.DAYS.' + day() | translate) : choice.name }}
           </h2>
 
-          <p role="status">
-            @if (markedLesson(); as lesson) {
+          <p role="status" [class.is-warn]="hasRefusal()" [class.is-ok]="doneSwap()">
+            @if (hasRefusal()) {
+
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ refusalText() }}</span>
+
+            } @else if (doneSwap(); as swap) {
+
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
+              <span>
+                {{ (swap.isUndo ? 'TIMETABLE.DRAFT_VIEW.SWAP.UNDONE' : 'TIMETABLE.DRAFT_VIEW.SWAP.DONE') | translate: {
+                  first: swap.first.subject,
+                  second: swap.second.subject
+                } }}
+              </span>
+
+            } @else if (isEditing() && markedLesson(); as lesson) {
+
+              @if (isSwapping()) {
+                {{ (hasNoChoice() ? 'TIMETABLE.DRAFT_VIEW.SWAP.NO_CHOICE' : 'TIMETABLE.DRAFT_VIEW.SWAP.CHOOSE') | translate: { subject: lesson.subject, place: getPlaceText(lesson) } }}
+              } @else {
+                {{ lesson.subject }} · {{ lesson.teacherShortName }} · {{ getPlaceText(lesson) }}
+                @if (lesson.isLocked) {
+                  · {{ 'TIMETABLE.DRAFT_VIEW.LOCKED_HELP' | translate }}
+                }
+              }
+
+            } @else if (markedLesson(); as lesson) {
 
               @let count = pluralKey('TIMETABLE.GENERATE.PERIODS', markedCount()) | translate: { count: markedCount() };
 
@@ -74,7 +100,10 @@
               @if (mode() === 'teacher') {
                 · {{ pluralKey('TIMETABLE.DRAFT_VIEW.GAPS', gapCount()) | translate: { count: gapCount() } }}
               }
-              <span class="mark-help">· {{ 'TIMETABLE.DRAFT_VIEW.MARK_HELP.' + mode() | translate }}</span>
+              @if (isEditing() && lockedCount() > 0) {
+                · {{ 'TIMETABLE.DRAFT_VIEW.LOCKED_COUNT' | translate: { count: lockedCount() } }}
+              }
+              <span class="mark-help">· {{ (isEditing() ? 'TIMETABLE.DRAFT_VIEW.EDIT_HELP' : 'TIMETABLE.DRAFT_VIEW.MARK_HELP.' + mode()) | translate }}</span>
               <span class="open-help">· {{ 'TIMETABLE.DRAFT_VIEW.OPEN_HELP.' + mode() | translate }}</span>
 
             }
@@ -83,7 +112,45 @@
 
         <div class="actions">
 
-          @if (markedLesson(); as lesson) {
+          @if (isSwapping()) {
+
+            <button mat-stroked-button type="button" (click)="stopSwap()">
+              {{ 'TIMETABLE.DRAFT_VIEW.SWAP.STOP' | translate }}
+            </button>
+
+          } @else if (isEditing() && markedLesson(); as lesson) {
+
+            @if (!lesson.isLocked) {
+              <button mat-flat-button type="button" (click)="startSwap()">
+                <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+                {{ 'TIMETABLE.DRAFT_VIEW.SWAP.START' | translate }}
+              </button>
+            }
+
+            <button mat-stroked-button type="button" [disabled]="isSaving()" (click)="toggleLock(lesson)">
+              <mat-icon aria-hidden="true">{{ lesson.isLocked ? 'lock_open' : 'lock' }}</mat-icon>
+              {{ (lesson.isLocked ? 'TIMETABLE.DRAFT_VIEW.UNLOCK' : 'TIMETABLE.DRAFT_VIEW.LOCK') | translate }}
+            </button>
+
+          } @else if (doneSwap(); as swap) {
+
+            @if (!swap.isUndo) {
+              <button mat-stroked-button type="button" [disabled]="isSaving()" (click)="undoSwap(swap)">
+                <mat-icon aria-hidden="true">undo</mat-icon>
+                {{ 'TIMETABLE.DRAFT_VIEW.SWAP.UNDO' | translate }}
+              </button>
+            }
+
+          } @else if (isEditing()) {
+
+            <button mat-stroked-button type="button" [disabled]="isSaving()" (click)="toggleAllLocks()">
+              <mat-icon aria-hidden="true">{{ isAllLocked() ? 'lock_open' : 'lock' }}</mat-icon>
+              {{ (isAllLocked() ? 'TIMETABLE.DRAFT_VIEW.UNLOCK_ALL' : 'TIMETABLE.DRAFT_VIEW.LOCK_ALL') | translate }}
+            </button>
+
+          }
+
+          @if (!isSwapping() && markedLesson(); as lesson) {
             <button mat-stroked-button type="button" (click)="openOther(lesson)">
               {{ (mode() === 'teacher' ? 'TIMETABLE.DRAFT_VIEW.OPEN_SECTION' : 'TIMETABLE.DRAFT_VIEW.OPEN_TEACHER') | translate }}
             </button>
@@ -98,25 +165,30 @@
             </button>
           }
 
-          <button
-            mat-icon-button
-            type="button"
-            class="arrow"
-            [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.PREVIOUS' | translate"
-            (click)="step(-1)"
-          >
-            <mat-icon class="flip" aria-hidden="true">chevron_left</mat-icon>
-          </button>
+          <!-- Editing one lesson: its buttons take their place -->
+          @if (!isEditing() || !markedLesson()) {
 
-          <button
-            mat-icon-button
-            type="button"
-            class="arrow"
-            [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.NEXT' | translate"
-            (click)="step(1)"
-          >
-            <mat-icon class="flip" aria-hidden="true">chevron_right</mat-icon>
-          </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="arrow"
+              [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.PREVIOUS' | translate"
+              (click)="step(-1)"
+            >
+              <mat-icon class="flip" aria-hidden="true">chevron_left</mat-icon>
+            </button>
+
+            <button
+              mat-icon-button
+              type="button"
+              class="arrow"
+              [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.NEXT' | translate"
+              (click)="step(1)"
+            >
+              <mat-icon class="flip" aria-hidden="true">chevron_right</mat-icon>
+            </button>
+
+          }
 
         </div>
 
@@ -142,7 +214,10 @@
           [days]="days()"
           [mode]="mode()"
           [markedId]="markedLesson()?.assignmentId ?? null"
-          (lessonSelect)="toggleMark($event)"
+          [selected]="isEditing() ? markedLesson() : null"
+          [blocked]="blocked()"
+          [moved]="moved()"
+          (lessonSelect)="onLessonPress($event)"
         />
 
         <div class="on-phone">

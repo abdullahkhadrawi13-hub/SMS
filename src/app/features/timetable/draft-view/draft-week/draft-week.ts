@@ -13,6 +13,7 @@ import {
   isSameDouble,
   PeriodColumn,
 } from '../draft-shared';
+import { toPlaceKey } from '../draft-swap';
 
 
 interface WeekCell {
@@ -48,6 +49,15 @@ export class DraftWeek {
 
   // The assignment whose lessons are marked (null: none).
   readonly markedId = input<number | null>(null);
+
+  // Editing: only this lesson is pressed, not the ones like it.
+  readonly selected = input<DraftLesson | null>(null);
+
+  // Swapping: the places ("0-3") that cannot be chosen (null: not swapping).
+  readonly blocked = input<ReadonlySet<string> | null>(null);
+
+  // The places that have just changed.
+  readonly moved = input<ReadonlySet<string>>(new Set());
 
   // The teacher's, student's or parent's own page: the lessons are only read.
   readonly readOnly = input(false);
@@ -87,6 +97,34 @@ export class DraftWeek {
 
     return { day, cells };
   }));
+
+  isPressed(lesson: DraftLesson): boolean {
+
+    const selected = this.selected();
+
+    return selected
+      ? toPlaceKey(selected) === toPlaceKey(lesson)
+      : this.markedId() === lesson.assignmentId;
+  }
+
+  isDimmed(lesson: DraftLesson): boolean {
+
+    const blocked = this.blocked();
+
+    if (blocked) {
+      return blocked.has(toPlaceKey(lesson));
+    }
+
+    return this.markedId() !== null && this.markedId() !== lesson.assignmentId;
+  }
+
+  canSwap(lesson: DraftLesson): boolean {
+    return this.blocked() !== null && !this.isPressed(lesson) && !this.isDimmed(lesson);
+  }
+
+  hasMoved(lesson: DraftLesson): boolean {
+    return this.moved().has(toPlaceKey(lesson));
+  }
 
   isNow(day: number, cell: WeekCell): boolean {
 

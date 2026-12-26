@@ -2,6 +2,7 @@ import {
   PublishedLesson,
   TimetablePeriod,
   TimetableVersion,
+  TimetableVersionStatus,
 } from '../../../core/models/timetable';
 
 import {
@@ -32,6 +33,9 @@ export interface DraftLesson {
   period: number;
   assignmentId: number;
   doubleGroup: number | null;
+
+  // It stays in its place (a draft only).
+  isLocked: boolean;
 
   subject: string;
 
@@ -77,7 +81,13 @@ const CLASS_COLORS = [2, 1, 4, 3, 6, 7, 5, 9, 8];
 export function toDraftLessons(version: TimetableVersion, isArabic: boolean): DraftLesson[] {
   return toScreenLessons(
     version.sections.flatMap(({ lessons, ...section }) =>
-      lessons.map(lesson => ({ ...lesson, ...section }))
+      lessons.map(lesson => ({
+        ...lesson,
+        ...section,
+
+        // The locks are only for editing.
+        isLocked: lesson.isLocked && version.status === TimetableVersionStatus.Draft,
+      }))
     ),
     isArabic
   );
@@ -91,7 +101,7 @@ export interface ColorOrder {
 }
 
 export function toScreenLessons(
-  lessons: readonly PublishedLesson[],
+  lessons: readonly (PublishedLesson & { isLocked?: boolean })[],
   isArabic: boolean,
   order: ColorOrder = { subjectIds: [], classIds: [] }
 ): DraftLesson[] {
@@ -111,6 +121,7 @@ export function toScreenLessons(
       period: lesson.periodNumber,
       assignmentId: lesson.teacherAssignmentId,
       doubleGroup: lesson.doubleGroup,
+      isLocked: lesson.isLocked ?? false,
 
       subject: isArabic ? lesson.subjectAr : lesson.subjectEn,
 

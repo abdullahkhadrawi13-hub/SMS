@@ -18,6 +18,10 @@ const {
   getVersion,
   getVersions,
   publishVersion,
+  cloneVersion,
+  swapLessons,
+  lockLessons,
+  deleteVersion,
   publishAtStart,
   getPublished
 } = require('./timetable-jobs');
@@ -63,7 +67,11 @@ const MOCK_STUDENT_LINKS = { 4: 2 };
 //    teacher, the student and the parent work at once (PUBLISH_AT_START).
 //    To see "under review": deactivate a teacher who has lessons.
 //
-// Not in the mock: locks.
+// 7. Editing a draft (Admin): POST /versions/{id}/clone, PUT /versions/{id}/swap,
+//    PUT /versions/{id}/locks, DELETE /versions/{id}, and fromVersionId in
+//    POST /jobs keeps the locked lessons of a draft.
+//
+// Not in the mock: the "locks" list of POST /jobs, and comparing the drafts.
 //
 // ASSUMPTION: the text of the success messages is not the real text.
 
@@ -394,7 +402,39 @@ const TERM_PATHS = [
 ];
 
 
-async function handlePublish(req, res, versionId) {
+// What each link of a version does: "PUT swap", "POST clone"… A change
+// returns { data } or { status, error: [ar, en] } (timetable-jobs.js).
+const VERSION_ACTIONS = {
+  'POST publish': {
+    run: (id, body, term) => publishVersion(id, body.rowVersion, term, toInputsDto),
+    needsRowVersion: true,
+    message: () => ['تم نشر الجدول الدراسي بنجاح.', 'The timetable was published successfully.']
+  },
+  'POST clone': {
+    run: (id, body, term) => cloneVersion(id, term, toInputsDto),
+    status: 201,
+    message: () => ['تم نسخ الجدول الدراسي إلى مسودة جديدة.', 'The timetable was copied to a new draft.']
+  },
+  'PUT swap': {
+    run: (id, body, term) => swapLessons(id, body, term, toInputsDto),
+    needsRowVersion: true,
+    message: () => ['تم تبديل الحصتين بنجاح.', 'The lessons were swapped successfully.']
+  },
+  'PUT locks': {
+    run: (id, body, term) => lockLessons(id, body, term, toInputsDto),
+    needsRowVersion: true,
+    message: ({ isLocked }) => isLocked
+      ? ['تم تثبيت الدروس بنجاح.', 'Lessons locked successfully.']
+      : ['تم إلغاء تثبيت الدروس بنجاح.', 'Lessons unlocked successfully.']
+  },
+  'DELETE ': {
+    run: id => deleteVersion(id),
+    message: () => ['تم حذف المسودة بنجاح.', 'Draft deleted successfully.']
+  }
+};
+
+
+async function handleVersionAction(req, res, versionId, action) {
 
   let body;
 
@@ -405,7 +445,7 @@ async function handlePublish(req, res, versionId) {
     return;
   }
 
-  if (!body.rowVersion) {
+  if (action.needsRowVersion && !body.rowVersion) {
     sendValidationError(res, 'rowVersion is required.');
     return;
   }
@@ -418,14 +458,16 @@ async function handlePublish(req, res, versionId) {
   }
 
   const term = academicTerms.find(t => t.academicTermId === version.academicTermId);
-  const { status, error, data } = publishVersion(versionId, body.rowVersion, term, toInputsDto);
+  const { status, error, data } = action.run(versionId, body, term);
 
   if (error) {
     sendError(res, status, ...error);
     return;
   }
 
-  sendOk(res, 'تم نشر الجدول الدراسي بنجاح.', 'The timetable was published successfully.', data);
+  const [messageAr, messageEn] = action.message(body);
+
+  sendJson(res, action.status ?? 200, { success: true, messageAr, messageEn, data });
 }
 
 
@@ -626,11 +668,14 @@ async function handleTimetable(req, res, url, pathname) {
   }
 
 
-  // POST /api/timetable/versions/31/publish
-  const publishMatch = pathname.match(/^\/api\/timetable\/versions\/(\d+)\/publish$/);
+  // POST   /api/timetable/versions/31/publish   POST /…/31/clone
+  // PUT    /api/timetable/versions/31/swap      PUT  /…/31/locks
+  // DELETE /api/timetable/versions/31
+  const actionMatch = pathname.match(/^\/api\/timetable\/versions\/(\d+)(?:\/(\w+))?$/);
+  const action = actionMatch && VERSION_ACTIONS[`${req.method} ${actionMatch[2] ?? ''}`];
 
-  if (req.method === 'POST' && publishMatch) {
-    await handlePublish(req, res, Number(publishMatch[1]));
+  if (action) {
+    await handleVersionAction(req, res, Number(actionMatch[1]), action);
     return;
   }
 
@@ -696,11 +741,26 @@ async function handleTimetable(req, res, url, pathname) {
       return;
     }
 
+    if (body.fromVersionId) {
+
+      const source = getVersion(body.fromVersionId, toInputsDto);
+
+      if (!source) {
+        sendError(res, 400, `المسودة رقم ${body.fromVersionId} غير موجودة.`, `Draft ${body.fromVersionId} was not found.`);
+        return;
+      }
+
+      if (source.status !== 1) {
+        sendError(res, 400, 'يمكن أخذ الدروس المثبّتة من مسودة فقط.', 'Locked lessons can only be taken from a draft.');
+        return;
+      }
+    }
+
     sendJson(res, 202, {
       success: true,
       messageAr: 'بدأ التوليد.',
       messageEn: 'The generation has started.',
-      data: createJob(term.academicTermId, options, toInputsDto)
+      data: createJob(term.academicTermId, options, toInputsDto, body.fromVersionId)
     });
     return;
   }

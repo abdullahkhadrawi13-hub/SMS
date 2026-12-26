@@ -234,6 +234,7 @@
           (openProblem)="goToProblem($event)"
           (jobChecked)="onJobChecked($event)"
           (published)="onPublished()"
+          (copyOpened)="goToTab('generate')"
         />
       </div>
 
@@ -243,9 +244,13 @@
           [inputs]="inputs"
           [isCurrentTerm]="store.selectedTerm()?.isCurrent ?? false"
           [canManage]="canManage()"
+          [showEdit]="!readOnly()"
+          [canEdit]="canEditCurrent()"
+          [hasWaitingCopy]="hasWaitingCopy()"
           [isTermLocked]="hasChanges()"
           (checked)="onPublishedChecked($event)"
           (openDrafts)="goToTab('generate')"
+          (edit)="editCurrent()"
           (openCurrentTerm)="openCurrentTerm()"
         />
       </div>

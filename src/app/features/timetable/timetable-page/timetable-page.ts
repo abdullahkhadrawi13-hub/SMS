@@ -51,7 +51,7 @@ import { getProblemPlace, TIMETABLE_TABS, TimetableTab } from '../shared/timetab
 // The Timetable page (Admin; the Assistant Principal reads only).
 // The admin enters the inputs, tab by tab, and the system builds the
 // timetable from them (API Reference, section 16):
-//   0. Published       -> published/published-tab (what everybody sees now)
+//   0. Current         -> published/published-tab (what everybody sees now)
 //   1. Period times   -> period-times/period-times-tab
 //   2. School days    -> school-days/school-days-tab
 //   3. Subject periods -> subject-periods/subject-periods-tab
@@ -276,6 +276,15 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
   onPublished(): void {
     this.publishedTab()?.reload();
     this.goToTab('published');
+  }
+
+  // "Copy and edit" on the current timetable: the generate tab makes the copy,
+  // and opens it.
+  readonly canEditCurrent = computed(() => this.generateTab()?.canCopy() ?? false);
+  readonly hasWaitingCopy = computed(() => this.generateTab()?.hasWaitingCopy() ?? false);
+
+  editCurrent(): void {
+    this.generateTab()?.editCurrent();
   }
 
   openCurrentTerm(): void {

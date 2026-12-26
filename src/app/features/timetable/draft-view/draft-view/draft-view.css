@@ -77,9 +77,42 @@ p {
   font-size: var(--fs-13);
 }
 
+/* The result of a swap, and why one was refused */
+p:is(.is-warn, .is-ok) {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  font-weight: 600;
+}
+
+p.is-warn {
+  color: var(--bad-ink);
+}
+
+p.is-ok {
+  color: var(--ok-ink);
+}
+
+p mat-icon {
+  flex: none;
+
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
 .actions {
   display: flex;
   align-items: center;
+
+  gap: var(--sp-2);
+}
+
+.arrow + .arrow {
+  margin-inline-start: calc(-1 * var(--sp-2));
 }
 
 .phone-list,

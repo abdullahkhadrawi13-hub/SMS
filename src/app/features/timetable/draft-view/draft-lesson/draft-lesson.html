@@ -10,6 +10,8 @@
     type="button"
     class="lesson"
     [class.is-dimmed]="dimmed()"
+    [class.can-swap]="canSwap()"
+    [class.has-moved]="hasMoved()"
     [attr.aria-pressed]="pressed()"
     [title]="lesson().subject + ' · ' + lesson().teacherName + ' · ' + lesson().sectionName"
     (click)="lessonSelect.emit(lesson())"
@@ -25,6 +27,11 @@
 
   @if (lesson().doubleGroup !== null) {
     <span class="lesson-double">{{ 'TIMETABLE.DRAFT_VIEW.BACK_TO_BACK' | translate }}</span>
+  }
+
+  @if (lesson().isLocked) {
+    <span class="lock" aria-hidden="true"><mat-icon>lock</mat-icon></span>
+    <span class="visually-hidden">{{ 'TIMETABLE.DRAFT_VIEW.LOCKED' | translate }}</span>
   }
 
   @if (isNow()) {

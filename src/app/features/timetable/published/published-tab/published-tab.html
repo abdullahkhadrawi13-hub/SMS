@@ -48,6 +48,8 @@
     </div>
 
     @if (canManage()) {
+      <ng-container [ngTemplateOutlet]="editButton" />
+
       <button mat-stroked-button type="button" (click)="openDrafts.emit()">
         {{ 'TIMETABLE.PUBLISHED.OPEN_DRAFTS' | translate }}
       </button>
@@ -62,7 +64,13 @@
     <div>
       <h2>{{ 'TIMETABLE.PUBLISHED.TITLE' | translate }}</h2>
       <p>{{ 'TIMETABLE.PUBLISHED.SINCE' | translate: { time: publishedAt() } }}</p>
+
+      @if (showEdit() && hasWaitingCopy()) {
+        <p class="waiting">{{ 'TIMETABLE.COPY.WAITING' | translate }}</p>
+      }
     </div>
+
+    <ng-container [ngTemplateOutlet]="editButton" />
   </section>
 
   <app-draft-view
@@ -83,3 +91,13 @@
   />
 
 }
+
+
+<ng-template #editButton>
+  @if (showEdit()) {
+    <button mat-stroked-button type="button" class="edit" [disabled]="!canEdit()" (click)="edit.emit()">
+      <mat-icon aria-hidden="true">edit</mat-icon>
+      {{ (hasWaitingCopy() ? 'TIMETABLE.COPY.CONTINUE' : 'TIMETABLE.COPY.BUTTON') | translate }}
+    </button>
+  }
+</ng-template>

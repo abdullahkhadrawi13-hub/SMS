@@ -10,6 +10,8 @@
 }
 
 .lesson {
+  position: relative;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -66,10 +68,64 @@ button.is-dimmed {
   font-weight: 600;
 }
 
+/* On the span: the font of the icons is always left to right */
+.lock {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+
+  line-height: 0;
+}
+
+.lock mat-icon {
+  width: 14px;
+  height: 14px;
+
+  font-size: 14px;
+}
+
+
+/* ---------- Swapping ---------- */
+
+button.can-swap {
+  outline: 1.5px dashed currentColor;
+  outline-offset: -1.5px;
+}
+
+button.can-swap:hover {
+  outline-style: solid;
+}
+
+button.can-swap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button.has-moved {
+  animation: moved 1.6s ease-out;
+}
+
+@keyframes moved {
+
+  0%,
+  40% {
+    box-shadow: inset 0 0 0 3px var(--ok-ink);
+  }
+
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   button {
     transition: none;
+  }
+
+  button.has-moved {
+    animation: none;
   }
 
 }

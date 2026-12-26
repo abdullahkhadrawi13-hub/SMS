@@ -167,21 +167,43 @@
         class="block"
         [drafts]="drafts()"
         [selectedId]="draftId()"
-        [publishedId]="publishedVersion()?.timetableVersionId ?? null"
-        [isUnderReview]="publishedVersion()?.isUnderReview ?? false"
-        [archivedIds]="archivedIds()"
-        [isStale]="isStale()"
+        [isStale]="isStale() && !isCopyChosen()"
         [isStaleByPublish]="isStaleByPublish()"
         [isRunning]="isRunning()"
         [showGenerate]="!showsCheck() && !readOnly()"
         [canGenerate]="canGenerate()"
         [showPublish]="showsPublish()"
         [canPublish]="canPublish()"
+        [showDelete]="canDelete()"
+        [showCopy]="isCurrentChosen() && !readOnly()"
+        [hasCopy]="hasWaitingCopy()"
+        [isSaving]="isSaving()"
+        [lockedCount]="lockedCount()"
         [(count)]="draftCount"
         (draftSelect)="draftId.set($event)"
-        (generate)="generate()"
+        (generate)="generate($event)"
         (publish)="publish()"
+        (delete)="deleteDraft()"
+        (copy)="editCurrent()"
       >
+
+        <!-- What the copy of the current timetable is, and how it is used -->
+        @if (isCopyChosen() && isStale()) {
+          <p class="bar-line is-info copy-line" role="status">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            <span>{{ 'TIMETABLE.COPY.STALE' | translate }}</span>
+          </p>
+        } @else if (isCopyChosen() && !readOnly() && copyProblemTexts().length === 0) {
+          <p class="bar-line is-info copy-line" role="status">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>{{ 'TIMETABLE.COPY.INFO' | translate }}</span>
+          </p>
+        } @else if (isCurrentChosen() && !readOnly()) {
+          <p class="bar-line is-info copy-line on-computer" role="status">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>{{ (hasWaitingCopy() ? 'TIMETABLE.COPY.WAITING' : 'TIMETABLE.COPY.CURRENT_INFO') | translate }}</span>
+          </p>
+        }
 
         <p class="bar-line" [class.is-info]="isRunning() || hasUnsavedInputs()" role="status">
 
@@ -246,6 +268,24 @@
 
       </app-drafts-bar>
 
+      @if (copyProblemTexts().length > 0) {
+        <div class="note block" data-tone="bad" role="status">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <div>
+            <strong>{{ 'TIMETABLE.COPY.PROBLEMS_TITLE' | translate }}</strong>
+            <ul>
+              @for (text of shownCopyProblems(); track $index) {
+                <li>{{ text }}</li>
+              }
+            </ul>
+            @if (copyProblemTexts().length > shownCopyProblems().length) {
+              <p>{{ 'TIMETABLE.COPY.MORE_PROBLEMS' | translate: { count: copyProblemTexts().length - shownCopyProblems().length } }}</p>
+            }
+            <p>{{ 'TIMETABLE.COPY.PROBLEMS_HINT' | translate }}</p>
+          </div>
+        </div>
+      }
+
       @if (version(); as current) {
 
         <app-draft-view
@@ -253,6 +293,11 @@
           [lessons]="lessons()"
           [periods]="current.periods"
           [isRefreshing]="versionLoading()"
+          [canEdit]="canEdit()"
+          [isSaving]="isSaving()"
+          [swapped]="swapped()"
+          (lessonSwap)="onSwap($event)"
+          (lessonLock)="onLock($event)"
         />
 
       } @else {

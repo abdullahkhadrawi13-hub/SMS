@@ -160,6 +160,17 @@
   margin: 2px 0 0;
 }
 
+/* The copy of the current timetable */
+.bar-line.copy-line {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.note ul {
+  margin: 2px 0 0;
+  padding-inline-start: 18px;
+}
+
 .note[data-tone='bad'] {
   border-color: var(--bad-line);
 
@@ -178,7 +189,8 @@
 @media (max-width: 719.98px) {
 
   /* The week comes first: only what is happening now shows here */
-  .bar-line:not(.is-info) {
+  .bar-line:not(.is-info),
+  .on-computer {
     display: none;
   }
 
