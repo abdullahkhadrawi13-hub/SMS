@@ -52,6 +52,11 @@ import {
   ResetPasswordDialogData,
   ResetPasswordResult
 } from '../../../shared/components/reset-password-dialog/reset-password-dialog';
+import {
+  StudentStatusDialog,
+  StudentStatusDialogData,
+  StudentStatusDialogResult
+} from '../student-status-dialog/student-status-dialog';
 import { getAvatarTone } from '../../../shared/utils/person-name';
 
 
@@ -525,6 +530,36 @@ export class StudentsPage {
     });
 
 }
+
+  // Opens "Change student status" (regular / withdrawn / transferred).
+  // The list reloads after a save: the badge changes, and with a status
+  // filter the student may leave the list.
+  openStudentStatus(
+    student: Student
+  ): void {
+
+    this.dialog
+      .open<StudentStatusDialog, StudentStatusDialogData, StudentStatusDialogResult>(
+        StudentStatusDialog,
+        {
+          width: '460px',
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          // Shared dialog panel (styles.css): full screen on the phone
+          panelClass: 'form-dialog',
+          data: { student }
+        }
+      )
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(result => {
+        if (result?.changed) {
+          this.loadStudents();
+        }
+      });
+
+  }
+
 
   // Opens "Reset password" (POST /api/users/{userId}/reset-password).
   // Nothing in the list changes, so no reload after it.
