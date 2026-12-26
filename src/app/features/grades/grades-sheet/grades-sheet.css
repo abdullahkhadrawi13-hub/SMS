@@ -31,6 +31,12 @@
    component cells span their assessments. */
 
 .table-wrapper {
+  /* The sticky columns (also in scroll-padding below) */
+  --student-w: 230px;
+  --total-w: 88px;
+  --result-w: 152px;
+  --end-w: calc(var(--total-w) + var(--result-w));
+
   width: 100%;
 
   /* As high as the screen between the navbar and the save bar: the students
@@ -40,14 +46,14 @@
 
   /* Moving to a mark with the keyboard: not under the header or the
      sticky columns */
-  scroll-padding: 80px 244px var(--sp-2) 234px;
+  scroll-padding: 80px calc(var(--end-w) + 4px) var(--sp-2) calc(var(--student-w) + 4px);
 
   overflow: auto;
 }
 
 /* scroll-padding has no logical shorthand: student at the start */
 :host-context([dir='rtl']) .table-wrapper {
-  scroll-padding: 80px 234px var(--sp-2) 244px;
+  scroll-padding: 80px calc(var(--student-w) + 4px) var(--sp-2) calc(var(--end-w) + 4px);
 }
 
 /* The header: two rows that stay at the top */
@@ -203,9 +209,9 @@
 .grades-table .student-col {
   inset-inline-start: 0;
 
-  width: 230px;
-  min-width: 230px;
-  max-width: 230px;
+  width: var(--student-w);
+  min-width: var(--student-w);
+  max-width: var(--student-w);
 
   padding-inline: 20px var(--sp-3);
 
@@ -233,12 +239,54 @@
 }
 
 .grades-table .total-col {
-  inset-inline-end: 152px;
+  inset-inline-end: var(--result-w);
 
-  width: 88px;
-  min-width: 88px;
+  width: var(--total-w);
+  min-width: var(--total-w);
 
   border-inline-start: 1px solid var(--border);
+}
+
+/* More marks behind the total: a shadow on its edge, gone at the end of the
+   scroll and when everything fits. A browser without scroll() shows none. */
+@supports (animation-timeline: scroll(x)) {
+
+  .grades-table .total-col::before {
+    content: "";
+
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+
+    width: 12px;
+
+    background: linear-gradient(to left, rgb(0 0 0 / 0.14), transparent);
+
+    pointer-events: none;
+
+    animation: more-marks linear both;
+    animation-timeline: scroll(nearest x);
+  }
+
+  :host-context([dir='rtl']) .grades-table .total-col::before {
+    background: linear-gradient(to right, rgb(0 0 0 / 0.14), transparent);
+  }
+
+  /* Nothing to scroll: the animation does not run, so no shadow */
+  .grades-table .total-col::before {
+    opacity: 0;
+  }
+
+}
+
+@keyframes more-marks {
+  0%, 95% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 .grades-table tbody .total-col {
@@ -252,8 +300,8 @@
 .grades-table .result-col {
   inset-inline-end: 0;
 
-  width: 152px;
-  min-width: 152px;
+  width: var(--result-w);
+  min-width: var(--result-w);
 }
 
 /* A student with unsaved marks: the total comes back after saving */
@@ -476,6 +524,31 @@
   color: var(--muted);
 
   font-size: var(--fs-13);
+}
+
+
+/* ---------- Small laptop (1366px) ----------
+   Narrower columns: one more assessment fits beside the sidebar. */
+
+@media (min-width: 720px) and (max-width: 1439.98px) {
+
+  .table-wrapper {
+    --student-w: 200px;
+    --result-w: 136px;
+  }
+
+  .grades-table .component-head,
+  .grades-table .assessment-head,
+  .grades-table .mark-col,
+  .grades-table .result-col {
+    padding-inline: var(--sp-2);
+  }
+
+  /* 20px between two marks: the history button still fits */
+  .mark-col {
+    min-width: 84px;
+  }
+
 }
 
 

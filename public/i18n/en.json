@@ -210,7 +210,7 @@
     },
     "STATS": {
       "ARIA": "Current term numbers",
-      "STUDENTS": "Active students",
+      "STUDENTS": "Regular students",
       "IN_SECTIONS": {
         "ZERO": "No sections",
         "ONE": "In 1 section",
@@ -1905,11 +1905,11 @@
       "SEARCH": "Search",
       "SEARCH_PLACEHOLDER": "Search by student name or student number",
       "CLEAR_SEARCH": "Clear search",
-      "SEARCH_RESULT": "{{shown}} of {{total}} absent students match the search",
+      "SEARCH_RESULT": "Results: {{shown}} of {{total}}",
       "ALL_SECTIONS": "All sections",
       "SECTION_OPTION": "{{className}} · Section {{sectionName}} ({{count}})",
       "SECTION_TITLE": "{{className}} · Section {{sectionName}}",
-      "ABSENT_COUNT": "{{count}} absent",
+      "ABSENT_COUNT": "Absent: {{count}}",
       "OPEN_SHEET": "Open sheet",
       "OPEN_STUDENT": "Student page (Attendance tab)",
       "INACTIVE_PARENT": "Inactive account",
@@ -2316,7 +2316,7 @@
       "BADGE": "Attendance officer",
       "EMPTY_TITLE": "No attendance officer yet",
       "EMPTY_TEXT": "Search for a teacher below, choose one, then press “Set as officer”.",
-      "NOTE": "The attendance officer records today's attendance only and sees today's summary. The Admin and the Assistant Principal can always record and edit attendance."
+      "NOTE": "The attendance officer records today's attendance only, and sees today's absent students with their parents' phone numbers. The Admin and the Assistant Principal can always record and edit attendance."
     },
     "LIST": {
       "TITLE": "Choose a new officer",
@@ -2473,7 +2473,7 @@
     },
     "LEAVE": {
       "TITLE": "Leave without saving?",
-      "MESSAGE": "You have {{count}} changed marks that are not saved. If you leave this page, these changes are lost.",
+      "MESSAGE": "Unsaved marks: {{count}}. If you leave this page, these changes are lost.",
       "CONFIRM": "Leave without saving"
     }
   },
@@ -2513,12 +2513,12 @@
       "STEP_OF": "Step {{current}} of {{total}}"
     },
     "SUGGESTION": {
-      "COPY": "Copy",
+      "COPY": "Stays in the same section",
       "PROMOTE": "Promote",
       "REPEAT": "Repeat",
       "GRADUATE": "Graduate",
       "NEEDS_DECISION": "Needs a decision",
-      "ALREADY_PLACED": "Already placed",
+      "ALREADY_PLACED": "Already in the term",
       "NO_TARGET": "No section to move to"
     },
     "THRESHOLD": {
@@ -2627,8 +2627,8 @@
       "PROMOTE": "Promote",
       "REPEAT": "Repeat",
       "GRADUATE": "Graduate",
-      "COPY": "Copy",
-      "ALREADY_PLACED": "Already placed",
+      "COPY": "Stays in the same section",
+      "ALREADY_PLACED": "Already in the term",
       "NO_TARGET": "No section",
       "NO_TARGET_HINT": "Students with no section to move to are not moved. Their names and the reason are shown after the rollover.",
       "WARNING_TITLE": "This cannot be undone",
@@ -2650,7 +2650,7 @@
       "PROMOTE_TEXT": "to the next class",
       "REPEAT_TEXT": "in the same class",
       "GRADUATE_TEXT": "graduates",
-      "COPY_TEXT": "into the new term",
+      "COPY_TEXT": "in the new term",
       "ALREADY_PLACED_TEXT": "no change",
       "NO_TARGET_TEXT": "not moved"
     },
@@ -2658,11 +2658,11 @@
       "TITLE": "Students rolled over to {{term}}",
       "GRADES_CLOSED": "The grades of {{year}} are now closed for good.",
       "NO_GRADES_CLOSED": "No grades were closed in a same-year rollover.",
-      "COPIED": "Copied",
+      "COPIED": "Stayed in the same section",
       "PROMOTED": "Promoted",
       "REPEATED": "Repeated",
       "GRADUATED": "Graduated",
-      "ALREADY_PLACED": "Already placed",
+      "ALREADY_PLACED": "Already in the term",
       "NOT_PLACED_TITLE": "Not moved",
       "NOT_PLACED_HINT": "Activate the missing class or section, then roll them over again from this page, or place them from the Students page.",
       "NEW_PREVIEW": "New preview",

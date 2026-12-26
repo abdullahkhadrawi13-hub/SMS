@@ -139,7 +139,9 @@
                   <span class="no-days">—</span>
                 }
 
-                <span class="week-label" aria-hidden="true">{{ 'TIMETABLE.SCHOOL_DAYS.TOTAL' | translate }}</span>
+                @if (row.total > 0) {
+                  <span class="week-label" aria-hidden="true">{{ 'TIMETABLE.SCHOOL_DAYS.TOTAL' | translate }}</span>
+                }
               </td>
 
               <!-- Phone: a button with words instead of the arrow -->
