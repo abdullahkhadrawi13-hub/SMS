@@ -27,7 +27,9 @@
 //     recorded and an edited day, plus the whole of the earlier term 4.
 //   - student 8 (the parent's other child): the current term, all present.
 //   - student 7 (graduated, shown to the parent): term 4 only.
-//   - every other active student: the current term, absent about 1 day in 25.
+//   - every other active student: the current term and term 4, absent about
+//     1 day in 25. About 1 student in 25 is absent far more often (1 day in
+//     6), to see the high numbers in the attendance report.
 //   - HOLIDAY_WITH_RECORDS (a holiday): the first 3 students of Class 1 / A,
 //     to try correcting records saved before the day became a holiday.
 // On the last school day before today, to see every state of the daily
@@ -71,7 +73,7 @@ function seedHistory() {
   if (current) {
     addTerm(2, current, yesterday, { absent: [6, 15, 24], unrecorded: UNRECORDED_IN_SECTION_1, edited: [9] });
     addTerm(8, current, yesterday, {});
-    addOtherStudents(current, yesterday);
+    addOtherStudents(current, yesterday, [2, 8]);
   }
 
   if (current && toDate(HOLIDAY_WITH_RECORDS) <= yesterday) {
@@ -94,6 +96,7 @@ function seedHistory() {
   if (term4) {
     addTerm(2, term4, yesterday, { absent: [10, 33, 57, 80], unrecorded: [20] });
     addTerm(7, term4, yesterday, { absent: [44] });
+    addOtherStudents(term4, yesterday, [2, 7]);
   }
 
   attendanceRecords.sort((a, b) =>
@@ -105,8 +108,9 @@ function seedHistory() {
   });
 }
 
-// The current term of every other student, section by section.
-function addOtherStudents(term, lastDay) {
+// One term of every other student, section by section.
+// except: the students who already have their own records in this term.
+function addOtherStudents(term, lastDay, except) {
 
   const days = schoolDays(term, lastDay);
 
@@ -118,19 +122,22 @@ function addOtherStudents(term, lastDay) {
 
     sectionStudents.forEach((student, index) => {
 
-      if (student.studentId === 2 || student.studentId === 8) {
+      if (except.includes(student.studentId)) {
         return;
       }
 
+      const absenceShare =
+        exampleNumber('often absent', student.studentId) < 0.04 ? 1 / 6 : 0.04;
+
       const absent = days.flatMap((date, i) =>
-        exampleNumber('absent', student.studentId, date) < 0.04 ? [i + 1] : []
+        exampleNumber('absent', student.studentId, date) < absenceShare ? [i + 1] : []
       );
 
-      const skipLastDay = sectionId === 5 || (sectionId === 9 && index >= 6);
+      const skipLastDay = term.isCurrent && (sectionId === 5 || (sectionId === 9 && index >= 6));
 
       addTerm(student.studentId, term, lastDay, {
         absent,
-        unrecorded: sectionId === 1 ? UNRECORDED_IN_SECTION_1 : skipLastDay ? [-1] : []
+        unrecorded: term.isCurrent && sectionId === 1 ? UNRECORDED_IN_SECTION_1 : skipLastDay ? [-1] : []
       });
     });
   }

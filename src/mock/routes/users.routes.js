@@ -43,9 +43,9 @@ const ADMIN_ROLE = 0;
 // 1. The real backend shares the wrong-password counter between the login,
 //    the rollover and this endpoint. The mock keeps its own counter here
 //    (per Admin), reset when the mock restarts.
-// 2. Only the users of data/users.js can log in to the mock, so only they
-//    get the new password and a new token. For the other students,
-//    teachers and parents, mustChangePassword is updated on their record.
+// 2. The users of data/users.js and data/login-accounts.js can log in to the
+//    mock, so they get the new password and a new token. For someone added in
+//    the app after the start, only mustChangePassword is updated.
 // 3. Order of the checks: the body first (temporary password length, like
 //    the real API's validation), then the Admin password, then the user.
 //

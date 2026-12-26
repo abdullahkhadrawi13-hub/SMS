@@ -45,9 +45,9 @@ const rows = [
   ['لينا', 'هاني', 'يوسف', 'صالح', 'Lina', 'Hani', 'Yousef', 'Saleh', true, true]
 ];
 
-const teachers = rows.map((row, index) => {
+const teachers = rows.map((row, index) => toTeacher(row, index + 1));
 
-  const teacherId = index + 1;
+function toTeacher(row, teacherId) {
 
   return {
     teacherId,
@@ -74,15 +74,15 @@ const teachers = rows.map((row, index) => {
 
     role: 2
   };
-});
+}
 
 
 // =====================================================
 // Teachers who can log in
 // =====================================================
 //
-// The teachers above have no login account in the mock.
-// The teachers below are the teacher users of data/users.js
+// The teachers above log in with their loginId and 123
+// (data/login-accounts.js). The teachers below are the teacher users of data/users.js
 // (teacher, officer, teacher2), added with the SAME userId,
 // so the Admin can choose one of them as the attendance officer
 // and then log in as that teacher to see the result.
@@ -122,6 +122,29 @@ const loginTeachers = users
   });
 
 teachers.push(...loginTeachers);
+
+
+// =====================================================
+// Teachers with no classes yet
+// =====================================================
+//
+// Teachers 22 to 29, after the login teachers so no id above changes. They
+// have no assignment (data/teacher-assignments.js), to try:
+// - assigning a subject to a teacher with an empty timetable,
+// - the empty "My classes" and home page: log in as "teacher022".
+
+const newRows = [
+  ['سناء', 'محمود', 'عبدالله', 'المومني', 'Sanaa', 'Mahmoud', 'Abdullah', 'Al-Momani', true, false],
+  ['فراس', 'عادل', 'سالم', 'الروسان', 'Firas', 'Adel', 'Salem', 'Al-Rousan', true, true],
+  ['إيمان', 'يوسف', 'صالح', 'الخصاونة', 'Eman', 'Yousef', 'Saleh', 'Al-Khasawneh', true, false],
+  ['معن', 'كمال', 'راشد', 'العتوم', 'Maen', 'Kamal', 'Rashed', 'Al-Atoum', true, false],
+  ['عبدالرحمن', 'عبدالمجيد', 'عبدالكريم', 'أبو الهيجاء', 'Abdulrahman', 'Abdulmajeed', 'Abdulkareem', 'Abu Al-Hayjaa', true, false],
+  ['رولا', 'حسام', 'توفيق', 'المجالي', 'Rula', 'Hussam', 'Tawfiq', 'Al-Majali', false, false],
+  ['وسام', 'جهاد', 'نايف', 'السرحان', 'Wisam', 'Jihad', 'Nayef', 'Al-Sarhan', true, true],
+  ['آلاء', 'بلال', 'موسى', 'النسور', 'Alaa', 'Bilal', 'Mousa', 'Al-Nsour', true, false]
+];
+
+teachers.push(...newRows.map((row, index) => toTeacher(row, teachers.length + index + 1)));
 
 
 module.exports = teachers;

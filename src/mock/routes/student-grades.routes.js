@@ -96,7 +96,8 @@ const BULK_LIMIT = 2000;
 // The other students and sections get example marks (seedOtherMarks):
 // - Current term: everything but the final exam, and a few missing marks.
 //   Class 4 has no marks at all.
-// - Terms 3 and 4 (closed): every mark, so every student has a total.
+// - Terms 3 and 4 (closed): every mark in every class, so every student has
+//   a total, and the graduated students too.
 // As "admin": Science · Class 1 / A (plan 80 of 100) → read-only sheet.
 // As "assistant": any sheet is view only.
 //
@@ -485,6 +486,37 @@ function exampleMark(studentId, assignment, assessment, canBeMissing) {
 }
 
 
+// When the marks of an assessment were saved: quizzes first, then the first
+// exam, and the final exam at the end of the term. In the current term the
+// newest marks are the ones of December (the home pages show them).
+function recordedAtOf(assignment, assessment, term) {
+
+  if (!term.isCurrent) {
+    return `${term.endDate.slice(0, 10)}T08:30:00`;
+  }
+
+  const day = String(assignment.subjectId + 1).padStart(2, '0');
+
+  if (assessment.nameEn === 'First exam') {
+    return `2026-12-${day}T08:30:00`;
+  }
+
+  return `${assessment.nameEn.endsWith('2') ? '2026-11-' : '2026-10-'}${
+    String(assignment.subjectId + 17).padStart(2, '0')}T08:30:00`;
+}
+
+
+// The graduated students of a section: they are not in its sheets any more,
+// but they keep the marks of last year (the student page shows them).
+function graduatesOf(assignment) {
+  return students.filter(s =>
+    s.studentStatus === 2 &&
+    s.classId === assignment.classId &&
+    s.sectionId === assignment.sectionId
+  );
+}
+
+
 // Marks for everyone who has none after SEED. A section of SEED gets marks
 // only in the assessments written there, so it still shows what SEED says.
 function seedOtherMarks() {
@@ -517,7 +549,11 @@ function seedOtherMarks() {
       item ? a.nameEn in item.marks : !isCurrent || a.nameEn !== 'Final exam'
     );
 
-    for (const student of enrolledStudents(assignment)) {
+    const markedStudents = isCurrent
+      ? enrolledStudents(assignment)
+      : [...enrolledStudents(assignment), ...graduatesOf(assignment)];
+
+    for (const student of markedStudents) {
       for (const assessment of list) {
 
         const mark = existing.has(key(student.studentId, assessment.assessmentId))
@@ -534,7 +570,7 @@ function seedOtherMarks() {
           assessmentId: assessment.assessmentId,
           mark,
           recordedByUserId: teacher.userId,
-          recordedAt: isCurrent ? '2026-12-10T08:30:00' : `${term.endDate.slice(0, 10)}T08:30:00`,
+          recordedAt: recordedAtOf(assignment, assessment, term),
           editedByUserId: null,
           editedAt: null,
           changes: []

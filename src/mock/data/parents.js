@@ -19,6 +19,8 @@
 // - Parents 15 and more: made from the students' names (end of the file).
 //   Some have two children, and about 1 student in 6 has no parent at all
 //   (to see "no linked parent" in the absentees tab).
+// - The families of students 200 and more: some have three children, some
+//   have a guardian only, and about 1 family in 15 has a deactivated account.
 
 const { exampleNumber, examplePick } = require('./example-values');
 const students = require('./students');
@@ -241,7 +243,12 @@ const MOTHER_NAMES = [
   ['أمل', 'Amal'], ['نسرين', 'Nisreen'], ['سوسن', 'Sawsan'], ['ختام', 'Khitam']
 ];
 
-// "father|grandfather|family" → { fatherId, motherId } (null = no account)
+// A guardian (an uncle), when neither the father nor the mother has an account.
+const GUARDIAN_NAMES = [
+  ['منير', 'Munir'], ['غسان', 'Ghassan'], ['عصام', 'Issam'], ['ناصر', 'Nasser']
+];
+
+// "father|grandfather|family" → { fatherId, motherId, guardianId } (null = no account)
 const families = new Map();
 
 function addParent(names) {
@@ -277,7 +284,21 @@ function addParent(names) {
 function addFamily(student, key) {
 
   if (exampleNumber('no parent', key) < 1 / 6) {
-    return { fatherId: null, motherId: null };
+
+    const hasGuardian = student.studentId >= 200 && exampleNumber('guardian', key) < 0.4;
+
+    return {
+      fatherId: null,
+      motherId: null,
+      guardianId: hasGuardian
+        ? addParent([
+            examplePick(GUARDIAN_NAMES, 'guardian name', key),
+            [student.grandFatherNameAr, student.grandFatherNameEn],
+            ['سالم', 'Salem'],
+            [student.familyNameAr, student.familyNameEn]
+          ])
+        : null
+    };
   }
 
   const father = [student.fatherNameAr, student.fatherNameEn];
@@ -294,6 +315,11 @@ function addFamily(student, key) {
         family
       ])
     : null;
+
+  // The families of the new students: some accounts are deactivated.
+  if (student.studentId >= 200 && exampleNumber('inactive parent', key) < 1 / 15) {
+    parents.find(p => p.parentId === fatherId).isActive = false;
+  }
 
   return { fatherId, motherId };
 }
@@ -312,7 +338,7 @@ for (const student of students) {
     families.set(key, addFamily(student, key));
   }
 
-  const { fatherId, motherId } = families.get(key);
+  const { fatherId, motherId, guardianId } = families.get(key);
 
   if (fatherId) {
     parentStudents.push({ parentId: fatherId, studentId: student.studentId, relationship: 0 });
@@ -320,6 +346,10 @@ for (const student of students) {
 
   if (motherId) {
     parentStudents.push({ parentId: motherId, studentId: student.studentId, relationship: 1 });
+  }
+
+  if (guardianId) {
+    parentStudents.push({ parentId: guardianId, studentId: student.studentId, relationship: 2 });
   }
 }
 

@@ -86,6 +86,8 @@ const TEMPLATES = {
 //   Physical Education has no plan at all (dashed card + "Create plan").
 // - Class 4: no marks yet, so its plans are open and can be changed.
 // - Vocational Education is inactive, so it never shows.
+// Last year (terms 3 and 4, closed): every class has its plans, so the results
+// and the averages of the whole school show.
 const rows = [
 
   // ===== Current term: Class 1 =====
@@ -166,6 +168,19 @@ const rows = [
   [TERM_3, 2, 4, 50, true, 'standard'],
   [TERM_3, 2, 5, 50, true, 'recitation']
 ];
+
+// The other classes of last year: the same plans as the current term, with
+// marks (the same classes as ADD_FROM_CURRENT in data/teacher-assignments.js).
+function addFromCurrent(termId, classIds) {
+  rows.push(...rows
+    .filter(([rowTermId, classId]) => rowTermId === CURRENT_TERM && classIds.includes(classId))
+    .map(([, classId, subjectId, passingMark, , template]) =>
+      [termId, classId, subjectId, passingMark, true, template])
+  );
+}
+
+addFromCurrent(TERM_4, [2, 3, 4, 5, 6]);
+addFromCurrent(TERM_3, [3, 4, 5, 6]);
 
 
 let nextComponentId = 1;

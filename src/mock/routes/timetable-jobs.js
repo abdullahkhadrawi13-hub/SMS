@@ -645,6 +645,26 @@ function toJobDto(job, getInputs) {
 }
 
 
+// One draft, ready and published at once (see PUBLISH_AT_START in
+// timetable.routes.js). Nothing happens when the inputs give no timetable.
+function publishAtStart(term, getInputs) {
+
+  createJob(term.academicTermId, 1, getInputs);
+
+  const job = jobs.at(-1);
+
+  // As if it ran a minute ago.
+  job.createdAt -= 60 * 1000;
+  endJob(job, getInputs);
+
+  const version = versions.find(v => v.jobId === job.id);
+
+  if (version) {
+    publishVersion(version.dto.timetableVersionId, version.rowVersion, term, getInputs);
+  }
+}
+
+
 function getJob(id, getInputs) {
   const job = jobs.find(j => j.id === id);
 
@@ -843,6 +863,7 @@ function getPublished(termId, isShown) {
 module.exports = {
   getReadiness,
   createJob,
+  publishAtStart,
   getJob,
   getLatestJob,
   getVersion,

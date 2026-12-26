@@ -18,6 +18,7 @@ const {
   getVersion,
   getVersions,
   publishVersion,
+  publishAtStart,
   getPublished
 } = require('./timetable-jobs');
 
@@ -58,8 +59,8 @@ const MOCK_STUDENT_LINKS = { 4: 2 };
 // 5. GET  /versions?academicTermId=, POST /versions/{id}/publish: Admin.
 //    Only a draft of the current term that is not stale can be published.
 // 6. GET /published/...: one view for each role (current term only).
-//    To try the views of the teacher, the student and the parent: log in as
-//    admin, generate for term 5 and publish a draft first.
+//    The current term starts with a published timetable, so the views of the
+//    teacher, the student and the parent work at once (PUBLISH_AT_START).
 //    To see "under review": deactivate a teacher who has lessons.
 //
 // Not in the mock: locks.
@@ -831,6 +832,17 @@ async function handleTimetable(req, res, url, pathname) {
   };
 
   sendOk(res, 'تم حفظ أيام الدوام بنجاح.', 'The school days were saved successfully.', null);
+}
+
+
+// true = the current term has a published timetable when the mock starts.
+// false = none, to see "The timetable is not available yet" in every role.
+const PUBLISH_AT_START = true;
+
+const startTerm = academicTerms.find(term => term.isCurrent);
+
+if (PUBLISH_AT_START && startTerm) {
+  publishAtStart(startTerm, toInputsDto);
 }
 
 

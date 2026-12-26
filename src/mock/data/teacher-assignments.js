@@ -65,6 +65,9 @@ const TERM_3 = 3;
 // - Term 3: Social Studies in Class 1 / A has teacher 4, whose account is
 //   inactive (the warning in the table and the edit dialog), and Art in
 //   Class 1 / C has no teacher.
+// - Terms 3 and 4: classes 3 to 6 (and class 2 in term 4) have the same
+//   subjects and teachers as term 5, so the whole school has the results of
+//   last year (see ADD_FROM_CURRENT).
 // - Log in as "teacher": Arabic in 3 sections + Islamic Education.
 // - Log in as "teacher2": Islamic Education in 6 sections.
 // - Log in as "officer": Social Studies, and the attendance.
@@ -109,7 +112,8 @@ const TEACHERS = {
     9: { 4: 15, 5: 15, 7: 15, 8: 15, 9: 15, 10: 15, 11: 15, 13: 15, 14: 15, 15: 15, 16: 15 }
   },
 
-  // Class 1 only. Everything is ready for a small, fast timetable.
+  // Class 1 (classes 2 to 6: ADD_FROM_CURRENT). Everything is ready for a
+  // small, fast timetable of class 1.
   [TERM_4]: {
     1: { 1: 1, 2: 1, 3: 9 },
     3: { 1: 5, 2: 5, 3: 5 },
@@ -127,6 +131,30 @@ const TEACHERS = {
     7: { 1: 16, 2: 16 }                   // section 3 has no teacher
   }
 };
+
+// The classes of last year that have the same subjects and teachers as the
+// current term: termId → classIds. They have no school days in
+// data/timetable.js, so the timetables of terms 3 and 4 stay as they are.
+const ADD_FROM_CURRENT = {
+  [TERM_4]: [2, 3, 4, 5, 6],
+  [TERM_3]: [3, 4, 5, 6]
+};
+
+for (const [termId, classIds] of Object.entries(ADD_FROM_CURRENT)) {
+
+  for (const { sectionId } of sections.filter(s => classIds.includes(s.classId))) {
+
+    for (const [subjectId, bySection] of Object.entries(TEACHERS[CURRENT_TERM])) {
+
+      if (bySection[sectionId]) {
+        TEACHERS[termId][subjectId] = {
+          ...TEACHERS[termId][subjectId],
+          [sectionId]: bySection[sectionId]
+        };
+      }
+    }
+  }
+}
 
 // Assignments that are not active: "termId-sectionId-subjectId".
 const INACTIVE = [`${CURRENT_TERM}-1-8`];
