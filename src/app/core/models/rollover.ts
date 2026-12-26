@@ -115,8 +115,10 @@ export interface RolloverRequest {
   fromAcademicTermId: number;
 
   // The students the Admin keeps back (new year only).
-  // Everyone else is promoted or graduated.
   repeatStudentIds: number[];
+
+  // The students the Admin promotes (new year only), graduates included.
+  promoteStudentIds: number[];
 
   // The logged-in Admin's own password, on every rollover.
   adminPassword: string;

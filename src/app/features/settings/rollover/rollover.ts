@@ -14,7 +14,8 @@ import { StatusBadgeTone } from '../../../shared/components/status-badge/status-
 // =====================================================
 
 // What the Admin decided for one student (new-year rollover only).
-// promote: moves to the next class (or graduates in a graduation class).
+// promote: moves to the next class, or graduates in a graduation class
+//          (sent in promoteStudentIds).
 // repeat : stays in the same class and section (sent in repeatStudentIds).
 export type RolloverDecision = 'promote' | 'repeat';
 
@@ -37,8 +38,8 @@ export function isDecidable(student: RolloverStudent): boolean {
 
 // The decision the page starts with:
 // Repeat → repeat, Promote / Graduate → promote,
-// NeedsDecision → null (the Admin must choose: the API promotes
-// everyone who is not in repeatStudentIds, so it is never left to chance).
+// NeedsDecision → null (the Admin must choose: until then the student is
+// in neither repeatStudentIds nor promoteStudentIds).
 export function defaultDecision(
   student: RolloverStudent
 ): RolloverDecision | null {
@@ -303,6 +304,13 @@ export function countOutcomes(
 export function repeatStudentIds(decisions: RolloverDecisions): number[] {
   return Object.entries(decisions)
     .filter(([, decision]) => decision === 'repeat')
+    .map(([studentId]) => Number(studentId));
+}
+
+// The ids sent as promoteStudentIds.
+export function promoteStudentIds(decisions: RolloverDecisions): number[] {
+  return Object.entries(decisions)
+    .filter(([, decision]) => decision === 'promote')
     .map(([studentId]) => Number(studentId));
 }
 

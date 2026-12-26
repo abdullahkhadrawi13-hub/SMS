@@ -45,6 +45,7 @@ import {
   countChangedDecisions,
   countOutcomes,
   groupByClass,
+  promoteStudentIds,
   repeatStudentIds,
   RolloverDecisions
 } from '../rollover';
@@ -687,6 +688,9 @@ export class RolloverPage {
         fromAcademicTermId: preview.fromAcademicTermId,
         repeatStudentIds: preview.isNewYear
           ? repeatStudentIds(this.decisions())
+          : [],
+        promoteStudentIds: preview.isNewYear
+          ? promoteStudentIds(this.decisions())
           : [],
         adminPassword: confirmation.adminPassword,
         confirmYearName: preview.isNewYear
