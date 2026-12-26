@@ -169,6 +169,7 @@
         [selectedId]="draftId()"
         [publishedId]="publishedVersion()?.timetableVersionId ?? null"
         [isUnderReview]="publishedVersion()?.isUnderReview ?? false"
+        [archivedIds]="archivedIds()"
         [isStale]="isStale()"
         [isStaleByPublish]="isStaleByPublish()"
         [isRunning]="isRunning()"
@@ -215,6 +216,11 @@
           <p class="bar-line is-info">
             <mat-icon aria-hidden="true">info</mat-icon>
             <span>{{ 'TIMETABLE.PUBLISH.OTHER_TERM' | translate }}</span>
+          </p>
+        } @else if (isArchived() && !readOnly()) {
+          <p class="bar-line is-info">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>{{ 'TIMETABLE.PUBLISH.ARCHIVED' | translate }}</span>
           </p>
         }
 
