@@ -3293,6 +3293,17 @@
       "MESSAGE": "The changes to the timetable inputs are not saved and will be lost if you leave now.",
       "CONFIRM": "Discard and leave"
     },
+    "COMPARE": {
+      "TITLE": "Compare the proposals",
+      "HELP": "Lower is better, and it is marked in green.",
+      "PICK": "Pick two or three",
+      "OPEN": "Open",
+      "OPEN_NAME": "Open {{name}}",
+      "CHANGES": "Lessons changed from the current timetable",
+      "TEACHERS": "Each teacher's gaps in the week",
+      "LOADING": "Comparing…",
+      "CLOSE": "Close"
+    },
     "COPY": {
       "BUTTON": "Copy and edit",
       "CONTINUE": "Continue editing",

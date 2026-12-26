@@ -13,6 +13,7 @@ import {
   SaveTimetablePeriodsRequest,
   SaveTimetableRequirementsRequest,
   SwapLessonsRequest,
+  TimetableComparison,
   TimetableInputs,
   TimetableJob,
   TimetableReadiness,
@@ -128,6 +129,16 @@ export class TimetableService {
     return this.http.post<ApiResponse<TimetableVersionItem>>(
       `${this.apiUrl}/versions/${versionId}/publish`,
       { rowVersion }
+    );
+  }
+
+
+  // GET /api/timetable/versions/compare?ids=31,32  (Admin)
+  // 2 or 3 drafts of one term, made from the same inputs.
+  compareVersions(versionIds: number[]): Observable<ApiResponse<TimetableComparison[]>> {
+    return this.http.get<ApiResponse<TimetableComparison[]>>(
+      `${this.apiUrl}/versions/compare`,
+      { params: { ids: versionIds.join(',') } }
     );
   }
 

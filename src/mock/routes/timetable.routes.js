@@ -22,6 +22,7 @@ const {
   swapLessons,
   lockLessons,
   deleteVersion,
+  compareVersions,
   publishAtStart,
   getPublished
 } = require('./timetable-jobs');
@@ -71,7 +72,9 @@ const MOCK_STUDENT_LINKS = { 4: 2 };
 //    PUT /versions/{id}/locks, DELETE /versions/{id}, and fromVersionId in
 //    POST /jobs keeps the locked lessons of a draft.
 //
-// Not in the mock: the "locks" list of POST /jobs, and comparing the drafts.
+// 8. GET /versions/compare?ids=31,32 (Admin): 2 or 3 drafts side by side.
+//
+// Not in the mock: the "locks" list of POST /jobs.
 //
 // ASSUMPTION: the text of the success messages is not the real text.
 
@@ -640,6 +643,21 @@ async function handleTimetable(req, res, url, pathname) {
     } else {
       sendOk(res, 'تم جلب آخر توليد.', 'The last generation was retrieved.', getLatestJob(termId, toInputsDto));
     }
+    return;
+  }
+
+  // GET /api/timetable/versions/compare?ids=31,32
+  if (req.method === 'GET' && pathname === '/api/timetable/versions/compare') {
+
+    const ids = (url.searchParams.get('ids') || '').split(',').map(Number);
+    const { status, error, data } = compareVersions(ids);
+
+    if (error) {
+      sendError(res, status, ...error);
+      return;
+    }
+
+    sendOk(res, 'تمت مقارنة المسودات بنجاح.', 'Drafts compared successfully.', data);
     return;
   }
 

@@ -53,6 +53,7 @@ import { getWeekPeriods } from '../../shared/timetable-shared';
 import { toDraftLessons } from '../../draft-view/draft-shared';
 import { countLocked, LessonLock, LessonSwap } from '../../draft-view/draft-swap';
 import { DraftView } from '../../draft-view/draft-view/draft-view';
+import { CompareDialog, CompareDialogData } from '../compare-dialog/compare-dialog';
 import { DraftCount } from '../draft-count/draft-count';
 import { DraftRow, DraftsBar } from '../drafts-bar/drafts-bar';
 import { ProblemsList } from '../problems-list/problems-list';
@@ -84,6 +85,7 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
 //   1. the check of the saved inputs (readiness), with a link to each problem
 //   2. 1 to 3 drafts: POST jobs, then GET jobs/{id} until the job ends
 //   3. the drafts of the last job in one line, and the week of the chosen one
+//      (compare-dialog: two or three of them side by side)
 //   4. editing a draft: swap two lessons, lock lessons, delete it. The current
 //      timetable is never edited: its copy is, and then it is published
 //   5. publishing the chosen draft, for every teacher, student and parent
@@ -375,6 +377,35 @@ export class GenerateTab implements OnInit {
   });
 
   readonly shownCopyProblems = computed(() => this.copyProblemTexts().slice(0, SHOWN_COPY_PROBLEMS));
+
+
+  // ===== Comparing =====
+
+  // The proposals and the copy. The API compares drafts only.
+  readonly comparable = computed(() =>
+    this.drafts().filter(d => d.kind !== 'CURRENT' && !d.isArchived)
+  );
+
+  compare(): void {
+
+    this.dialog
+      .open<CompareDialog, CompareDialogData, number>(CompareDialog, {
+        width: '720px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+        // Shared dialog panel (styles.css): full screen on the phone
+        panelClass: 'form-dialog',
+        direction: this.language.currentDirection(),
+        data: { drafts: this.comparable() },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(versionId => {
+        if (versionId) {
+          this.draftId.set(versionId);
+        }
+      });
+  }
 
 
   // ===== Publishing =====

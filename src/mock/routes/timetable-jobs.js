@@ -1157,6 +1157,67 @@ function lockLessons(id, { rowVersion, isLocked, lessons: places }, term, getInp
 }
 
 
+// GET versions/compare: 2 or 3 drafts side by side.
+function compareVersions(ids) {
+
+  if (ids.length < 2 || ids.length > 3 || new Set(ids).size !== ids.length || !ids.every(Number.isInteger)) {
+    return fail(400,
+      'أرسل أرقام مسودتين أو ثلاث مسودات مختلفة، بينها فاصلة، مثل 31,32.',
+      'Send the numbers of 2 or 3 different drafts, separated by commas, for example 31,32.');
+  }
+
+  const found = ids.map(findVersion);
+  const missing = ids.find((id, index) => !found[index]);
+
+  if (missing) {
+    return fail(400,
+      `نسخة الجدول الدراسي رقم ${missing} غير موجودة.`,
+      `Timetable version ${missing} was not found.`);
+  }
+
+  if (found.some(v => v.dto.status !== DRAFT)) {
+    return fail(400, 'يمكن مقارنة المسودات فقط.', 'Only drafts can be compared.');
+  }
+
+  if (found.some(v => v.dto.academicTermId !== found[0].dto.academicTermId)) {
+    return fail(400,
+      'المسودات المختارة ليست من نفس الفصل الأكاديمي.',
+      'The chosen drafts are not from the same academic term.');
+  }
+
+  if (found.some(v => v.fingerprint !== found[0].fingerprint)) {
+    return fail(400,
+      'المسودات المختارة ليست من نفس مدخلات الجدول، فلا يمكن مقارنتها.',
+      'The chosen drafts were not made from the same timetable inputs, so they cannot be compared.');
+  }
+
+  const published = findPublished(found[0].dto.academicTermId);
+
+  return {
+    data: found.map(version => {
+
+      const all = getAllLessons(version);
+      const byTeacher = new Map(all.map(({ lesson }) => [lesson.teacherId, lesson]));
+
+      return {
+        timetableVersionId: version.dto.timetableVersionId,
+        teacherGaps: version.dto.teacherGaps,
+        repeatedSubjects: version.dto.repeatedSubjects,
+        differentFromPublished: published ? countDifferentCells(all, getAllLessons(published)) : null,
+        teachers: [...byTeacher.values()]
+          .map(({ teacherId, teacherNameAr, teacherNameEn }) => ({
+            teacherId,
+            teacherNameAr,
+            teacherNameEn,
+            gaps: countTeacherGaps(all.filter(({ lesson }) => lesson.teacherId === teacherId))
+          }))
+          .sort((a, b) => a.teacherNameAr.localeCompare(b.teacherNameAr, 'ar'))
+      };
+    })
+  };
+}
+
+
 function deleteVersion(id) {
 
   const version = findVersion(id);
@@ -1234,6 +1295,7 @@ module.exports = {
   swapLessons,
   lockLessons,
   deleteVersion,
+  compareVersions,
   unpublish,
   getPublished
 };

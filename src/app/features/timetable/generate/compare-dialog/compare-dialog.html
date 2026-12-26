@@ -1,0 +1,117 @@
+<header class="fd-head">
+
+  <div class="fd-head-text">
+    <h2 mat-dialog-title>{{ 'TIMETABLE.COMPARE.TITLE' | translate }}</h2>
+    <p class="fd-head-sub">{{ 'TIMETABLE.COMPARE.HELP' | translate }}</p>
+  </div>
+
+  <button mat-icon-button type="button" [attr.aria-label]="'TIMETABLE.COMPARE.CLOSE' | translate" (click)="close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+</header>
+
+<div class="fd-body">
+
+  @if (canPick) {
+    <fieldset>
+      <legend>{{ 'TIMETABLE.COMPARE.PICK' | translate }}</legend>
+
+      @for (draft of drafts; track draft.timetableVersionId) {
+        <label [class.is-picked]="isPicked(draft)" [class.is-locked]="isPickLocked(draft)">
+          <input
+            type="checkbox"
+            [checked]="isPicked(draft)"
+            [disabled]="isPickLocked(draft)"
+            (change)="togglePick(draft)"
+          />
+          {{ 'TIMETABLE.GENERATE.DRAFTS.NAME.' + draft.kind | translate: { number: draft.number } }}
+        </label>
+      }
+    </fieldset>
+  }
+
+  @if (columns(); as columns) {
+
+    <table [class.is-loading]="isLoading()" [attr.aria-busy]="isLoading()">
+
+      <thead>
+        <tr>
+          <td></td>
+
+          @for (column of columns; track column.timetableVersionId) {
+
+            @let name = 'TIMETABLE.GENERATE.DRAFTS.NAME.' + column.draft.kind | translate: { number: column.draft.number };
+
+            <th scope="col">
+              <span class="name">{{ name }}</span>
+
+              <button
+                type="button"
+                class="open"
+                [attr.aria-label]="'TIMETABLE.COMPARE.OPEN_NAME' | translate: { name }"
+                (click)="open(column.timetableVersionId)"
+              >
+                {{ 'TIMETABLE.COMPARE.OPEN' | translate }}
+              </button>
+            </th>
+
+          }
+        </tr>
+      </thead>
+
+      <tbody class="totals">
+        <tr>
+          <th scope="row">{{ 'TIMETABLE.GENERATE.DRAFTS.GAPS' | translate }}</th>
+          @for (value of totals().gaps.values; track $index) {
+            <td [class.is-best]="value === totals().gaps.best">{{ value }}</td>
+          }
+        </tr>
+
+        <tr>
+          <th scope="row">{{ 'TIMETABLE.GENERATE.DRAFTS.REPEATS' | translate }}</th>
+          @for (value of totals().repeats.values; track $index) {
+            <td [class.is-best]="value === totals().repeats.best">{{ value }}</td>
+          }
+        </tr>
+
+        @if (changes(); as values) {
+          <tr>
+            <th scope="row">{{ 'TIMETABLE.COMPARE.CHANGES' | translate }}</th>
+            @for (value of values; track $index) {
+              <td>{{ value }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+
+      <tbody>
+        <tr class="group">
+          <th scope="rowgroup" [attr.colspan]="columns.length + 1">{{ 'TIMETABLE.COMPARE.TEACHERS' | translate }}</th>
+        </tr>
+
+        @for (row of teachers(); track $index) {
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            @for (value of row.values; track $index) {
+              <td [class.is-best]="value !== null && value === row.best">{{ value ?? '—' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+
+    </table>
+
+  } @else {
+
+    <app-state-card
+      [type]="errorMessage() ? 'error' : 'loading'"
+      [message]="errorMessage() || ('TIMETABLE.COMPARE.LOADING' | translate)"
+      [framed]="false"
+      [showRetry]="canRetry()"
+      (retry)="retry()"
+    />
+
+  }
+
+</div>

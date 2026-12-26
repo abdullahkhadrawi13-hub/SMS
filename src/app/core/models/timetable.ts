@@ -384,6 +384,31 @@ export interface LockLessonsRequest {
 
 
 // =========================
+// Comparing drafts (Admin only)
+// =========================
+
+export interface TimetableTeacherGaps {
+  teacherId: number;
+  teacherNameAr: string;
+  teacherNameEn: string;
+  gaps: number;
+}
+
+// GET /api/timetable/versions/compare?ids=31,32
+export interface TimetableComparison {
+  timetableVersionId: number;
+  teacherGaps: number;
+  repeatedSubjects: number;
+
+  // Lessons that are not where they are now (null: nothing is published).
+  differentFromPublished: number | null;
+
+  // Every teacher with a lesson in the draft, also with no gaps.
+  teachers: TimetableTeacherGaps[];
+}
+
+
+// =========================
 // The published timetable (every role)
 // =========================
 
