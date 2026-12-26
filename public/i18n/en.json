@@ -2030,90 +2030,90 @@
       }
     }
   },
-    "SCHOOL_INFO": {
-      "HEADER": {
-        "BACK": "Settings",
-        "TITLE": "School Information",
-        "SUBTITLE": "The school's name and contact details, and its weekly days off.",
-        "READ_ONLY": "View only"
-      },
-      "STATE": {
-        "LOADING": "Loading the school information…"
-      },
-      "ERROR": {
-        "LOAD_FAILED": "Could not load the school information."
-      },
-      "NOTE": {
-        "NOT_SAVED": "The school information has not been saved yet. Until you save it, the days off are the default ones (Friday and Saturday).",
-        "NOT_SAVED_READ_ONLY": "The administrator has not saved the school information yet. The days off are the default ones (Friday and Saturday)."
-      },
-      "CONTACT": {
-        "TITLE": "Name and contact",
-        "DESCRIPTION": "The school's official name in both languages, its phone and its address.",
-        "USES": "Every user can read it: staff, teachers, students and parents.",
-        "NAME_AR": "School name in Arabic",
-        "NAME_EN": "School name in English",
-        "PHONE": "Phone number",
-        "PHONE_HELP": "10 digits",
-        "ADDRESS": "Address",
-        "OPTIONAL": "(optional)",
-        "NAME_AR_PLACEHOLDER": "مثال: مدرسة النور الثانوية",
-        "NAME_EN_PLACEHOLDER": "e.g. Al Noor Secondary School",
-        "ADDRESS_PLACEHOLDER": "City, street"
-      },
-      "DAYS_OFF": {
-        "TITLE": "Weekly days off",
-        "DESCRIPTION": "The days of the week with no school.",
-        "USES": "Shown in grey on the attendance calendars: My Attendance, My Children's Attendance, the student page's Attendance tab, and the date picker of the Attendance page.",
-        "LEGEND": "Choose the days off",
-        "DAY_OFF": "Day off",
-        "SUMMARY_NONE": "No weekly days off · 7 school days",
-        "SUMMARY_LABEL": "Days off:",
-        "AND": " and ",
-        "COMMA": ", ",
-        "WORK_DAYS": {
-          "ONE": "1 school day",
-          "TWO": "2 school days",
-          "FEW": "{{count}} school days",
-          "MANY": "{{count}} school days"
-        }
-      },
-      "DAYS": {
-        "0": "Sunday",
-        "1": "Monday",
-        "2": "Tuesday",
-        "3": "Wednesday",
-        "4": "Thursday",
-        "5": "Friday",
-        "6": "Saturday"
-      },
-      "VALIDATION": {
-        "REQUIRED": "This field is required.",
-        "ARABIC_ONLY": "Write the name in Arabic letters.",
-        "ENGLISH_ONLY": "Write the name in English letters.",
-        "PHONE": "The phone number must have exactly 10 digits.",
-        "DIGITS_ONLY": "Digits only.",
-        "EVERY_DAY_OFF": "Every day of the week cannot be a day off."
-      },
-      "SAVE_BAR": {
-        "TITLE": "Unsaved changes",
-        "HINT": "Save so every user sees the new information.",
-        "ERRORS": {
-          "ONE": "Fix 1 error before saving.",
-          "TWO": "Fix 2 errors before saving.",
-          "FEW": "Fix {{count}} errors before saving.",
-          "MANY": "Fix {{count}} errors before saving."
-        },
-        "UNDO": "Undo",
-        "SAVE": "Save",
-        "SAVING": "Saving…"
-      },
-      "LEAVE": {
-        "TITLE": "Discard changes?",
-        "MESSAGE": "Your changes to the school information are not saved and will be lost if you leave now.",
-        "CONFIRM": "Discard and leave"
+  "SCHOOL_INFO": {
+    "HEADER": {
+      "BACK": "Settings",
+      "TITLE": "School Information",
+      "SUBTITLE": "The school's name and contact details, and its weekly days off.",
+      "READ_ONLY": "View only"
+    },
+    "STATE": {
+      "LOADING": "Loading the school information…"
+    },
+    "ERROR": {
+      "LOAD_FAILED": "Could not load the school information."
+    },
+    "NOTE": {
+      "NOT_SAVED": "The school information has not been saved yet. Until you save it, the days off are the default ones (Friday and Saturday).",
+      "NOT_SAVED_READ_ONLY": "The administrator has not saved the school information yet. The days off are the default ones (Friday and Saturday)."
+    },
+    "CONTACT": {
+      "TITLE": "Name and contact",
+      "DESCRIPTION": "The school's official name in both languages, its phone and its address.",
+      "USES": "Every user can read it: staff, teachers, students and parents.",
+      "NAME_AR": "School name in Arabic",
+      "NAME_EN": "School name in English",
+      "PHONE": "Phone number",
+      "PHONE_HELP": "10 digits",
+      "ADDRESS": "Address",
+      "OPTIONAL": "(optional)",
+      "NAME_AR_PLACEHOLDER": "مثال: مدرسة النور الثانوية",
+      "NAME_EN_PLACEHOLDER": "e.g. Al Noor Secondary School",
+      "ADDRESS_PLACEHOLDER": "City, street"
+    },
+    "DAYS_OFF": {
+      "TITLE": "Weekly days off",
+      "DESCRIPTION": "The days of the week with no school.",
+      "USES": "Shown in grey on the attendance calendars: My Attendance, My Children's Attendance, the student page's Attendance tab, and the date picker of the Attendance page.",
+      "LEGEND": "Choose the days off",
+      "DAY_OFF": "Day off",
+      "SUMMARY_NONE": "No weekly days off · 7 school days",
+      "SUMMARY_LABEL": "Days off:",
+      "AND": " and ",
+      "COMMA": ", ",
+      "WORK_DAYS": {
+        "ONE": "1 school day",
+        "TWO": "2 school days",
+        "FEW": "{{count}} school days",
+        "MANY": "{{count}} school days"
       }
     },
+    "DAYS": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "VALIDATION": {
+      "REQUIRED": "This field is required.",
+      "ARABIC_ONLY": "Write the name in Arabic letters.",
+      "ENGLISH_ONLY": "Write the name in English letters.",
+      "PHONE": "The phone number must have exactly 10 digits.",
+      "DIGITS_ONLY": "Digits only.",
+      "EVERY_DAY_OFF": "Every day of the week cannot be a day off."
+    },
+    "SAVE_BAR": {
+      "TITLE": "Unsaved changes",
+      "HINT": "Save so every user sees the new information.",
+      "ERRORS": {
+        "ONE": "Fix 1 error before saving.",
+        "TWO": "Fix 2 errors before saving.",
+        "FEW": "Fix {{count}} errors before saving.",
+        "MANY": "Fix {{count}} errors before saving."
+      },
+      "UNDO": "Undo",
+      "SAVE": "Save",
+      "SAVING": "Saving…"
+    },
+    "LEAVE": {
+      "TITLE": "Discard changes?",
+      "MESSAGE": "Your changes to the school information are not saved and will be lost if you leave now.",
+      "CONFIRM": "Discard and leave"
+    }
+  },
   "SPECIAL_DAYS": {
     "HEADER": {
       "BACK": "Settings",
@@ -2606,7 +2606,7 @@
         "FIXED": "Fixed component of the subject plan",
         "MISSING": "No mark yet (not counted as zero)",
         "HISTORY": "Mark history: point at a saved mark, then click the icon",
-    "HISTORY_TOUCH": "Mark history: tap the icon next to a saved mark",
+        "HISTORY_TOUCH": "Mark history: tap the icon next to a saved mark",
         "KEYS": "Enter for the next student, Tab for the next assessment"
       },
       "HISTORY": {
@@ -2859,17 +2859,17 @@
     "HEADER": {
       "TITLE": "Timetable",
       "SUBTITLE": "Enter the period times, school days and subject periods, then the system places them with no conflicts.",
-      "SUBTITLE_READ_ONLY": "The published timetable and its inputs, view only.",
+      "SUBTITLE_READ_ONLY": "The current timetable and its inputs, view only.",
       "TERM": "Academic term",
       "CURRENT": "(Current)",
       "TERM_LOCKED": "Save or undo your changes to pick another term."
     },
     "TABS": {
-      "PUBLISHED": "Published timetable",
+      "PUBLISHED": "Current timetable",
       "PERIODS": "Period times",
       "DAYS": "School days",
       "SUBJECTS": "Subject periods",
-      "GENERATE": "Generate and drafts",
+      "GENERATE": "Generate and timetables",
       "READINESS": "Readiness",
       "UNSAVED": "(unsaved changes)"
     },
@@ -3112,11 +3112,11 @@
         "OTHER": "{{count}} teachers"
       },
       "RUNNING_HINT": "You can leave this page and come back. The generation goes on.",
-      "RUNNING_KEEPS": "These drafts stay here until the new ones are ready.",
-      "DRAFT_COUNT": "Drafts",
+      "RUNNING_KEEPS": "These proposals stay here until the new ones are ready.",
+      "DRAFT_COUNT": "Proposed timetables",
       "GENERATE": "Generate",
       "GENERATE_AGAIN": "Generate again",
-      "REPLACES": "The new drafts replace these when the generation ends.",
+      "REPLACES": "The new proposals replace these when the generation ends.",
       "UNSAVED": "You have unsaved changes. Save them before generating or publishing.",
       "FIX": "Fix",
       "VIEW": "View",
@@ -3131,27 +3131,32 @@
       "HIDE_WARNINGS": "Hide warnings",
       "ADVICE": {
         "NO_TIMETABLE": "Relax the inputs and try again: fewer periods in a row, or move some of a busy teacher's periods to another teacher.",
-        "TIME_RAN_OUT": "Try again, ask for fewer drafts, or use fewer periods in a row.",
+        "TIME_RAN_OUT": "Try again, ask for fewer proposals, or use fewer periods in a row.",
         "TRY_AGAIN": "Generate again."
       },
-      "NO_DRAFTS_TITLE": "No drafts yet",
-      "NO_DRAFTS_MESSAGE": "After generating, compare the drafts here and open any section's or teacher's week.",
-      "LOADING_DRAFTS": "Loading the drafts…",
+      "NO_DRAFTS_TITLE": "No proposed timetables yet",
+      "NO_DRAFTS_MESSAGE": "After generating, compare the proposed timetables here and open any section's or teacher's week.",
+      "LOADING_DRAFTS": "Loading the proposed timetables…",
       "DRAFTS": {
-        "TITLE": "Drafts",
-        "GENERATED_AT": "Drafts generated {{time}}.",
-        "STALE": "The inputs changed after these drafts were made. Generate again to include the changes.",
-        "STALE_PUBLISHED": "A timetable was published after this draft was made, so it cannot be published. Generate again to publish another one.",
-        "DRAFT_NUMBER": "Draft {{number}}",
+        "TITLE": "Proposed timetables",
+        "GENERATED_AT": "Proposals generated {{time}}.",
+        "STALE": "The inputs changed after these timetables were made. Generate again to include the changes.",
+        "STALE_PUBLISHED": "A timetable was published after this proposal was made, so it cannot be published. Generate again to publish another one.",
         "GAPS": "Teacher gaps",
         "REPEATS": "Same-day repeats",
         "LOWEST": "lowest",
         "GAPS_HELP": "Free periods between a teacher's lessons, for all teachers over the week.",
-        "REPEATS_HELP": "How often a subject comes back to a section on the same day."
-      }
+        "REPEATS_HELP": "How often a subject comes back to a section on the same day.",
+        "NAME": {
+          "PROPOSAL": "Proposal {{number}}",
+          "COPY": "Copy for editing",
+          "CURRENT": "Current timetable"
+        }
+      },
+      "KEEP_LOCKS": "Keep the locked lessons of “{{name}}” in place ({{count}})"
     },
     "DRAFT_VIEW": {
-      "LOADING": "Loading the draft…",
+      "LOADING": "Loading the timetable…",
       "VIEW": "View",
       "MODES": {
         "section": "Sections",
@@ -3195,32 +3200,58 @@
         "DAY_ENDED": "Day ended",
         "DAY_OFF": "Off",
         "GAP": "Gap"
+      },
+      "PLACE": "{{day}}, period {{period}}",
+      "EDIT_HELP": "Press a lesson to swap or lock it",
+      "LOCK": "Lock",
+      "UNLOCK": "Unlock",
+      "LOCK_ALL": "Lock the whole section",
+      "UNLOCK_ALL": "Unlock the section",
+      "LOCKED": "Locked",
+      "LOCKED_HELP": "Locked: unlock it to swap it",
+      "LOCKED_COUNT": "{{count}} locked",
+      "SWAP": {
+        "START": "Swap",
+        "STOP": "Cancel the swap",
+        "UNDO": "Undo",
+        "CHOOSE": "Choose the lesson to swap with {{subject}} ({{place}}). The pale ones cannot be used: press one to see why.",
+        "NO_CHOICE": "No lesson can be swapped with {{subject}} ({{place}}). Press any lesson to see why.",
+        "DONE": "{{first}} and {{second}} were swapped and saved.",
+        "UNDONE": "Both lessons are back in their places.",
+        "REFUSED": {
+          "LOCKED": "Not possible: {{subject}} is locked. Unlock it first.",
+          "SAME": "Not possible: both have the same subject and teacher, so nothing changes.",
+          "NO_PAIR": "Not possible: 2 periods in a row only swap with 2 single lessons in a row.",
+          "TEACHER_BUSY": "Not possible: {{teacher}} teaches {{section}} on {{place}}."
+        }
       }
     },
     "PUBLISH": {
-      "BUTTON": "Publish draft {{number}}",
-      "TITLE": "Publish draft {{number}}?",
-      "MESSAGE": "Teachers, students and parents see it at once, each on their own timetable page. After that the other drafts cannot be published without generating again.",
-      "MESSAGE_REPLACES": "It takes the place of the timetable published now, and teachers, students and parents see it at once. After that the other drafts cannot be published without generating again.",
+      "BUTTON": {
+        "PROPOSAL": "Publish proposal {{number}}",
+        "COPY": "Publish the copy"
+      },
+      "TITLE": "Publish “{{name}}”?",
+      "MESSAGE": "It becomes the current timetable, and teachers, students and parents see it at once, each on their own timetable page. After that the other proposals cannot be published without generating again.",
+      "MESSAGE_REPLACES": "It takes the place of the current timetable, and teachers, students and parents see it at once. After that the other proposals cannot be published without generating again.",
       "CONFIRM": "Publish the timetable",
-      "CHIP": "Published",
       "CHIP_REVIEW": "Under review",
       "CHIP_ARCHIVED": "Was published",
-      "OTHER_TERM": "These drafts are not for the current term. Only the current term can be published.",
-      "ARCHIVED": "This draft was published before and cannot be published again. Generate new drafts to publish a timetable."
+      "OTHER_TERM": "These timetables are not for the current term. Only the current term can be published.",
+      "ARCHIVED": "This timetable was published before and cannot be published again. Generate again to publish another one."
     },
     "PUBLISHED": {
-      "LOADING": "Loading the published timetable…",
-      "TITLE": "The timetable is published",
+      "LOADING": "Loading the current timetable…",
+      "TITLE": "Current timetable",
       "SINCE": "Published {{time}}. Teachers, students and parents can see it.",
       "NONE_TITLE": "No timetable is published for this term yet",
-      "NONE_MESSAGE": "Generate drafts, compare them, then publish one for everybody.",
+      "NONE_MESSAGE": "Generate the proposed timetables, compare them, then publish one for everybody.",
       "NONE_MESSAGE_READ_ONLY": "The week of every section and teacher shows here once the admin publishes it.",
-      "OPEN_DRAFTS": "Go to generate and drafts",
+      "OPEN_DRAFTS": "Go to generate and timetables",
       "REVIEW_TITLE": "The timetable is under review. Nobody can see it now.",
-      "REVIEW_MESSAGE": "A teacher with lessons in it was deactivated. Activate the teacher or change the teacher in the assignments, then generate a new timetable and publish it.",
+      "REVIEW_MESSAGE": "A teacher with lessons in it was deactivated. Activate the teacher or change the teacher in the assignments, then publish a copy of the timetable or generate a new one.",
       "REVIEW_MESSAGE_READ_ONLY": "A teacher with lessons in it was deactivated. It shows here again once the admin publishes a new timetable.",
-      "OTHER_TERM_TITLE": "Only the current term has a published timetable",
+      "OTHER_TERM_TITLE": "This tab is for the current term only",
       "OTHER_TERM_MESSAGE": "You chose another term. Go back to the current one to see its timetable.",
       "OPEN_CURRENT_TERM": "Go to the current term"
     },
@@ -3261,6 +3292,23 @@
       "TITLE": "Discard the changes?",
       "MESSAGE": "The changes to the timetable inputs are not saved and will be lost if you leave now.",
       "CONFIRM": "Discard and leave"
+    },
+    "COPY": {
+      "BUTTON": "Copy and edit",
+      "CONTINUE": "Continue editing",
+      "INFO": "You are editing a copy of the current timetable. To apply the changes to it, press “Publish the copy”. Nothing changes for teachers and students before that.",
+      "CURRENT_INFO": "This is the current timetable. To change a lesson in it, press “Copy and edit”.",
+      "WAITING": "You have an edited copy that is not published yet.",
+      "STALE": "The current timetable or the inputs changed after this copy was made, so it cannot be edited or published. Delete it, then copy the current timetable again.",
+      "PROBLEMS_TITLE": "This copy cannot be published as it is",
+      "MORE_PROBLEMS": "Other problems: {{count}}.",
+      "PROBLEMS_HINT": "The inputs changed after the current timetable was published. Fix them and copy the timetable again, or generate a new one."
+    },
+    "DELETE": {
+      "BUTTON": "Delete “{{name}}”",
+      "TITLE": "Delete “{{name}}”?",
+      "MESSAGE": "It cannot be brought back. The current timetable and the other proposals are not affected.",
+      "CONFIRM": "Delete"
     }
   },
   "RESULTS": {

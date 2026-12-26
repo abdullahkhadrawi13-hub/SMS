@@ -9,13 +9,38 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { TimetableDraft } from '../../../../core/models/timetable';
 import { DraftCount } from '../draft-count/draft-count';
 
 
-// The drafts of the last generation in one line, compared by the numbers of
-// the backend, with "Generate again" and "Publish" at its end. The chosen draft opens under
-// it (draft-view).
+// What a timetable in the bar is (TIMETABLE.GENERATE.DRAFTS.NAME.<kind>):
+//   - PROPOSAL: a draft of the last generation ("Proposal 2")
+//   - COPY:     a copy of the current timetable, to edit it
+//   - CURRENT:  the published one, whatever it was before
+export type DraftKind = 'PROPOSAL' | 'COPY' | 'CURRENT';
+
+export interface DraftRow {
+  timetableVersionId: number;
+  kind: DraftKind;
+
+  // Of a proposal: it stays the same when another one is deleted.
+  number: number;
+
+  teacherGaps: number;
+  repeatedSubjects: number;
+
+  // The current one, and nobody can see it now.
+  isUnderReview: boolean;
+
+  // Published before (another one took its place, or the current term
+  // changed): it cannot be published again.
+  isArchived: boolean;
+}
+
+
+// The timetables of the last generation (and the copy of the current one) in
+// one line, compared by the numbers of the backend. At its end what can be
+// done with the chosen one: delete, "Generate again", and "Publish" or (the
+// current one) "Copy and edit". It opens under the bar (draft-view).
 //
 // The line under the drafts (ready, running, unsaved…) is the content:
 //   <app-drafts-bar …><p>…</p></app-drafts-bar>
@@ -36,16 +61,8 @@ import { DraftCount } from '../draft-count/draft-count';
 })
 export class DraftsBar {
 
-  readonly drafts = input.required<TimetableDraft[]>();
+  readonly drafts = input.required<DraftRow[]>();
   readonly selectedId = input<number | null>(null);
-
-  // The published one, when it is one of these drafts.
-  readonly publishedId = input<number | null>(null);
-  readonly isUnderReview = input(false);
-
-  // Published before (another one took its place, or the current term
-  // changed): these cannot be published again.
-  readonly archivedIds = input<number[]>([]);
 
   // The inputs changed after the chosen draft was made, or another timetable
   // was published.
@@ -59,16 +76,36 @@ export class DraftsBar {
   readonly showGenerate = input(false);
   readonly canGenerate = input(false);
 
-  // "Publish draft 2" shows, and can be pressed.
+  // "Publish proposal 2" shows, and can be pressed.
   readonly showPublish = input(false);
   readonly canPublish = input(false);
+
+  // The chosen one is a draft: it can be deleted.
+  readonly showDelete = input(false);
+
+  // The chosen one is the current timetable: "Copy and edit", or "Continue
+  // editing" when there is a copy already.
+  readonly showCopy = input(false);
+  readonly hasCopy = input(false);
+
+  // A change is being saved.
+  readonly isSaving = input(false);
+
+  // The locked lessons of the chosen draft.
+  readonly lockedCount = input(0);
 
   // How many drafts to ask for.
   readonly count = model.required<number>();
 
   readonly draftSelect = output<number>();
-  readonly generate = output<void>();
+  // true: the locked lessons of the chosen draft stay in their places.
+  readonly generate = output<boolean>();
+
   readonly publish = output<void>();
+  readonly delete = output<void>();
+  readonly copy = output<void>();
+
+  readonly keepLocks = signal(true);
 
   readonly isMenuOpen = signal(false);
 
@@ -87,20 +124,22 @@ export class DraftsBar {
     const lowestGaps = lowest('teacherGaps');
     const lowestRepeats = lowest('repeatedSubjects');
 
-    return drafts.map((draft, index) => ({
+    return drafts.map(draft => ({
       ...draft,
-      number: index + 1,
       hasLowestGaps: draft.teacherGaps === lowestGaps,
       hasLowestRepeats: draft.repeatedSubjects === lowestRepeats,
     }));
   });
 
-  readonly selectedNumber = computed(
-    () => this.rows().find(row => row.timetableVersionId === this.selectedId())?.number ?? 0
+  readonly selected = computed(
+    () => this.rows().find(row => row.timetableVersionId === this.selectedId()) ?? null
   );
+
+  // More than the 3 of a generation: the buttons get smaller.
+  readonly isFull = computed(() => this.rows().length > 3);
 
   confirmGenerate(): void {
     this.isMenuOpen.set(false);
-    this.generate.emit();
+    this.generate.emit(this.lockedCount() > 0 && this.keepLocks());
   }
 }

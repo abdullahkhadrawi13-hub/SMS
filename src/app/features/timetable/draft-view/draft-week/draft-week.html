@@ -39,8 +39,10 @@
                 [mode]="mode()"
                 [readOnly]="readOnly()"
                 [isNow]="isNow(row.day, cell)"
-                [pressed]="markedId() === lesson.assignmentId"
-                [dimmed]="markedId() !== null && markedId() !== lesson.assignmentId"
+                [pressed]="isPressed(lesson)"
+                [dimmed]="isDimmed(lesson)"
+                [canSwap]="canSwap(lesson)"
+                [hasMoved]="hasMoved(lesson)"
                 (lessonSelect)="lessonSelect.emit($event)"
               />
             } @else if (cell.empty) {

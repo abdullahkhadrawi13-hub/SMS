@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { MatButtonModule } from '@angular/material/button';
@@ -34,7 +35,7 @@ interface LoadedWeek {
 }
 
 
-// The "Published timetable" tab (Admin, AssistantPrincipal): the week of any
+// The "Current timetable" tab (Admin, AssistantPrincipal): the week of any
 // section or teacher, as everybody sees it now.
 //   GET /api/timetable/published/by-section/{id}
 //   GET /api/timetable/published/by-teacher/{id}
@@ -45,6 +46,7 @@ interface LoadedWeek {
 @Component({
   selector: 'app-published-tab',
   imports: [
+    NgTemplateOutlet,
     MatButtonModule,
     MatIconModule,
     TranslatePipe,
@@ -66,10 +68,18 @@ export class PublishedTab {
   // Admin: has the drafts tab.
   readonly canManage = input(false);
 
+  // "Copy and edit" shows (the Admin, in an active term), and can be pressed.
+  readonly showEdit = input(false);
+  readonly canEdit = input(false);
+
+  // A copy was made before, and it is not published yet.
+  readonly hasWaitingCopy = input(false);
+
   // The term cannot be changed now (unsaved inputs).
   readonly isTermLocked = input(false);
 
   readonly openDrafts = output<void>();
+  readonly edit = output<void>();
   readonly openCurrentTerm = output<void>();
 
   // Is there a published timetable to look at (also one under review)?

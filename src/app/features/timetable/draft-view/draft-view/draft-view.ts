@@ -1,9 +1,9 @@
-import { Component, computed, inject, input, linkedSignal, model, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, model, output, signal } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { TimetablePeriod } from '../../../../core/models/timetable';
 import { Language } from '../../../../core/services/language';
@@ -18,6 +18,15 @@ import {
   toPeriodColumns,
   toSortedIds,
 } from '../draft-shared';
+import {
+  countLocked,
+  getSwapRefusal,
+  getWholeLesson,
+  LessonLock,
+  LessonSwap,
+  SwapRefusal,
+  toPlaceKey,
+} from '../draft-swap';
 import { DraftWeek } from '../draft-week/draft-week';
 import { DraftWholeDay } from '../draft-whole-day/draft-whole-day';
 
@@ -51,6 +60,10 @@ const WEEK_MODES: DraftViewMode[] = ['section', 'teacher'];
 // published timetable comes one week at a time: its tab gives the lists
 // (choices), and loads the week the user picks.
 //
+// Editing (canEdit, the week of a section on a computer): pressing a lesson
+// selects it, to swap it with another one or to lock it in its place. The tab
+// sends the change and gives the new lessons back.
+//
 // What the user picked stays when another draft opens, so the same week can
 // be compared between the drafts.
 @Component({
@@ -71,6 +84,8 @@ export class DraftView {
 
   private readonly language = inject(Language);
 
+  private readonly translate = inject(TranslateService);
+
   readonly titleId = `week-title-${nextId++}`;
 
   readonly lessons = input.required<DraftLesson[]>();
@@ -81,6 +96,16 @@ export class DraftView {
 
   // Another draft or week is loading: this one is faded.
   readonly isRefreshing = input(false);
+
+  // The draft can be changed, and a change is being saved.
+  readonly canEdit = input(false);
+  readonly isSaving = input(false);
+
+  // The swap that was saved last (null: none in this draft).
+  readonly swapped = input<LessonSwap | null>(null);
+
+  readonly lessonSwap = output<LessonSwap>();
+  readonly lessonLock = output<LessonLock>();
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
@@ -217,6 +242,13 @@ export class DraftView {
   );
 
   private isLikeMarked(lesson: DraftLesson, marked: DraftLesson): boolean {
+
+    // Editing is about one lesson, not all the ones of its subject.
+    if (this.isEditing()) {
+      return lesson.assignmentId === marked.assignmentId
+        && toPlaceKey(lesson) === toPlaceKey(marked);
+    }
+
     return this.mode() === 'day'
       ? lesson.teacherId === marked.teacherId
       : lesson.assignmentId === marked.assignmentId;
@@ -225,13 +257,129 @@ export class DraftView {
   readonly pluralKey = pluralKey;
 
 
+  // ===== Editing the week of a section =====
+
+  readonly isEditing = computed(() => this.canEdit() && this.mode() === 'section');
+
+  readonly lockedCount = computed(() => countLocked(this.weekLessons()));
+
+  readonly isAllLocked = computed(() => this.weekLessons().every(l => l.isLocked));
+
+  // "Swap" was pressed: the next lesson is the one to swap with. It ends when
+  // the lessons change.
+  private readonly swapStarted = linkedSignal({
+    source: this.lessons,
+    computation: () => false,
+  });
+
+  readonly isSwapping = computed(
+    () => this.isEditing() && this.swapStarted() && this.markedLesson() !== null
+  );
+
+  // The lessons that the selected one cannot change places with, and why.
+  private readonly refusals = computed(() => {
+
+    const refusals = new Map<string, SwapRefusal>();
+    const selected = this.markedLesson();
+
+    if (!selected || !this.isSwapping()) {
+      return refusals;
+    }
+
+    for (const lesson of this.weekLessons()) {
+
+      const refusal = lesson === selected
+        ? null
+        : getSwapRefusal(selected, lesson, this.weekLessons(), this.lessons(), this.columns());
+
+      if (refusal) {
+        refusals.set(toPlaceKey(lesson), refusal);
+      }
+    }
+
+    return refusals;
+  });
+
+  readonly blocked = computed<ReadonlySet<string> | null>(
+    () => this.isSwapping() ? new Set(this.refusals().keys()) : null
+  );
+
+  // Every other lesson of the week is pale.
+  readonly hasNoChoice = computed(() => this.refusals().size === this.weekLessons().length - 1);
+
+  // A pale lesson was pressed: the reason shows.
+  private readonly refused = linkedSignal<boolean, SwapRefusal | null>({
+    source: this.isSwapping,
+    computation: () => null,
+  });
+
+  readonly hasRefusal = computed(() => this.refused() !== null);
+
+  // The result of the last swap, until the user goes on to something else.
+  private readonly shownSwap = linkedSignal(() => this.swapped());
+
+  readonly doneSwap = computed(() => {
+
+    const swap = this.shownSwap();
+
+    return swap
+      && this.isEditing()
+      && this.markedLesson() === null
+      && swap.sectionId === this.current()?.id
+        ? swap
+        : null;
+  });
+
+  readonly moved = computed<ReadonlySet<string>>(() => {
+
+    const swap = this.doneSwap();
+
+    return new Set(swap ? [toPlaceKey(swap.first), toPlaceKey(swap.second)] : []);
+  });
+
+  // "الأحد، الحصة 3"
+  getPlaceText(lesson: DraftLesson): string {
+    return this.translate.instant('TIMETABLE.DRAFT_VIEW.PLACE', {
+      day: this.translate.instant('SCHOOL_INFO.DAYS.' + lesson.day),
+      period: lesson.period,
+    });
+  }
+
+  refusalText(): string {
+
+    const refusal = this.refused();
+
+    if (!refusal) {
+      return '';
+    }
+
+    const key = 'TIMETABLE.DRAFT_VIEW.SWAP.REFUSED.' + refusal.code;
+
+    switch (refusal.code) {
+
+      case 'LOCKED':
+        return this.translate.instant(key, { subject: refusal.lesson.subject });
+
+      case 'TEACHER_BUSY':
+        return this.translate.instant(key, {
+          teacher: refusal.lesson.teacherShortName,
+          section: refusal.busy.sectionName,
+          place: this.getPlaceText(refusal.busy),
+        });
+
+      default:
+        return this.translate.instant(key);
+    }
+  }
+
+
   // =========================
   // Picking
   // =========================
 
   selectMode(mode: DraftViewMode): void {
     this.mode.set(mode);
-    this.marked.set(null);
+    this.clearMark();
   }
 
   selectChoice(id: number): void {
@@ -242,7 +390,7 @@ export class DraftView {
       this.pickedSectionId.set(id);
     }
 
-    this.marked.set(null);
+    this.clearMark();
   }
 
   selectDay(day: number): void {
@@ -273,12 +421,92 @@ export class DraftView {
   toggleMark(lesson: DraftLesson): void {
 
     const marked = this.markedLesson();
+    const isMarked = marked !== null && this.isLikeMarked(lesson, marked);
 
-    this.marked.set(marked && this.isLikeMarked(lesson, marked) ? null : lesson);
+    this.clearMark();
+
+    if (!isMarked) {
+      this.marked.set(lesson);
+    }
   }
 
   clearMark(): void {
     this.marked.set(null);
+    this.swapStarted.set(false);
+    this.shownSwap.set(null);
+  }
+
+
+  // =========================
+  // Editing
+  // =========================
+
+  // A lesson of the week was pressed.
+  onLessonPress(lesson: DraftLesson): void {
+
+    if (this.isSaving()) {
+      return;
+    }
+
+    const selected = this.markedLesson();
+
+    if (!selected || !this.isSwapping()) {
+      this.toggleMark(lesson);
+      return;
+    }
+
+    // The selected one again: back to its buttons.
+    if (lesson === selected) {
+      this.stopSwap();
+      return;
+    }
+
+    const refusal = this.refusals().get(toPlaceKey(lesson)) ?? null;
+
+    this.refused.set(refusal);
+
+    if (!refusal) {
+      this.clearMark();
+      this.lessonSwap.emit({
+        sectionId: lesson.sectionId,
+        first: selected,
+        second: lesson,
+        isUndo: false,
+      });
+    }
+  }
+
+  startSwap(): void {
+    this.swapStarted.set(true);
+  }
+
+  stopSwap(): void {
+    this.swapStarted.set(false);
+  }
+
+  undoSwap(swap: LessonSwap): void {
+    this.shownSwap.set(null);
+    this.lessonSwap.emit({ ...swap, isUndo: true });
+  }
+
+  toggleLock(lesson: DraftLesson): void {
+
+    this.clearMark();
+    this.lessonLock.emit({
+      isLocked: !lesson.isLocked,
+      lessons: getWholeLesson(lesson, this.weekLessons()),
+    });
+  }
+
+  toggleAllLocks(): void {
+
+    const isLocked = !this.isAllLocked();
+
+    this.clearMark();
+    this.lessonLock.emit({
+      isLocked,
+      lessons: this.weekLessons().filter(l => l.isLocked !== isLocked),
+    });
   }
 
   // The other week of a lesson: of its teacher, or of its section when the

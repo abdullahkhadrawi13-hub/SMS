@@ -14,7 +14,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { catchError, exhaustMap, forkJoin, of, Subscription, timer } from 'rxjs';
+import { catchError, exhaustMap, forkJoin, map, Observable, of, Subscription, switchMap, timer } from 'rxjs';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -25,6 +25,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ApiResponse } from '../../../../core/models/api-response';
 import {
+  TimetableCopyProblem,
   TimetableDraft,
   TimetableInputs,
   TimetableJob,
@@ -50,9 +51,10 @@ import { pluralKey } from '../../../../shared/utils/plural';
 import { TimetableInputsStore } from '../../shared/timetable-inputs-store';
 import { getWeekPeriods } from '../../shared/timetable-shared';
 import { toDraftLessons } from '../../draft-view/draft-shared';
+import { countLocked, LessonLock, LessonSwap } from '../../draft-view/draft-swap';
 import { DraftView } from '../../draft-view/draft-view/draft-view';
 import { DraftCount } from '../draft-count/draft-count';
-import { DraftsBar } from '../drafts-bar/drafts-bar';
+import { DraftRow, DraftsBar } from '../drafts-bar/drafts-bar';
 import { ProblemsList } from '../problems-list/problems-list';
 
 
@@ -64,6 +66,9 @@ const MAX_POLL_FAILURES = 4;
 // The same list every time, so "no drafts" is not a change.
 const NO_DRAFTS: TimetableDraft[] = [];
 
+// How many problems of a copy are written; the others are only counted.
+const SHOWN_COPY_PROBLEMS = 5;
+
 // What to do after a failed generation (TIMETABLE.GENERATE.ADVICE.<key>).
 const ADVICE: Partial<Record<TimetableJobResult, string>> = {
   [TimetableJobResult.NoTimetable]: 'NO_TIMETABLE',
@@ -74,11 +79,14 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
 };
 
 
-// The "Generate and drafts" tab:
+// The "Generate and timetables" tab. The screen says "proposed timetable" for
+// a draft of the API, and "current timetable" for the published one:
 //   1. the check of the saved inputs (readiness), with a link to each problem
 //   2. 1 to 3 drafts: POST jobs, then GET jobs/{id} until the job ends
 //   3. the drafts of the last job in one line, and the week of the chosen one
-//   4. publishing the chosen draft, for every teacher, student and parent
+//   4. editing a draft: swap two lessons, lock lessons, delete it. The current
+//      timetable is never edited: its copy is, and then it is published
+//   5. publishing the chosen draft, for every teacher, student and parent
 // With drafts and nothing to fix, 1 is only a line under the drafts, so the
 // week is on the first screen.
 //
@@ -135,6 +143,9 @@ export class GenerateTab implements OnInit {
   // A draft was published.
   readonly published = output<void>();
 
+  // The copy of the current timetable is ready to edit, in this tab.
+  readonly copyOpened = output<void>();
+
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
   );
@@ -163,8 +174,66 @@ export class GenerateTab implements OnInit {
 
   private readonly shownJob = computed(() => this.isRunning() ? this.lastDone() : this.job());
 
-  // A job that failed can still have drafts.
-  readonly drafts = computed(() => this.shownJob()?.versions ?? NO_DRAFTS);
+  // The drafts of that job. A job that failed can still have some; when it has
+  // none, the ones from before it are still there (with their locked lessons).
+  private readonly proposals = computed<TimetableDraft[]>(() => {
+
+    const drafts = this.shownJob()?.versions ?? NO_DRAFTS;
+
+    if (drafts.length > 0 || !this.isFailed()) {
+      return drafts;
+    }
+
+    const generated = this.versions().filter(v => v.timetableJobId !== null);
+    const lastJobId = Math.max(...generated.map(v => v.timetableJobId!));
+
+    return generated
+      .filter(v => v.timetableJobId === lastJobId)
+      .sort((a, b) => a.timetableVersionId - b.timetableVersionId);
+  });
+
+  // Every version of the term, read together with the chosen draft.
+  private readonly versions = signal<TimetableVersionItem[]>([]);
+
+  private readonly deletedIds = signal<number[]>([]);
+
+  // The bar: the drafts of the generation, then the copies of the current
+  // timetable (also the one that was published after that generation).
+  readonly drafts = computed<DraftRow[]>(() => {
+
+    const proposals = this.proposals();
+    const generatedAt = proposals[0]?.createdAt;
+
+    const toRow = (draft: TimetableDraft, index: number, isCopy: boolean): DraftRow => {
+
+      // Its numbers change when it is edited.
+      const item = this.versions().find(v => v.timetableVersionId === draft.timetableVersionId);
+      const isCurrent = item?.status === TimetableVersionStatus.Published;
+
+      return {
+        timetableVersionId: draft.timetableVersionId,
+        kind: isCurrent ? 'CURRENT' : isCopy ? 'COPY' : 'PROPOSAL',
+        number: index + 1,
+        teacherGaps: (item ?? draft).teacherGaps,
+        repeatedSubjects: (item ?? draft).repeatedSubjects,
+        isUnderReview: item?.isUnderReview ?? false,
+        isArchived: item?.status === TimetableVersionStatus.Archived,
+      };
+    };
+
+    const copies = this.versions()
+      .filter(v => v.timetableJobId === null && (
+        v.status === TimetableVersionStatus.Draft
+        || (v.status === TimetableVersionStatus.Published
+          && (!generatedAt || fromApiDateTime(v.createdAt) > fromApiDateTime(generatedAt)))
+      ))
+      .sort((a, b) => a.timetableVersionId - b.timetableVersionId);
+
+    return [
+      ...proposals.map((draft, index) => toRow(draft, index, false)),
+      ...copies.map((copy, index) => toRow(copy, index, true)),
+    ].filter(row => !this.deletedIds().includes(row.timetableVersionId));
+  });
 
   readonly jobMessage = computed(() => {
     const job = this.job();
@@ -186,9 +255,20 @@ export class GenerateTab implements OnInit {
 
   // ===== The chosen draft =====
 
-  // The first one after a new generation.
-  readonly draftId = linkedSignal<number | null>(
-    () => this.drafts()[0]?.timetableVersionId ?? null
+  // The first one after a new generation, and when the chosen one is deleted.
+  readonly draftId = linkedSignal<{ firstId?: number; ids: number[] }, number | null>({
+    source: () => ({
+      firstId: this.proposals()[0]?.timetableVersionId,
+      ids: this.drafts().map(d => d.timetableVersionId),
+    }),
+    computation: ({ firstId, ids }, previous) =>
+      previous?.value && previous.source.firstId === firstId && ids.includes(previous.value)
+        ? previous.value
+        : ids[0] ?? null,
+  });
+
+  private readonly draftRow = computed(
+    () => this.drafts().find(d => d.timetableVersionId === this.draftId()) ?? null
   );
 
   // The chosen draft in full, with its lessons. While another one loads the
@@ -206,10 +286,7 @@ export class GenerateTab implements OnInit {
     return version ? toDraftLessons(version, this.isArabic()) : [];
   });
 
-  // Every version of the term, read together with the chosen draft.
-  private readonly versions = signal<TimetableVersionItem[]>([]);
-
-  // The chosen draft in that list (null while another one is loading).
+  // The chosen draft in the list (null while another one is loading).
   private readonly versionItem = computed(() => {
 
     const id = this.draftId();
@@ -223,15 +300,8 @@ export class GenerateTab implements OnInit {
     this.versions().find(v => v.status === TimetableVersionStatus.Published) ?? null
   );
 
-  // Published before, and not any more: another one took its place, or the
-  // school changed its current term.
-  readonly archivedIds = computed(() =>
-    this.versions()
-      .filter(v => v.status === TimetableVersionStatus.Archived)
-      .map(v => v.timetableVersionId)
-  );
-
-  // The chosen draft is one of them: it has no "Publish" button, and a line
+  // Published before, and not any more (another one took its place, or the
+  // school changed its current term): it has no "Publish" button, and a line
   // says why.
   readonly isArchived = computed(() =>
     this.versionItem()?.status === TimetableVersionStatus.Archived
@@ -250,6 +320,61 @@ export class GenerateTab implements OnInit {
     return !!createdAt && !!publishedAt
       && fromApiDateTime(publishedAt) > fromApiDateTime(createdAt);
   });
+
+
+  // ===== Editing =====
+
+  readonly isSaving = signal(false);
+
+  readonly isDraft = computed(() => this.versionItem()?.status === TimetableVersionStatus.Draft);
+
+  readonly canDelete = computed(() => !this.readOnly() && this.isDraft());
+
+  readonly canEdit = computed(() => this.canDelete() && !this.isStale() && !this.isPublishing());
+
+  readonly lockedCount = computed(() =>
+    this.canEdit() ? countLocked(this.lessons()) : 0
+  );
+
+  // The last swap in the chosen draft (null: none since it opened).
+  readonly swapped = linkedSignal<number | null, LessonSwap | null>({
+    source: this.draftId,
+    computation: () => null,
+  });
+
+  readonly isCurrentChosen = computed(() => this.draftRow()?.kind === 'CURRENT');
+  readonly isCopyChosen = computed(() => this.draftRow()?.kind === 'COPY');
+
+  // The copy of the current timetable that was not published yet.
+  private readonly waitingCopy = computed(() =>
+    this.versions().find(v =>
+      v.timetableJobId === null
+      && v.status === TimetableVersionStatus.Draft
+      && !v.isStale
+    ) ?? null
+  );
+
+  readonly hasWaitingCopy = computed(() => this.waitingCopy() !== null);
+
+  // There is a current timetable to copy.
+  readonly canCopy = computed(() =>
+    !this.readOnly() && !this.isSaving() && this.publishedVersion() !== null
+  );
+
+  // What stops the new copy from being published (known only when it is made).
+  private readonly copyProblems = signal<{ versionId: number; problems: TimetableCopyProblem[] } | null>(null);
+
+  readonly copyProblemTexts = computed(() => {
+
+    const copy = this.copyProblems();
+    const isShown = copy !== null && copy.versionId === this.draftId() && this.isDraft();
+
+    return isShown
+      ? copy.problems.map(p => this.isArabic() ? p.messageAr : p.messageEn)
+      : [];
+  });
+
+  readonly shownCopyProblems = computed(() => this.copyProblemTexts().slice(0, SHOWN_COPY_PROBLEMS));
 
 
   // ===== Publishing =====
@@ -274,6 +399,8 @@ export class GenerateTab implements OnInit {
     && !this.isRunning()
     && !this.isStarting()
     && !this.isPublishing()
+    && !this.isSaving()
+    && this.copyProblemTexts().length === 0
     && !this.versionLoading()
   );
 
@@ -358,7 +485,8 @@ export class GenerateTab implements OnInit {
   // "Generated 25 December 2026 at 12:15"
   generatedText(): string {
 
-    const time = this.shownJob()?.finishedAt;
+    const job = this.shownJob();
+    const time = job?.versions.length ? job.finishedAt : this.proposals()[0]?.createdAt;
 
     return time
       ? this.translate.instant('TIMETABLE.GENERATE.DRAFTS.GENERATED_AT', {
@@ -385,23 +513,24 @@ export class GenerateTab implements OnInit {
 
       this.versionError.set('');
 
-      if (draftId === null) {
-        this.version.set(null);
-        this.versionLoading.set(false);
+      // Not the Admin, or the last generation is not known yet.
+      if (!this.canManage() || this.jobLoading()) {
         return;
       }
 
-      this.versionLoading.set(true);
+      this.versionLoading.set(draftId !== null);
 
+      // The list also without a draft: there can be a copy of the current
+      // timetable, and nothing generated.
       const request = forkJoin({
         list: this.timetableService.getVersions(untracked(this.inputs).academicTermId),
-        version: this.timetableService.getVersion(draftId),
+        version: draftId === null ? of(null) : this.timetableService.getVersion(draftId),
       }).subscribe({
         next: ({ list, version }) => {
 
           this.versionLoading.set(false);
 
-          const failed = ([list, version] as ApiResponse<unknown>[]).find(r => !r.success);
+          const failed = ([list, version] as (ApiResponse<unknown> | null)[]).find(r => r?.success === false);
 
           if (failed) {
             this.showVersionError(this.apiMessageService.getMessage(failed));
@@ -409,7 +538,7 @@ export class GenerateTab implements OnInit {
           }
 
           this.versions.set(list.data);
-          this.version.set(version.data);
+          this.version.set(version?.data ?? null);
         },
 
         error: (error: HttpErrorResponse) => {
@@ -477,7 +606,8 @@ export class GenerateTab implements OnInit {
 
 
   // POST /api/timetable/jobs
-  generate(): void {
+  // keepLocks: the locked lessons of the chosen draft stay in their places.
+  generate(keepLocks = false): void {
 
     if (!this.canGenerate()) {
       return;
@@ -490,6 +620,7 @@ export class GenerateTab implements OnInit {
       .createJob({
         academicTermId: this.inputs().academicTermId,
         options: this.draftCount(),
+        ...(keepLocks ? { fromVersionId: this.draftId()! } : {}),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -519,17 +650,238 @@ export class GenerateTab implements OnInit {
   }
 
 
-  // "Publish draft 2": asks first, everybody sees it at once.
-  publish(): void {
+  // =========================
+  // Editing
+  // =========================
+
+  // PUT /api/timetable/versions/{id}/swap
+  onSwap(swap: LessonSwap): void {
+
+    const toPlace = ({ day, period }: LessonSwap['first']) => ({ dayOfWeek: day, periodNumber: period });
+
+    this.saveEdit(
+      ({ timetableVersionId, rowVersion }) => this.timetableService.swapLessons(timetableVersionId, {
+        rowVersion,
+        sectionId: swap.sectionId,
+        first: toPlace(swap.first),
+        second: toPlace(swap.second),
+      }),
+
+      // The line above the week says it, with "Undo".
+      () => this.swapped.set(swap)
+    );
+  }
+
+  // PUT /api/timetable/versions/{id}/locks
+  onLock({ isLocked, lessons }: LessonLock): void {
+
+    this.saveEdit(
+      ({ timetableVersionId, rowVersion }) => this.timetableService.lockLessons(timetableVersionId, {
+        rowVersion,
+        isLocked,
+        lessons: lessons.map(l => ({
+          sectionId: l.sectionId,
+          dayOfWeek: l.day,
+          periodNumber: l.period,
+        })),
+      }),
+      (message) => this.actionResult.show('success', message)
+    );
+  }
+
+  // Sends a change of the chosen draft, then reads its lessons again. Both
+  // show together: the numbers, the rowVersion and the week.
+  private saveEdit(
+    send: (draft: TimetableVersionItem) => Observable<ApiResponse<TimetableVersionItem>>,
+    onSaved: (message: string) => void
+  ): void {
 
     const draft = this.versionItem();
 
-    if (!draft || !this.canPublish()) {
+    if (!draft || !this.canEdit() || this.isSaving()) {
       return;
     }
 
-    const number = this.drafts()
-      .findIndex(d => d.timetableVersionId === draft.timetableVersionId) + 1;
+    this.isSaving.set(true);
+
+    send(draft)
+      .pipe(
+        switchMap(saved => saved.success
+          ? this.timetableService.getVersion(draft.timetableVersionId).pipe(
+              map(version => ({ saved, version }))
+            )
+          : of({ saved, version: null })
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: ({ saved, version }) => {
+
+          this.isSaving.set(false);
+
+          if (!saved.success) {
+            this.showEditError(this.apiMessageService.getMessage(saved));
+            return;
+          }
+
+          this.versions.update(list => list.map(v =>
+            v.timetableVersionId === saved.data.timetableVersionId ? saved.data : v
+          ));
+
+          // Another one was chosen in the meantime: nothing to show.
+          if (version?.success && this.draftId() === draft.timetableVersionId) {
+            this.version.set(version.data);
+            onSaved(this.apiMessageService.getMessage(saved));
+          }
+        },
+
+        error: (error: HttpErrorResponse) => {
+          console.error('Failed to change the draft:', error);
+
+          this.isSaving.set(false);
+          this.showEditError(this.apiMessageService.getErrorMessage(error));
+        },
+      });
+  }
+
+  // The draft may have changed in another window (409): show it as it is now.
+  private showEditError(message: string): void {
+    this.actionResult.show('error', message);
+    this.versionReload.update(count => count + 1);
+  }
+
+
+  // "Copy and edit": the current timetable is not edited, its copy is. With a
+  // copy that waits already, that one opens.
+  // POST /api/timetable/versions/{id}/clone
+  editCurrent(): void {
+
+    const waiting = this.waitingCopy();
+    const current = this.publishedVersion();
+
+    if (waiting) {
+      this.draftId.set(waiting.timetableVersionId);
+      this.copyOpened.emit();
+      return;
+    }
+
+    if (!current || !this.canCopy()) {
+      return;
+    }
+
+    this.isSaving.set(true);
+
+    this.timetableService
+      .copyVersion(current.timetableVersionId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+
+          this.isSaving.set(false);
+
+          if (!response.success) {
+            this.showEditError(this.apiMessageService.getMessage(response));
+            return;
+          }
+
+          const { version, problems } = response.data;
+
+          // No message: the copy opens, and its line says what to do.
+          this.versions.update(list => [version, ...list]);
+          this.copyProblems.set({ versionId: version.timetableVersionId, problems });
+          this.draftId.set(version.timetableVersionId);
+          this.copyOpened.emit();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          console.error('Failed to copy the timetable:', error);
+
+          this.isSaving.set(false);
+          this.showEditError(this.apiMessageService.getErrorMessage(error));
+        },
+      });
+  }
+
+
+  // The bin: asks first, it cannot be brought back.
+  deleteDraft(): void {
+
+    const draft = this.versionItem();
+    const row = this.draftRow();
+
+    if (!draft || !row || !this.canDelete() || this.isSaving()) {
+      return;
+    }
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        direction: this.language.currentDirection(),
+        data: {
+          icon: 'delete',
+          titleKey: 'TIMETABLE.DELETE.TITLE',
+          titleParams: { name: this.getName(row) },
+          messageKey: 'TIMETABLE.DELETE.MESSAGE',
+          confirmKey: 'TIMETABLE.DELETE.CONFIRM',
+          tone: 'danger',
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.sendDelete(draft.timetableVersionId);
+        }
+      });
+  }
+
+  // DELETE /api/timetable/versions/{id}
+  private sendDelete(versionId: number): void {
+
+    this.isSaving.set(true);
+
+    this.timetableService
+      .deleteVersion(versionId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+
+          this.isSaving.set(false);
+
+          if (!response.success) {
+            this.showEditError(this.apiMessageService.getMessage(response));
+            return;
+          }
+
+          this.deletedIds.update(ids => [...ids, versionId]);
+          this.versions.update(list => list.filter(v => v.timetableVersionId !== versionId));
+          this.actionResult.show('success', this.apiMessageService.getMessage(response));
+        },
+
+        error: (error: HttpErrorResponse) => {
+          console.error('Failed to delete the draft:', error);
+
+          this.isSaving.set(false);
+          this.showEditError(this.apiMessageService.getErrorMessage(error));
+        },
+      });
+  }
+
+  // "Proposal 2", "Copy for editing"
+  private getName({ kind, number }: DraftRow): string {
+    return this.translate.instant('TIMETABLE.GENERATE.DRAFTS.NAME.' + kind, { number });
+  }
+
+
+  // "Publish proposal 2": asks first, everybody sees it at once.
+  publish(): void {
+
+    const draft = this.versionItem();
+    const row = this.draftRow();
+
+    if (!draft || !row || !this.canPublish()) {
+      return;
+    }
 
     this.dialog
       .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
@@ -538,7 +890,7 @@ export class GenerateTab implements OnInit {
         data: {
           icon: 'publish',
           titleKey: 'TIMETABLE.PUBLISH.TITLE',
-          titleParams: { number },
+          titleParams: { name: this.getName(row) },
           messageKey: this.publishedVersion()
             ? 'TIMETABLE.PUBLISH.MESSAGE_REPLACES'
             : 'TIMETABLE.PUBLISH.MESSAGE',

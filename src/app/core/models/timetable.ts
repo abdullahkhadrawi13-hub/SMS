@@ -234,6 +234,9 @@ export interface CreateTimetableJobRequest {
 
   // 1 to 3 drafts.
   options: number;
+
+  // The locked lessons of this draft stay where they are in the new ones.
+  fromVersionId?: number;
 }
 
 export interface CreateTimetableJobResponse {
@@ -283,7 +286,8 @@ export interface TimetableVersionSection {
 export interface TimetableVersion {
   timetableVersionId: number;
   academicTermId: number;
-  timetableJobId: number;
+  timetableJobId: number | null;
+  sourceVersionId: number | null;
   status: TimetableVersionStatus;
 
   // The inputs (or the published timetable) changed after the draft was made.
@@ -307,7 +311,11 @@ export interface TimetableVersion {
 export interface TimetableVersionItem {
   timetableVersionId: number;
   academicTermId: number;
-  timetableJobId: number;
+
+  // null: not generated, but copied from sourceVersionId.
+  timetableJobId: number | null;
+  sourceVersionId: number | null;
+
   status: TimetableVersionStatus;
 
   // Only a draft can be stale, and a stale draft cannot be published.
@@ -323,8 +331,55 @@ export interface TimetableVersionItem {
   createdAt: string;
   publishedAt: string | null;
 
-  // Sent back as it came, to publish the draft the admin is looking at.
+  // Sent back as it came, to publish or edit the draft the admin is looking
+  // at. Every change gives a new one.
   rowVersion: string;
+}
+
+
+// =========================
+// Editing a draft (Admin only)
+// =========================
+
+// Why a copy cannot be published yet: the inputs changed after the timetable
+// was published. The ids are null when they do not matter for the code.
+export interface TimetableCopyProblem {
+  code: string;
+  messageAr: string;
+  messageEn: string;
+  sectionId: number | null;
+  teacherId: number | null;
+  dayOfWeek: number | null;
+  periodNumber: number | null;
+}
+
+// POST /api/timetable/versions/{id}/clone
+export interface CopyTimetableResponse {
+  version: TimetableVersionItem;
+
+  // []: the copy can be published.
+  problems: TimetableCopyProblem[];
+}
+
+export interface TimetablePlace {
+  dayOfWeek: number;
+  periodNumber: number;
+}
+
+// PUT /api/timetable/versions/{id}/swap
+// Either half of a double lesson means the whole double.
+export interface SwapLessonsRequest {
+  rowVersion: string;
+  sectionId: number;
+  first: TimetablePlace;
+  second: TimetablePlace;
+}
+
+// PUT /api/timetable/versions/{id}/locks
+export interface LockLessonsRequest {
+  rowVersion: string;
+  isLocked: boolean;
+  lessons: (TimetablePlace & { sectionId: number })[];
 }
 
 

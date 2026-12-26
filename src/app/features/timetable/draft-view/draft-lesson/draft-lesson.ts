@@ -1,6 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 
+import { MatIconModule } from '@angular/material/icon';
+
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { DraftLesson, DraftViewMode } from '../draft-shared';
@@ -13,6 +15,7 @@ import { DraftLesson, DraftViewMode } from '../draft-shared';
   selector: 'app-draft-lesson',
   imports: [
     NgTemplateOutlet,
+    MatIconModule,
     TranslatePipe,
   ],
   templateUrl: './draft-lesson.html',
@@ -39,6 +42,10 @@ export class DraftLessonBox {
 
   // Another lesson is marked.
   readonly dimmed = input(false);
+
+  // Swapping: it can be chosen, or it has just changed places.
+  readonly canSwap = input(false);
+  readonly hasMoved = input(false);
 
   readonly lessonSelect = output<DraftLesson>();
 

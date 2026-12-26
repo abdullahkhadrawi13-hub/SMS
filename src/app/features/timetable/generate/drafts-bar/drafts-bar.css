@@ -117,6 +117,47 @@ small {
   padding-inline: var(--sp-4);
 }
 
+.again:empty {
+  display: none;
+}
+
+.delete {
+  color: var(--muted);
+}
+
+/* The copy of the current timetable is the fourth: "Generate again" is only
+   its icon, so the names stay in one line */
+@media (min-width: 720px) {
+
+  .is-full .drafts label {
+    padding-inline: 10px;
+  }
+
+  .is-full small {
+    display: none;
+  }
+
+  .is-full .again-button {
+    min-width: 48px;
+    padding-inline: 0;
+  }
+
+  .is-full .again-button mat-icon {
+    margin: 0;
+  }
+
+  .is-full .again-text {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+}
+
 .publish-phone {
   display: none;
 }
@@ -191,6 +232,24 @@ small {
   background: var(--overlay);
 
   box-shadow: var(--shadow-pop);
+}
+
+.keep {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  font-size: var(--fs-13);
+  line-height: 1.6;
+
+  cursor: pointer;
+}
+
+.keep input {
+  flex: none;
+
+  margin-block-start: 1px;
 }
 
 .menu p {
@@ -322,7 +381,10 @@ small {
     border: 0;
   }
 
-  .again .publish {
+  /* Editing is on the computer only */
+  .again .publish,
+  .again .delete,
+  .again .copy {
     display: none;
   }
 

@@ -11,7 +11,7 @@
     </p>
   }
 
-  <div class="line">
+  <div class="line" [class.is-full]="isFull()">
 
     <!-- Computer: every draft with its numbers. Phone: the names in one
          switch, with the numbers of the chosen one under it. -->
@@ -28,13 +28,13 @@
           />
 
           <span class="name">
-            {{ 'TIMETABLE.GENERATE.DRAFTS.DRAFT_NUMBER' | translate: { number: row.number } }}
+            {{ 'TIMETABLE.GENERATE.DRAFTS.NAME.' + row.kind | translate: { number: row.number } }}
 
-            @if (row.timetableVersionId === publishedId()) {
-              <span class="chip" [class.is-review]="isUnderReview()">
-                {{ (isUnderReview() ? 'TIMETABLE.PUBLISH.CHIP_REVIEW' : 'TIMETABLE.PUBLISH.CHIP') | translate }}
+            @if (row.isUnderReview) {
+              <span class="chip is-review">
+                {{ 'TIMETABLE.PUBLISH.CHIP_REVIEW' | translate }}
               </span>
-            } @else if (archivedIds().includes(row.timetableVersionId)) {
+            } @else if (row.isArchived) {
               <span class="chip is-archived">
                 {{ 'TIMETABLE.PUBLISH.CHIP_ARCHIVED' | translate }}
               </span>
@@ -63,8 +63,27 @@
       }
     </div>
 
-    @if (showGenerate() || showPublish()) {
+    @if (selected(); as chosen) {
       <div class="again">
+
+        @if (showDelete()) {
+
+          @let deleteLabel = 'TIMETABLE.DELETE.BUTTON' | translate: {
+            name: ('TIMETABLE.GENERATE.DRAFTS.NAME.' + chosen.kind | translate: { number: chosen.number })
+          };
+
+          <button
+            mat-icon-button
+            type="button"
+            class="delete"
+            [disabled]="isSaving()"
+            [attr.aria-label]="deleteLabel"
+            [matTooltip]="deleteLabel"
+            (click)="delete.emit()"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+          </button>
+        }
 
         @if (showGenerate()) {
           <button
@@ -106,6 +125,18 @@
             >
               <app-draft-count name="timetable-draft-count-again" [(count)]="count" />
 
+              @if (lockedCount() > 0) {
+                <label class="keep">
+                  <input type="checkbox" [checked]="keepLocks()" (change)="keepLocks.set($any($event.target).checked)" />
+                  <span>
+                    {{ 'TIMETABLE.GENERATE.KEEP_LOCKS' | translate: {
+                      name: ('TIMETABLE.GENERATE.DRAFTS.NAME.' + chosen.kind | translate: { number: chosen.number }),
+                      count: lockedCount()
+                    } }}
+                  </span>
+                </label>
+              }
+
               <p>{{ 'TIMETABLE.GENERATE.REPLACES' | translate }}</p>
 
               <button mat-flat-button type="button" (click)="confirmGenerate()">
@@ -124,7 +155,14 @@
             (click)="publish.emit()"
           >
             <mat-icon aria-hidden="true">publish</mat-icon>
-            {{ 'TIMETABLE.PUBLISH.BUTTON' | translate: { number: selectedNumber() } }}
+            {{ 'TIMETABLE.PUBLISH.BUTTON.' + chosen.kind | translate: { number: chosen.number } }}
+          </button>
+        }
+
+        @if (showCopy()) {
+          <button mat-flat-button type="button" class="copy" [disabled]="isSaving()" (click)="copy.emit()">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            {{ (hasCopy() ? 'TIMETABLE.COPY.CONTINUE' : 'TIMETABLE.COPY.BUTTON') | translate }}
           </button>
         }
 
@@ -134,11 +172,11 @@
   </div>
 
   <!-- Phone: the whole width, under the numbers -->
-  @if (showPublish()) {
+  @if (showPublish() && selected(); as chosen) {
     <div class="publish-phone">
       <button mat-flat-button type="button" [disabled]="!canPublish()" (click)="publish.emit()">
         <mat-icon aria-hidden="true">publish</mat-icon>
-        {{ 'TIMETABLE.PUBLISH.BUTTON' | translate: { number: selectedNumber() } }}
+        {{ 'TIMETABLE.PUBLISH.BUTTON.' + chosen.kind | translate: { number: chosen.number } }}
       </button>
     </div>
   }

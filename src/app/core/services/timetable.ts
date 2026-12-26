@@ -4,12 +4,15 @@ import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../models/api-response';
 import {
+  CopyTimetableResponse,
   CreateTimetableJobRequest,
   CreateTimetableJobResponse,
+  LockLessonsRequest,
   PublishedTimetable,
   SaveTimetableClassDaysRequest,
   SaveTimetablePeriodsRequest,
   SaveTimetableRequirementsRequest,
+  SwapLessonsRequest,
   TimetableInputs,
   TimetableJob,
   TimetableReadiness,
@@ -126,6 +129,42 @@ export class TimetableService {
       `${this.apiUrl}/versions/${versionId}/publish`,
       { rowVersion }
     );
+  }
+
+
+  // ===== Editing a draft =====
+
+  // POST /api/timetable/versions/{id}/clone  (Admin)
+  // A published timetable is never edited: its copy is a new draft.
+  copyVersion(versionId: number): Observable<ApiResponse<CopyTimetableResponse>> {
+    return this.http.post<ApiResponse<CopyTimetableResponse>>(
+      `${this.apiUrl}/versions/${versionId}/clone`,
+      null
+    );
+  }
+
+  // PUT /api/timetable/versions/{id}/swap  (Admin)
+  // The answer has the new numbers and rowVersion, without the lessons.
+  // 409: the draft changed after its rowVersion was read.
+  swapLessons(versionId: number, body: SwapLessonsRequest): Observable<ApiResponse<TimetableVersionItem>> {
+    return this.http.put<ApiResponse<TimetableVersionItem>>(
+      `${this.apiUrl}/versions/${versionId}/swap`,
+      body
+    );
+  }
+
+  // PUT /api/timetable/versions/{id}/locks  (Admin)
+  // Locks lessons in their place, or unlocks them. 409 like the swap.
+  lockLessons(versionId: number, body: LockLessonsRequest): Observable<ApiResponse<TimetableVersionItem>> {
+    return this.http.put<ApiResponse<TimetableVersionItem>>(
+      `${this.apiUrl}/versions/${versionId}/locks`,
+      body
+    );
+  }
+
+  // DELETE /api/timetable/versions/{id}  (Admin, drafts only). data is null.
+  deleteVersion(versionId: number): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.apiUrl}/versions/${versionId}`);
   }
 
 

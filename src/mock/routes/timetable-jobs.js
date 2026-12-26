@@ -308,9 +308,32 @@ function getUnits(inputs) {
 
 // Puts each unit where it removes the fewest others, and puts those back in
 // the queue, until every unit has a place. null: the time ran out.
-function findTimetable(inputs, deadline) {
+// locked: lessons that stay in their place ({ sectionId, lesson }).
+function findTimetable(inputs, deadline, locked = []) {
 
-  const queue = getUnits(inputs).sort((a, b) => b.length - a.length || Math.random() - 0.5);
+  const units = getUnits(inputs);
+
+  for (const { lesson } of locked) {
+
+    const isSecondHalf = lesson.doubleGroup !== null && locked.some(({ lesson: l }) =>
+      l.doubleGroup === lesson.doubleGroup && l.periodNumber < lesson.periodNumber
+    );
+
+    const unit = isSecondHalf ? null : units.find(u =>
+      !u.isLocked
+      && u.teacherAssignmentId === lesson.teacherAssignmentId
+      && u.length === (lesson.doubleGroup === null ? 1 : 2)
+    );
+
+    if (unit) {
+      unit.isLocked = true;
+      unit.starts = [{ dayOfWeek: lesson.dayOfWeek, period: lesson.periodNumber }];
+    }
+  }
+
+  const queue = units.sort((a, b) =>
+    Boolean(b.isLocked) - Boolean(a.isLocked) || b.length - a.length || Math.random() - 0.5
+  );
 
   // "s1-0-3" (section 1, Sunday, period 3) or "t5-0-3" (teacher 5) → unit
   const taken = new Map();
@@ -352,7 +375,11 @@ function findTimetable(inputs, deadline) {
           + (usedDays.has(place.dayOfWeek) ? 1 : 0)
           + Math.random() * 1.5
       };
-    });
+    }).filter(({ blockers }) => ![...blockers].some(b => b.isLocked));
+
+    if (scored.length === 0) {
+      return null;
+    }
 
     // Now and then a random place, so the search does not go in circles.
     const best = Math.random() < 0.03
@@ -395,7 +422,7 @@ function toLessons(places) {
         teacherNameAr: unit.cell.teacherNameAr,
         teacherNameEn: unit.cell.teacherNameEn,
         doubleGroup,
-        isLocked: false
+        isLocked: Boolean(unit.isLocked)
       }
     }));
   });
@@ -449,14 +476,14 @@ function countDifferentCells(lessons, otherLessons) {
 
 
 // Several timetables, then the ones with the fewest gaps and repeats.
-function generateDrafts(inputs, count) {
+function generateDrafts(inputs, count, locked) {
 
   const found = [];
   const deadline = Date.now() + 1500;
 
   while (found.length < count * 8 && Date.now() < deadline) {
 
-    const places = findTimetable(inputs, deadline);
+    const places = findTimetable(inputs, deadline, locked);
 
     if (places) {
       const lessons = toLessons(places);
@@ -505,7 +532,8 @@ const MESSAGES = {
 
 
 // The drafts are ready at once, but they show only after the job "ran".
-function createJob(termId, options, getInputs) {
+// fromVersionId: the draft whose locked lessons stay (optional).
+function createJob(termId, options, getInputs, fromVersionId = null) {
 
   const running = jobs.find(job => job.termId === termId && !hasEnded(job));
 
@@ -514,7 +542,11 @@ function createJob(termId, options, getInputs) {
   }
 
   const inputs = getInputs(termId);
-  const drafts = FORCE_RESULT > 2 ? [] : generateDrafts(inputs, FORCE_RESULT === 2 ? 1 : options);
+  const locked = getAllLessons(findVersion(fromVersionId)).filter(l => l.lesson.isLocked);
+
+  const drafts = FORCE_RESULT > 2
+    ? []
+    : generateDrafts(inputs, FORCE_RESULT === 2 ? 1 : options, locked);
 
   const job = {
     id: nextJobId++,
@@ -588,6 +620,7 @@ function endJob(job, getInputs) {
         timetableVersionId: nextVersionId++,
         academicTermId: job.termId,
         timetableJobId: job.id,
+        sourceVersionId: null,
         status: 1,
         isStale: false,
         createdAt: toTime(job.createdAt + WAITING_MS + RUNNING_MS),
@@ -763,8 +796,7 @@ function getVersions(termId, getInputs) {
 // { status, error: [ar, en] } or { data }
 function publishVersion(id, rowVersion, term, getInputs) {
 
-  const version = versions.find(v => v.dto.timetableVersionId === id);
-  const fail = (status, ar, en) => ({ status, error: [ar, en] });
+  const version = findVersion(id);
 
   if (!term.isActive) {
     return fail(400,
@@ -794,6 +826,16 @@ function publishVersion(id, rowVersion, term, getInputs) {
       'This draft is out of date: the inputs or the published timetable changed after it was made. Generate a new one.');
   }
 
+  const inactive = getAllLessons(version)
+    .map(({ lesson }) => lesson)
+    .find(l => teachers.some(t => t.teacherId === l.teacherId && !t.isActive));
+
+  if (inactive) {
+    return fail(400,
+      `لا يمكن النشر: حساب المعلم ${inactive.teacherNameAr} غير نشط. فعّله أو غيّر المعلم.`,
+      `Cannot publish: this teacher's account is inactive: ${inactive.teacherNameEn}. Activate it or change the teacher.`);
+  }
+
   const previous = findPublished(term.academicTermId);
 
   if (previous) {
@@ -807,6 +849,325 @@ function publishVersion(id, rowVersion, term, getInputs) {
   version.rowVersion = getNextRowVersion();
 
   return { data: toItemDto(version, getInputs) };
+}
+
+
+// =====================================================
+// Editing a draft (PR #61)
+// =====================================================
+
+const fail = (status, ar, en) => ({ status, error: [ar, en] });
+
+const findVersion = id => versions.find(v => v.dto.timetableVersionId === id) || null;
+
+// Every lesson of a version, with its section: { sectionId, lesson }.
+const getAllLessons = version =>
+  (version?.dto.sections ?? []).flatMap(({ sectionId, lessons }) =>
+    lessons.map(lesson => ({ sectionId, lesson }))
+  );
+
+// "الحصة 3 يوم الأحد" / "period 3 on Sunday"
+const getPlaceText = ({ dayOfWeek, periodNumber }) => {
+  const [dayAr, dayEn] = DAY_NAMES[dayOfWeek];
+
+  return [`الحصة ${periodNumber} يوم ${dayAr}`, `period ${periodNumber} on ${dayEn}`];
+};
+
+
+// The checks that swap and locks share: { status, error } or null.
+function findEditError(version, rowVersion, term, getInputs) {
+
+  if (!term.isActive) {
+    return fail(400,
+      'الفصل الأكاديمي غير نشط، ولا يمكن تعديل جداوله الدراسية.',
+      'This academic term is inactive, so its timetables cannot be changed.');
+  }
+
+  if (version.dto.status !== DRAFT) {
+    return fail(400, 'يمكن تعديل المسودات فقط.', 'Only a draft can be changed.');
+  }
+
+  if (rowVersion !== version.rowVersion) {
+    return fail(409,
+      'تغيّرت هذه المسودة بعد أن فتحتها. حدّث الصفحة ثم حاول مرة أخرى.',
+      'This draft changed after you opened it. Refresh and try again.');
+  }
+
+  if (isStale(version, getInputs)) {
+    return fail(400,
+      'هذه المسودة قديمة: تغيّرت مدخلات الجدول أو الجدول المنشور بعد إنشائها. ولّد جدولًا جديدًا.',
+      'This draft is out of date: the inputs or the published timetable changed after it was made. Generate a new one.');
+  }
+
+  return null;
+}
+
+
+// What stops the copy from being published. The mock checks the school days
+// and the teachers' accounts only.
+function getCopyProblems(version, inputs) {
+
+  const problems = [];
+  const teacherIds = new Set();
+
+  const add = (code, messageAr, messageEn, ids) => problems.push({
+    code,
+    messageAr,
+    messageEn,
+    sectionId: null,
+    teacherId: null,
+    dayOfWeek: null,
+    periodNumber: null,
+    ...ids
+  });
+
+  for (const section of version.dto.sections) {
+
+    const days = inputs.classes.find(c => c.classId === section.classId)?.days ?? [];
+
+    for (const lesson of section.lessons) {
+
+      const { dayOfWeek, periodNumber, teacherId } = lesson;
+      const lastPeriod = days.find(d => d.dayOfWeek === dayOfWeek)?.lastPeriod ?? 0;
+
+      if (periodNumber > lastPeriod) {
+        const [placeAr, placeEn] = getPlaceText(lesson);
+
+        add('OutsideSchoolDay',
+          `${section.classNameAr} - ${section.sectionAr}: ${placeAr} خارج دوام الصف.`,
+          `${section.classNameEn} - ${section.sectionEn}: ${placeEn} is outside the class's school day.`,
+          { sectionId: section.sectionId, dayOfWeek, periodNumber });
+      }
+
+      const isInactive = teachers.some(t => t.teacherId === teacherId && !t.isActive);
+
+      if (isInactive && !teacherIds.has(teacherId)) {
+        teacherIds.add(teacherId);
+
+        add('TeacherInactive',
+          `حساب المعلم ${lesson.teacherNameAr} غير نشط.`,
+          `The account of ${lesson.teacherNameEn} is inactive.`,
+          { teacherId });
+      }
+    }
+  }
+
+  return problems;
+}
+
+
+function cloneVersion(id, term, getInputs) {
+
+  const source = findVersion(id);
+
+  if (!term.isActive) {
+    return fail(400,
+      'الفصل الأكاديمي غير نشط، ولا يمكن تعديل جداوله الدراسية.',
+      'This academic term is inactive, so its timetables cannot be changed.');
+  }
+
+  if (source.dto.status === DRAFT) {
+    return fail(400,
+      'يمكن نسخ جدول منشور أو مؤرشف فقط.',
+      'Only a published or archived timetable can be copied.');
+  }
+
+  const inputs = getInputs(term.academicTermId);
+
+  const version = {
+    jobId: null,
+    fingerprint: getFingerprint(inputs),
+    publishedIdBefore: getPublishedId(term.academicTermId),
+    isUnderReview: false,
+    publishedAt: null,
+    rowVersion: getNextRowVersion(),
+
+    dto: {
+      ...source.dto,
+      timetableVersionId: nextVersionId++,
+      timetableJobId: null,
+      sourceVersionId: id,
+      status: DRAFT,
+      createdAt: toTime(Date.now()),
+      differentCells: null,
+      periods: inputs.periods,
+      sections: source.dto.sections.map(section => ({
+        ...section,
+        lessons: section.lessons.map(lesson => ({ ...lesson, isLocked: false }))
+      }))
+    }
+  };
+
+  versions.push(version);
+
+  return {
+    data: {
+      version: toItemDto(version, getInputs),
+      problems: getCopyProblems(version, inputs)
+    }
+  };
+}
+
+
+// first and second change places. A double lesson moves whole, and changes
+// place with a double or with two single lessons in a row.
+function swapLessons(id, { rowVersion, sectionId, first, second }, term, getInputs) {
+
+  const version = findVersion(id);
+  const editError = findEditError(version, rowVersion, term, getInputs);
+
+  if (editError) {
+    return editError;
+  }
+
+  const { lessons = [] } = version.dto.sections.find(s => s.sectionId === sectionId) ?? {};
+
+  const at = (dayOfWeek, periodNumber) =>
+    lessons.find(l => l.dayOfWeek === dayOfWeek && l.periodNumber === periodNumber);
+
+  // One lesson, or the two halves of a double.
+  const getBox = lesson => lesson.doubleGroup === null
+    ? [lesson]
+    : lessons
+        .filter(l => l.doubleGroup === lesson.doubleGroup)
+        .sort((a, b) => a.periodNumber - b.periodNumber);
+
+  const places = [first, second].map(p => ({ place: p, lesson: at(p.dayOfWeek, p.periodNumber) }));
+  const missing = places.find(p => !p.lesson);
+
+  if (missing) {
+    const [ar, en] = getPlaceText(missing.place);
+    return fail(400, `لا يوجد درس لهذه الشعبة في ${ar}.`, `This section has no lesson in ${en}.`);
+  }
+
+  const boxes = places.map(p => getBox(p.lesson));
+
+  if (boxes[0][0] === boxes[1][0]) {
+    return fail(400, 'اختر حصتين مختلفتين.', 'Choose two different periods.');
+  }
+
+  if (boxes[0].length !== boxes[1].length) {
+
+    const single = boxes.find(box => box.length === 1);
+    const next = at(single[0].dayOfWeek, single[0].periodNumber + 1);
+
+    const hasBreak = !getRuns(version.dto.periods, version.dto.periods.length)
+      .some(run => run.includes(single[0].periodNumber) && run.includes(single[0].periodNumber + 1));
+
+    if (!next || next.doubleGroup !== null || hasBreak) {
+      const [ar, en] = getPlaceText(single[0]);
+
+      return fail(400,
+        `الحصة المزدوجة تُبدَّل مع حصة مزدوجة أو مع حصتين مفردتين متتاليتين، ولا توجد حصتان مفردتان تبدآن من ${ar}.`,
+        `A double lesson can only be swapped with a double lesson or with two single lessons in a row, and there are no two single lessons starting at ${en}.`);
+    }
+
+    single.push(next);
+  }
+
+  const moving = boxes.flat();
+  const locked = moving.find(l => l.isLocked);
+
+  if (locked) {
+    const [ar, en] = getPlaceText(locked);
+    return fail(400, `الدرس في ${ar} مثبّت. ألغِ تثبيته قبل التبديل.`, `The lesson in ${en} is locked. Unlock it before swapping.`);
+  }
+
+  // Where each one goes: the place of the one opposite to it.
+  const moves = boxes[0].flatMap((lesson, i) => [
+    [lesson, boxes[1][i].dayOfWeek, boxes[1][i].periodNumber],
+    [boxes[1][i], lesson.dayOfWeek, lesson.periodNumber]
+  ]);
+
+  for (const [lesson, dayOfWeek, periodNumber] of moves) {
+
+    const isBusy = getAllLessons(version).some(({ lesson: l }) =>
+      !moving.includes(l)
+      && l.teacherId === lesson.teacherId
+      && l.dayOfWeek === dayOfWeek
+      && l.periodNumber === periodNumber
+    );
+
+    if (isBusy) {
+      const [ar, en] = getPlaceText({ dayOfWeek, periodNumber });
+
+      return fail(400,
+        `لا يمكن التبديل لأنه يضيف مشكلة جديدة. المعلم ${lesson.teacherNameAr}: أكثر من درس في ${ar}.`,
+        `This swap adds a new problem, so it was refused. Teacher ${lesson.teacherNameEn}: more than one lesson in ${en}.`);
+    }
+  }
+
+  for (const [lesson, dayOfWeek, periodNumber] of moves) {
+    Object.assign(lesson, { dayOfWeek, periodNumber });
+  }
+
+  lessons.sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.periodNumber - b.periodNumber);
+
+  const all = getAllLessons(version);
+
+  version.dto.teacherGaps = countTeacherGaps(all);
+  version.dto.repeatedSubjects = countRepeatedSubjects(all);
+  version.rowVersion = getNextRowVersion();
+
+  return { data: toItemDto(version, getInputs) };
+}
+
+
+function lockLessons(id, { rowVersion, isLocked, lessons: places }, term, getInputs) {
+
+  const version = findVersion(id);
+  const editError = findEditError(version, rowVersion, term, getInputs);
+
+  if (editError) {
+    return editError;
+  }
+
+  const all = getAllLessons(version);
+  const found = [];
+
+  for (const place of places) {
+
+    const item = all.find(({ sectionId, lesson }) =>
+      sectionId === place.sectionId
+      && lesson.dayOfWeek === place.dayOfWeek
+      && lesson.periodNumber === place.periodNumber
+    );
+
+    if (!item) {
+      const [ar, en] = getPlaceText(place);
+
+      return fail(400,
+        `لا يوجد درس للشعبة رقم ${place.sectionId} في ${ar}.`,
+        `Section ${place.sectionId} has no lesson in ${en}.`);
+    }
+
+    found.push(item.lesson);
+  }
+
+  for (const lesson of found) {
+    all
+      .map(item => item.lesson)
+      .filter(l => l === lesson || (lesson.doubleGroup !== null && l.doubleGroup === lesson.doubleGroup))
+      .forEach(l => { l.isLocked = isLocked; });
+  }
+
+  version.rowVersion = getNextRowVersion();
+
+  return { data: toItemDto(version, getInputs) };
+}
+
+
+function deleteVersion(id) {
+
+  const version = findVersion(id);
+
+  if (version.dto.status !== DRAFT) {
+    return fail(400, 'يمكن حذف المسودات فقط.', 'Only a draft can be deleted.');
+  }
+
+  versions.splice(versions.indexOf(version), 1);
+
+  return { data: null };
 }
 
 
@@ -869,6 +1230,10 @@ module.exports = {
   getVersion,
   getVersions,
   publishVersion,
+  cloneVersion,
+  swapLessons,
+  lockLessons,
+  deleteVersion,
   unpublish,
   getPublished
 };

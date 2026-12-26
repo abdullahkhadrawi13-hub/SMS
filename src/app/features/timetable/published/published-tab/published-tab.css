@@ -17,7 +17,11 @@
   padding: 14px 20px;
 }
 
-.status mat-icon {
+.status > div {
+  flex: 1;
+}
+
+.status > mat-icon {
   flex: none;
 
   color: var(--ok-ink);
@@ -43,6 +47,13 @@ p {
   font-size: var(--fs-13);
 }
 
+/* A copy that is not published yet */
+.status p.waiting {
+  color: var(--accent-ink);
+
+  font-weight: 600;
+}
+
 
 /* ---------- Under review: nobody sees it now ---------- */
 
@@ -64,7 +75,7 @@ p {
   font-size: var(--fs-14);
 }
 
-.review mat-icon {
+.review > mat-icon {
   flex: none;
 
   width: 20px;
@@ -91,6 +102,12 @@ p {
 
   .review button {
     width: 100%;
+  }
+
+  /* Editing is on the computer only */
+  .edit,
+  .status p.waiting {
+    display: none;
   }
 
 }
