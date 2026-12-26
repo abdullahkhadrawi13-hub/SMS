@@ -2,31 +2,44 @@
   [title]="'DASHBOARD.TITLE' | translate"
   [subtitle]="'DASHBOARD.SUBTITLE' | translate"
 >
-  <!-- No action until the dashboard is connected to the backend -->
-  <button actions mat-flat-button type="button">
+  <a actions mat-flat-button routerLink="/attendance">
     <mat-icon>fact_check</mat-icon>
     {{ 'DASHBOARD.RECORD_ATTENDANCE' | translate }}
-  </button>
+  </a>
 </app-page-header>
 
 
-<!-- TEMPORARY: removed together with dashboard-sample-data.ts -->
-<p class="sample-note" role="note">
-  <mat-icon aria-hidden="true">info</mat-icon>
-  <span>{{ 'DASHBOARD.SAMPLE_NOTE' | translate }}</span>
-</p>
+@if (loader.errorMessage()) {
 
+  <app-state-card
+    type="error"
+    [message]="loader.errorMessage()"
+    [showRetry]="loader.errorRetryable()"
+    (retry)="loader.load()"
+  />
 
-<div class="dashboard">
+} @else if (loader.data(); as data) {
 
-  <div class="dashboard-main">
-    <app-today-attendance-card [data]="data.today" />
-    <app-numbers-strip [items]="numbers()" ariaKey="DASHBOARD.STATS.ARIA" />
+  <div class="dashboard">
+
+    <div class="dashboard-main">
+      <app-today-attendance-card
+        [data]="data.today"
+        [isRefreshing]="loader.isRefreshing()"
+        (refresh)="loader.refresh()"
+      />
+      <app-numbers-strip [items]="numbers()" ariaKey="DASHBOARD.STATS.ARIA" />
+    </div>
+
+    <div class="dashboard-side">
+      <app-attention-card [data]="data.attention" [isAdmin]="false" />
+      <app-current-term-card [data]="data.term" [isAdmin]="false" />
+    </div>
+
   </div>
 
-  <div class="dashboard-side">
-    <app-attention-card [data]="data.attention" [isAdmin]="false" />
-    <app-current-term-card [data]="data.term" [isAdmin]="false" />
-  </div>
+} @else {
 
-</div>
+  <app-state-card type="loading" [message]="'DASHBOARD.LOADING' | translate" />
+
+}

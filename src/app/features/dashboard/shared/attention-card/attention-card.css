@@ -125,6 +125,7 @@
   font-size: var(--fs-14);
   font-weight: 600;
   white-space: nowrap;
+  text-decoration: none;
 
   cursor: pointer;
 }
@@ -152,6 +153,9 @@
   }
 
   .text-link {
+    display: inline-flex;
+    align-items: center;
+
     min-block-size: 44px;
   }
 }

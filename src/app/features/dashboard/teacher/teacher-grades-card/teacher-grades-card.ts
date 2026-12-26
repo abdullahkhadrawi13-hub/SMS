@@ -1,14 +1,15 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatIconModule } from '@angular/material/icon';
 
+import { TeacherGradesRow } from '../../../../core/models/dashboard';
 import { Language } from '../../../../core/services/language';
 import { StatusBadge, StatusBadgeTone } from '../../../../shared/components/status-badge/status-badge';
 import { pluralKey } from '../../../../shared/utils/plural';
 
-import { TeacherGradesRow } from '../../shared/dashboard.models';
-import { joinNames } from '../../shared/dashboard-names';
+import { countSections, joinNames } from '../../shared/dashboard-names';
 
 
 // One line of the card, ready for the template.
@@ -31,12 +32,11 @@ interface GradesLine {
 //   مكتملة          every student has every mark       (green)
 //   ناقصة           some marks are missing              (yellow)
 //   بانتظار الخطة   the plan is under 100%: no marks    (grey, no progress bar)
-//
-// For now "فتح الكشف" and "صفوفي" have no action: they get their links
-// when the dashboard is connected to the backend.
+// "فتح الكشف" opens the grade sheet of the line.
 @Component({
   selector: 'app-teacher-grades-card',
   imports: [
+    RouterLink,
     TranslatePipe,
     MatIconModule,
     StatusBadge,
@@ -63,6 +63,9 @@ export class TeacherGradesCard {
 
     return joinNames([...new Set(names)], isArabic);
   });
+
+  // A section with two subjects is two lines but one section.
+  readonly sectionCount = computed(() => countSections(this.rows()));
 
   readonly lines = computed<GradesLine[]>(() => {
     const isArabic = this.isArabic();

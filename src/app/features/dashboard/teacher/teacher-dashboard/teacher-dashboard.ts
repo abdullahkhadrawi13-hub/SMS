@@ -1,29 +1,37 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
+import { TeacherGradesRow } from '../../../../core/models/dashboard';
 import { AttendanceAccessService } from '../../../../core/services/attendance-access';
+import { DashboardService } from '../../../../core/services/dashboard';
 import { Language } from '../../../../core/services/language';
 import { NumbersStrip, NumbersStripItem } from '../../../../shared/components/numbers-strip/numbers-strip';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
+import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { pluralKey } from '../../../../shared/utils/plural';
 
 import { TodayAttendanceCard } from '../../shared/today-attendance-card/today-attendance-card';
 import { NoticesCard } from '../../shared/notices-card/notices-card';
 import { CurrentTermCard } from '../../shared/current-term-card/current-term-card';
 import { TeacherGradesCard } from '../teacher-grades-card/teacher-grades-card';
+import { DashboardNotice, NoticePart } from '../../shared/dashboard.models';
+import { dashboardLoader } from '../../shared/dashboard-loader';
 import {
-  DashboardData,
-  DashboardNotice,
-  TeacherDashboardData,
-} from '../../shared/dashboard.models';
-import { groupSectionsByClass, joinNames, sectionName } from '../../shared/dashboard-names';
-import {
-  DASHBOARD_SAMPLE_DATA,
-  TEACHER_DASHBOARD_SAMPLE_DATA,
-} from '../../shared/dashboard-sample-data';
+  groupSectionsByClass,
+  joinNames,
+  sectionName,
+  uniqueSections,
+} from '../../shared/dashboard-names';
+import { sectionsInState } from '../../shared/today-sections';
+
+
+// The "missing marks" notice names this many sheets, then "+9": before the
+// final exam every sheet is missing marks, and the card beside it lists all.
+const MAX_MISSING_LINES = 3;
 
 
 // The Teacher dashboard (spec: "SMS — مواصفات تصميم الكحلي والذهبي" → لوحة التحكم):
@@ -36,15 +44,17 @@ import {
 //   - "تسجيل الحضور" as the primary button ("إدخال العلامات" becomes secondary),
 //   - the attendance lines first in "يحتاج انتباهك".
 //
-// TEMPORARY: the numbers come from dashboard-sample-data.ts until the
-// backend endpoints are ready. The buttons and links have no action yet.
+// Everything comes from one request: GET /api/dashboard/teacher/me
+// (its "today" is filled for the attendance officer only).
 @Component({
   selector: 'app-teacher-dashboard',
   imports: [
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatIconModule,
     PageHeader,
+    StateCard,
     TodayAttendanceCard,
     NumbersStrip,
     NoticesCard,
@@ -55,18 +65,22 @@ import {
   // The page layout shared by the Teacher, Student and Parent dashboards.
   styleUrl: '../../shared/dashboard-page.css',
 })
-export class TeacherDashboard {
+export class TeacherDashboard implements OnInit {
 
+  private readonly dashboardService = inject(DashboardService);
   private readonly language = inject(Language);
   private readonly attendanceAccess = inject(AttendanceAccessService);
 
-  readonly data: TeacherDashboardData = TEACHER_DASHBOARD_SAMPLE_DATA;
+  readonly loader = dashboardLoader(() => this.dashboardService.getTeacherMe());
 
-  // Today's attendance and the term: the same sample as the Admin dashboard.
-  readonly school: DashboardData = DASHBOARD_SAMPLE_DATA;
+  private readonly rows = computed(() => this.loader.data()?.rows ?? []);
 
   // The teacher is the attendance officer.
-  readonly isOfficer = computed(() => this.attendanceAccess.canRecord());
+  // (The API sends "today" to the officer only, so it also says so when
+  // my-access is not here yet.)
+  readonly isOfficer = computed(() =>
+    this.attendanceAccess.canRecord() || !!this.loader.data()?.today
+  );
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
@@ -77,18 +91,22 @@ export class TeacherDashboard {
 
   readonly numbers = computed<NumbersStripItem[]>(() => {
     const isArabic = this.isArabic();
-    const rows = this.data.rows;
+    const rows = this.rows();
+    const classCount = this.loader.data()?.classCount ?? 0;
+
+    // A section with two subjects is two rows: its students count once.
+    const sections = uniqueSections(rows);
 
     const subjects = [...new Set(rows.map(row => isArabic ? row.subjectNameAr : row.subjectNameEn))];
-    const students = rows.reduce((total, row) => total + row.studentCount, 0);
+    const students = sections.reduce((total, row) => total + row.studentCount, 0);
     const assessments = rows.reduce((total, row) => total + row.assessmentCount, 0);
 
     return [
       {
         labelKey: 'DASHBOARD.TEACHER.NUMBERS.SECTIONS',
-        value: rows.length,
-        captionKey: pluralKey('DASHBOARD.TEACHER.NUMBERS.IN_CLASSES', this.data.classCount),
-        captionParams: { count: this.data.classCount },
+        value: sections.length,
+        captionKey: pluralKey('DASHBOARD.TEACHER.NUMBERS.IN_CLASSES', classCount),
+        captionParams: { count: classCount },
       },
       {
         labelKey: 'DASHBOARD.TEACHER.NUMBERS.SUBJECTS',
@@ -116,8 +134,11 @@ export class TeacherDashboard {
     const notices: DashboardNotice[] = [];
 
     // The attendance officer: sections not started / recorded partly today.
-    if (this.isOfficer()) {
-      const { notStartedSections, partialSections } = this.school.attention;
+    const today = this.loader.data()?.today;
+
+    if (today && !today.isDayOff) {
+      const notStartedSections = sectionsInState(today, 'notStarted');
+      const partialSections = sectionsInState(today, 'partial');
 
       if (notStartedSections.length > 0) {
         notices.push({
@@ -126,7 +147,7 @@ export class TeacherDashboard {
           titleKey: pluralKey('DASHBOARD.ATTENTION.NOT_STARTED', notStartedSections.length),
           titleParams: { count: notStartedSections.length },
           parts: [{ text: groupSectionsByClass(notStartedSections, isArabic) }],
-          linkKey: 'DASHBOARD.ATTENTION.RECORD_NOW',
+          link: { labelKey: 'DASHBOARD.ATTENTION.RECORD_NOW', route: '/attendance' },
         });
       }
 
@@ -140,37 +161,41 @@ export class TeacherDashboard {
             key: 'DASHBOARD.ATTENTION.PARTIAL_LINE',
             params: { name: sectionName(section, isArabic), recorded: section.recordedCount, total: section.studentCount },
           })),
-          linkKey: 'DASHBOARD.ATTENTION.COMPLETE',
+          link: { labelKey: 'DASHBOARD.ATTENTION.COMPLETE', route: '/attendance' },
         });
       }
     }
 
     // Sections with missing marks (their plan is complete).
-    const missing = this.data.rows.filter(row => row.isPlanComplete && row.completeCount < row.studentCount);
+    const missing = this.rows().filter(row => row.isPlanComplete && row.completeCount < row.studentCount);
 
     if (missing.length > 0) {
+      const sectionCount = uniqueSections(missing).length;
+
       notices.push({
         id: 'missing-marks',
         tone: 'warn',
-        titleKey: pluralKey('DASHBOARD.TEACHER.NOTICES.MISSING', missing.length),
-        titleParams: { count: missing.length },
-        parts: missing.map(row => {
-          const count = row.studentCount - row.completeCount;
-
-          return {
-            key: pluralKey('DASHBOARD.TEACHER.NOTICES.MISSING_LINE', count),
-            params: {
-              name: isArabic ? `${row.classNameAr} ${row.sectionNameAr}` : `${row.classNameEn} ${row.sectionNameEn}`,
-              count,
-            },
-          };
-        }),
-        linkKey: 'DASHBOARD.ATTENTION.COMPLETE',
+        titleKey: pluralKey('DASHBOARD.TEACHER.NOTICES.MISSING', sectionCount),
+        titleParams: { count: sectionCount },
+        parts: [
+          ...missing.slice(0, MAX_MISSING_LINES).map(row => this.missingPart(row, isArabic)),
+          ...(missing.length > MAX_MISSING_LINES
+            ? [{ key: 'DASHBOARD.TEACHER.NOTICES.MORE', params: { count: missing.length - MAX_MISSING_LINES } }]
+            : []),
+        ],
+        link: {
+          labelKey: 'DASHBOARD.ATTENTION.COMPLETE',
+          route: '/grades',
+          // One sheet: open it. More: the teacher chooses on the page.
+          ...(missing.length === 1
+            ? { queryParams: { assignmentId: missing[0].teacherAssignmentId } }
+            : {}),
+        },
       });
     }
 
     // Plans under 100%: only the administration can complete them.
-    const waiting = this.data.rows.filter(row => !row.isPlanComplete);
+    const waiting = this.rows().filter(row => !row.isPlanComplete);
 
     if (waiting.length > 0) {
       const names = waiting.map(row => isArabic
@@ -196,4 +221,24 @@ export class TeacherDashboard {
 
     return notices;
   });
+
+  // "الثامن ب: 5 طلاب". With more than one subject, the subject too:
+  // "الثامن ب (العلوم): 5 طلاب".
+  private missingPart(row: TeacherGradesRow, isArabic: boolean): NoticePart {
+    const count = row.studentCount - row.completeCount;
+    const hasManySubjects = new Set(this.rows().map(item => item.subjectNameAr)).size > 1;
+
+    const subject = isArabic ? row.subjectNameAr : row.subjectNameEn;
+    const name = sectionName(row, isArabic);
+
+    return {
+      key: pluralKey('DASHBOARD.TEACHER.NOTICES.MISSING_LINE', count),
+      params: { name: hasManySubjects ? `${name} (${subject})` : name, count },
+    };
+  }
+
+
+  ngOnInit(): void {
+    this.loader.load();
+  }
 }

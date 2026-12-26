@@ -1,8 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatIconModule } from '@angular/material/icon';
 
+import { DashboardTerm } from '../../../../core/models/dashboard';
 import { Language } from '../../../../core/services/language';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import {
@@ -10,7 +12,6 @@ import {
   fromApiDate,
 } from '../../../settings/academic-years/academic-years';
 
-import { DashboardTerm } from '../dashboard.models';
 
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -27,6 +28,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 @Component({
   selector: 'app-current-term-card',
   imports: [
+    RouterLink,
     TranslatePipe,
     MatIconModule,
     StatusBadge,
@@ -38,7 +40,8 @@ export class CurrentTermCard {
 
   private readonly language = inject(Language);
 
-  readonly data = input.required<DashboardTerm>();
+  // null: no term is current. One message instead of the facts.
+  readonly data = input.required<DashboardTerm | null>();
   readonly isAdmin = input(false);
   readonly showYearsLink = input(true);
 
@@ -46,22 +49,25 @@ export class CurrentTermCard {
     () => this.language.currentDirection() === 'rtl'
   );
 
-  readonly termName = computed(() =>
-    this.isArabic() ? this.data().nameAr : this.data().nameEn
-  );
+  // The facts of the term, ready for the template.
+  readonly facts = computed(() => {
+    const term = this.data();
+    const isArabic = this.isArabic();
 
-  readonly startDate = computed(() =>
-    formatLongDate(this.data().startDate, this.isArabic())
-  );
-
-  readonly endDate = computed(() =>
-    formatLongDate(this.data().endDate, this.isArabic())
-  );
+    return term && {
+      name: isArabic ? term.nameAr : term.nameEn,
+      yearName: term.yearName,
+      startDate: formatLongDate(term.startDate, isArabic),
+      endDate: formatLongDate(term.endDate, isArabic),
+      week: this.getWeek(term),
+      areGradesClosed: term.areGradesClosed,
+    };
+  });
 
   // The week of the term today ("11 من 20"), kept between 1 and the last week.
-  readonly week = computed(() => {
-    const start = fromApiDate(this.data().startDate).getTime();
-    const end = fromApiDate(this.data().endDate).getTime();
+  private getWeek(term: DashboardTerm) {
+    const start = fromApiDate(term.startDate).getTime();
+    const end = fromApiDate(term.endDate).getTime();
 
     const total = Math.max(1, Math.ceil((end - start + DAY_MS) / (7 * DAY_MS)));
     const passed = Math.floor((Date.now() - start) / (7 * DAY_MS)) + 1;
@@ -72,5 +78,5 @@ export class CurrentTermCard {
       total,
       percent: Math.round((current / total) * 100),
     };
-  });
+  }
 }

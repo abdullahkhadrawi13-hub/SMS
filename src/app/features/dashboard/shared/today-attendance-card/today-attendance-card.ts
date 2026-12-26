@@ -1,20 +1,23 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
+import { DashboardMapSection, TodayAttendance } from '../../../../core/models/dashboard';
 import { Language } from '../../../../core/services/language';
+import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { fromApiDateTime } from '../../../../shared/utils/date-time';
 import { pluralKey } from '../../../../shared/utils/plural';
 
-import { DashboardMapSection, TodayAttendance } from '../dashboard.models';
 
 
 // One square of the sections map, ready for the template.
 interface MapCell {
   id: number;
   letter: string;
+  queryParams: { classId: number; sectionId: number };
   state: DashboardMapSection['state'];
   captionKey: string;
   captionParams: Record<string, number>;
@@ -28,19 +31,24 @@ interface MapRow {
 }
 
 
-// "حضور اليوم" on the Admin and AssistantPrincipal dashboards:
+// "حضور اليوم" on the Admin and AssistantPrincipal dashboards, and on the
+// Teacher dashboard of the attendance officer:
 // how many sections finished today's sheet, the absentees and the rate,
 // then a map with one square per section (complete / partial / not started).
 // Spec: "SMS — مواصفات تصميم الكحلي والذهبي" → خريطة الشعب في لوحة التحكم.
 //
-// For now the buttons and the squares have no action:
-// they get their links when the dashboard is connected to the backend.
+// A square opens the attendance sheet of its section.
+// Instead of the numbers, one message:
+//   - on a day off (when nothing was recorded on it),
+//   - when no term covers today (data = null).
 @Component({
   selector: 'app-today-attendance-card',
   imports: [
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatIconModule,
+    StateCard,
   ],
   templateUrl: './today-attendance-card.html',
   styleUrl: './today-attendance-card.css',
@@ -49,7 +57,12 @@ export class TodayAttendanceCard {
 
   private readonly language = inject(Language);
 
-  readonly data = input.required<TodayAttendance>();
+  readonly data = input.required<TodayAttendance | null>();
+
+  // The new numbers are on their way (the refresh button turns).
+  readonly isRefreshing = input(false);
+
+  readonly refresh = output<void>();
 
   readonly pluralKey = pluralKey;
 
@@ -58,41 +71,73 @@ export class TodayAttendanceCard {
   );
 
   // "9:42 ص" / "9:42 AM", in the browser's local time.
-  readonly updatedTime = computed(() =>
-    new Intl.DateTimeFormat(this.isArabic() ? 'ar-JO-u-nu-latn' : 'en-GB', {
+  readonly updatedTime = computed(() => {
+    const data = this.data();
+
+    return data ? this.formatTime(data.updatedAt) : '';
+  });
+
+  private formatTime(updatedAt: string): string {
+    return new Intl.DateTimeFormat(this.isArabic() ? 'ar-JO-u-nu-latn' : 'en-GB', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
-    }).format(fromApiDateTime(this.data().updatedAt))
-  );
+    }).format(fromApiDateTime(updatedAt));
+  }
+
+  // The message on a day off: "عطلة: عيد الاستقلال" or "السبت عطلة أسبوعية".
+  // null = a school day.
+  readonly dayOff = computed(() => {
+    const data = this.data();
+
+    if (!data?.isDayOff) {
+      return null;
+    }
+
+    const name = this.isArabic()
+      ? data.dayOffNameAr || data.dayOffNameEn
+      : data.dayOffNameEn || data.dayOffNameAr;
+
+    return {
+      name,
+      dayKey: `SCHOOL_INFO.DAYS.${fromApiDateTime(data.updatedAt).getDay()}`,
+    };
+  });
+
+  // On a day off the numbers show only when some records are saved on it.
+  readonly showNumbers = computed(() => {
+    const data = this.data();
+
+    return !!data && (!data.isDayOff || data.recordedCount > 0);
+  });
 
   // The share of sections that finished, for the gold progress bar (0–100).
   readonly completePercent = computed(() => {
-    const { sectionsComplete, sectionsTotal } = this.data();
+    const { sectionsComplete, sectionsTotal } = this.data() ?? { sectionsComplete: 0, sectionsTotal: 0 };
     return sectionsTotal > 0 ? Math.round((sectionsComplete / sectionsTotal) * 100) : 0;
   });
 
   // "94.4%" of the students who have a status; null when nobody is recorded yet.
   readonly attendanceRate = computed(() => {
-    const { presentCount, recordedCount } = this.data();
+    const data = this.data();
 
-    if (recordedCount === 0) {
+    if (!data || data.recordedCount === 0) {
       return null;
     }
 
-    return `${Math.round((presentCount / recordedCount) * 1000) / 10}%`;
+    return `${Math.round((data.presentCount / data.recordedCount) * 1000) / 10}%`;
   });
 
   // The map fills its two columns top to bottom (the first classes on the
   // start side, the rest on the end side), so it needs the number of lines.
   readonly mapLines = computed(() =>
-    Math.max(1, Math.ceil(this.data().classes.length / 2))
+    Math.max(1, Math.ceil((this.data()?.classes.length ?? 0) / 2))
   );
 
   readonly rows = computed<MapRow[]>(() => {
     const isArabic = this.isArabic();
 
-    return this.data().classes.map(cls => {
+    return (this.data()?.classes ?? []).map(cls => {
       const className = isArabic ? cls.nameAr : cls.nameEn;
 
       return {
@@ -104,6 +149,7 @@ export class TodayAttendanceCard {
           return {
             id: section.sectionId,
             letter,
+            queryParams: { classId: cls.classId, sectionId: section.sectionId },
             state: section.state,
             ...this.caption(section),
             ariaClass: `${className} ${letter}`,

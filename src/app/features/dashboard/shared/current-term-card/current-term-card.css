@@ -44,6 +44,15 @@
 }
 
 
+.no-term {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-14);
+}
+
+
 /* ===== The term facts ===== */
 
 .facts {
@@ -138,6 +147,7 @@
   font-family: var(--font);
   font-size: var(--fs-14);
   font-weight: 600;
+  text-decoration: none;
 
   cursor: pointer;
 }
@@ -166,6 +176,9 @@
   }
 
   .text-link {
+    display: inline-flex;
+    align-items: center;
+
     min-block-size: 44px;
   }
 }

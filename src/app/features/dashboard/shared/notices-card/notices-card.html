@@ -34,8 +34,8 @@
               </span>
             </div>
 
-            @if (notice.linkKey) {
-              <button type="button" class="text-link">{{ notice.linkKey | translate }}</button>
+            @if (notice.link; as link) {
+              <a class="text-link" [routerLink]="link.route" [queryParams]="link.queryParams">{{ link.labelKey | translate }}</a>
             }
           </li>
         }

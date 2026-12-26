@@ -12,35 +12,6 @@
   display: block;
 }
 
-/* TEMPORARY: the "sample data" note (spec: الملاحظات · معلومة) */
-.sample-note {
-  display: flex;
-  align-items: flex-start;
-
-  gap: var(--sp-2);
-
-  margin: 0 0 var(--sp-6);
-  padding: 10px 14px;
-
-  border-radius: var(--r-control);
-
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-
-  font-size: var(--fs-13);
-  line-height: 1.6;
-}
-
-.sample-note mat-icon {
-  flex-shrink: 0;
-
-  inline-size: 18px;
-  block-size: 18px;
-  margin-block-start: 2px;
-
-  font-size: 18px;
-}
-
 .dashboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -71,10 +42,6 @@
 
 /* Phone */
 @media (max-width: 719.98px) {
-
-  .sample-note {
-    margin-block-end: var(--sp-4);
-  }
 
   .dashboard,
   .dashboard-main,

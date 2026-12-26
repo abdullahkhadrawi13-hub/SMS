@@ -213,6 +213,7 @@
   font-size: var(--fs-14);
   font-weight: 600;
   white-space: nowrap;
+  text-decoration: none;
 
   cursor: pointer;
 }
@@ -268,6 +269,9 @@
   .line-action   { grid-area: action; }
 
   .text-link {
+    display: inline-flex;
+    align-items: center;
+
     min-block-size: 44px;
   }
 }
