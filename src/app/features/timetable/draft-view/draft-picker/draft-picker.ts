@@ -3,6 +3,7 @@ import { afterRenderEffect, Component, computed, ElementRef, inject, input, outp
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { pluralKey } from '../../../../shared/utils/plural';
+import { toSearchText } from '../../../../shared/utils/search-text';
 
 import { DraftViewMode } from '../draft-shared';
 
@@ -80,9 +81,9 @@ export class DraftPicker {
 
   readonly foundTeachers = computed(() => {
 
-    const text = this.search().trim().toLowerCase();
+    const text = toSearchText(this.search().trim());
 
-    return this.teachers().filter(t => t.name.toLowerCase().includes(text));
+    return this.teachers().filter(t => toSearchText(t.name).includes(text));
   });
 
   readonly pluralKey = pluralKey;
