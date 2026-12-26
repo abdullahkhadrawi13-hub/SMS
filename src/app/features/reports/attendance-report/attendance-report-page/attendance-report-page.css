@@ -1,0 +1,13 @@
+/* The attendance report: the header, the fields, then the cards. */
+
+:host {
+  display: block;
+}
+
+.report {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: var(--sp-4);
+}

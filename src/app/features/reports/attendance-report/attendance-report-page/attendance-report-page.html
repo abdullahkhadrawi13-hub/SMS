@@ -1,0 +1,100 @@
+<app-page-header
+  [title]="'ATTENDANCE_REPORT.TITLE' | translate"
+  [subtitle]="'ATTENDANCE_REPORT.SUBTITLE' | translate"
+>
+  @if (report() && !noRecords()) {
+    <button actions mat-stroked-button type="button" (click)="print()">
+      <mat-icon aria-hidden="true">print</mat-icon>
+      {{ 'ATTENDANCE_REPORT.PRINT' | translate }}
+    </button>
+  }
+</app-page-header>
+
+@if (isReady()) {
+  <app-report-filters
+    [classes]="classes()"
+    [sections]="sections()"
+    [sectionsLoading]="sectionsLoading()"
+    [classId]="classId()"
+    [sectionId]="sectionId()"
+    [range]="range()"
+    [quickRanges]="quickRanges()"
+    [today]="today"
+    [rangeError]="rangeError()"
+    (classChange)="onClassChange($event)"
+    (sectionChange)="onSectionChange($event)"
+    (rangeChange)="onRangeChange($event)"
+  />
+}
+
+@if (errorMessage()) {
+
+  <app-state-card
+    type="error"
+    [message]="errorMessage()"
+    [showRetry]="errorRetryable()"
+    (retry)="retry()"
+  />
+
+} @else if (!isReady() || isLoading() || sectionsLoading()) {
+
+  <app-state-card type="loading" [message]="'ATTENDANCE_REPORT.LOADING' | translate" />
+
+} @else if (rangeError()) {
+
+  <app-state-card
+    type="empty"
+    icon="event_busy"
+    [title]="'ATTENDANCE_REPORT.EMPTY.RANGE_TITLE' | translate"
+    [message]="'ATTENDANCE_REPORT.EMPTY.RANGE_MESSAGE' | translate"
+  />
+
+} @else if (report(); as report) {
+
+  @if (noRecords()) {
+
+    <app-state-card
+      type="empty"
+      icon="event_busy"
+      [title]="'ATTENDANCE_REPORT.EMPTY.NO_RECORDS_TITLE' | translate"
+      [message]="'ATTENDANCE_REPORT.EMPTY.NO_RECORDS_MESSAGE' | translate: { count: report.schoolDays }"
+    />
+
+  } @else {
+
+    <div class="report">
+
+      <app-numbers-strip [items]="numbers()" ariaKey="ATTENDANCE_REPORT.NUMBERS.ARIA" />
+
+      <!-- Only one section: there is nothing to compare -->
+      @if (report.sectionId === null && report.sections.length > 1) {
+        <app-report-sections [sections]="report.sections" (choose)="onSectionChange($event)" />
+      }
+
+      <app-report-students
+        [report]="report"
+        [(onlyAbsent)]="onlyAbsent"
+        (showAllSections)="onSectionChange(null)"
+      />
+
+    </div>
+
+    <app-report-print
+      [report]="report"
+      [school]="school()"
+      [termLabel]="termLabel()"
+      [onlyAbsent]="onlyAbsent()"
+    />
+
+  }
+
+} @else {
+
+  <app-state-card
+    type="empty"
+    icon="description"
+    [title]="'ATTENDANCE_REPORT.EMPTY.SELECT_TITLE' | translate"
+    [message]="'ATTENDANCE_REPORT.EMPTY.SELECT_MESSAGE' | translate"
+  />
+
+}

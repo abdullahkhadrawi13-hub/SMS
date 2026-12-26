@@ -7,6 +7,8 @@ import {
   AttendanceAbsentees,
   AttendanceAccess,
   AttendanceDailySummary,
+  AttendanceReport,
+  AttendanceReportQuery,
   AttendanceEntry,
   AttendanceRecord,
   AttendanceSheet,
@@ -211,6 +213,29 @@ export class AttendanceService {
 
     return this.http.get<ApiResponse<AttendanceAbsentees>>(
       `${this.apiUrl}/absentees`,
+      { params }
+    );
+  }
+
+
+  // GET /api/attendance/report?from=&to=&classId=&sectionId=
+  // (Admin, AssistantPrincipal)
+  // 400: the range is not inside one term, or it ends in the future.
+  getReport(
+    query: AttendanceReportQuery
+  ): Observable<ApiResponse<AttendanceReport>> {
+
+    let params = new HttpParams()
+      .set('from', query.from)
+      .set('to', query.to)
+      .set('classId', query.classId);
+
+    if (query.sectionId !== undefined) {
+      params = params.set('sectionId', query.sectionId);
+    }
+
+    return this.http.get<ApiResponse<AttendanceReport>>(
+      `${this.apiUrl}/report`,
       { params }
     );
   }

@@ -1,0 +1,67 @@
+/* ==========================================================
+   Printing a report
+   A report that can be printed puts its paper (<app-report-print>) at the
+   end of <body>. It is hidden on the screen; on paper it is the only thing.
+   The other pages print as before.
+   Part of the global styles (src/styles.css imports it).
+   Colours come from src/tokens.css (--print-…, the same in both themes).
+   ========================================================== */
+
+/* One page per language: the text of the page number is here, not in i18n.
+   (Chrome and Edge write it; other browsers may leave it out.) */
+@page report-ar {
+  size: A4 portrait;
+  margin: 12mm 14mm 16mm;
+
+  @bottom-center {
+    content: "صفحة " counter(page) " من " counter(pages);
+
+    color: var(--print-muted);
+
+    font-family: var(--font);
+    font-size: 9pt;
+  }
+}
+
+@page report-en {
+  size: A4 portrait;
+  margin: 12mm 14mm 16mm;
+
+  @bottom-center {
+    content: "Page " counter(page) " of " counter(pages);
+
+    color: var(--print-muted);
+
+    font-family: var(--font);
+    font-size: 9pt;
+  }
+}
+
+app-report-print {
+  display: none;
+}
+
+@media print {
+
+  body:has(> app-report-print) {
+    height: auto;
+
+    background: var(--print-paper);
+
+    overflow: visible;
+  }
+
+  body > app-report-print {
+    display: block;
+
+    page: report-ar;
+  }
+
+  html[lang='en'] body > app-report-print {
+    page: report-en;
+  }
+
+  body:has(> app-report-print) > :not(app-report-print) {
+    display: none;
+  }
+}

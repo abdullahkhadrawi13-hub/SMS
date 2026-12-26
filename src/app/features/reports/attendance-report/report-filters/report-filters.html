@@ -1,0 +1,138 @@
+<!-- The shared field look of src/styles/fields.css -->
+<div class="fields">
+
+  <!-- Class (active only) -->
+  <div class="field">
+    <label class="field-label" for="report-class">{{ 'ATTENDANCE.RECORD_SELECTOR.CLASS' | translate }}</label>
+
+    <div class="field-box is-select">
+      <select id="report-class" (change)="classChange.emit(+$any($event.target).value)">
+
+        <option value="" disabled [selected]="classId() === null">
+          {{ 'ATTENDANCE.RECORD_SELECTOR.CLASS_PLACEHOLDER' | translate }}
+        </option>
+
+        @for (item of classes(); track item.schoolClassId) {
+          <option [value]="item.schoolClassId" [selected]="item.schoolClassId === classId()">
+            {{ isArabic() ? item.classNameAr : item.classNameEn }}
+          </option>
+        }
+
+      </select>
+      <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+  </div>
+
+  <!-- Section: every section, or one -->
+  <div class="field">
+    <label class="field-label" for="report-section">{{ 'ATTENDANCE.RECORD_SELECTOR.SECTION' | translate }}</label>
+
+    <div class="field-box is-select">
+      <select
+        id="report-section"
+        [disabled]="classId() === null || sectionsLoading()"
+        (change)="sectionChange.emit(+$any($event.target).value || null)"
+      >
+
+        <option value="" [selected]="sectionId() === null">
+          {{ (classId() === null
+            ? 'ATTENDANCE.RECORD_SELECTOR.SECTION_NEEDS_CLASS'
+            : 'ATTENDANCE_REPORT.ALL_SECTIONS') | translate }}
+        </option>
+
+        @for (item of sections(); track item.sectionId) {
+          <option [value]="item.sectionId" [selected]="item.sectionId === sectionId()">
+            {{ isArabic() ? item.sectionAr : item.sectionEn }}
+          </option>
+        }
+
+      </select>
+
+      @if (sectionsLoading()) {
+        <mat-spinner class="field-spinner" diameter="16" aria-hidden="true" />
+      } @else {
+        <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+      }
+    </div>
+  </div>
+
+  <!-- From -->
+  <div class="field">
+    <label class="field-label" for="report-from">{{ 'ATTENDANCE_REPORT.FROM' | translate }}</label>
+
+    <div class="field-box is-date" [class.is-invalid]="rangeError()">
+      <input
+        id="report-from"
+        readonly
+        [matDatepicker]="fromPicker"
+        [value]="fromValue()"
+        [max]="todayValue()"
+        [attr.aria-invalid]="rangeError() ? 'true' : null"
+        [attr.aria-describedby]="rangeError() ? 'report-range-error' : null"
+        (dateChange)="onFromChange($event.value)"
+        (click)="fromPicker.open()"
+      />
+      <button
+        type="button"
+        class="field-date-button"
+        [attr.aria-label]="'ATTENDANCE.RECORD_SELECTOR.OPEN_CALENDAR' | translate"
+        (click)="fromPicker.open()"
+      >
+        <mat-icon aria-hidden="true">calendar_today</mat-icon>
+      </button>
+      <mat-datepicker #fromPicker [dateClass]="dateClass()"></mat-datepicker>
+    </div>
+  </div>
+
+  <!-- To (today at the latest) -->
+  <div class="field">
+    <label class="field-label" for="report-to">{{ 'ATTENDANCE_REPORT.TO' | translate }}</label>
+
+    <div class="field-box is-date" [class.is-invalid]="rangeError()">
+      <input
+        id="report-to"
+        readonly
+        [matDatepicker]="toPicker"
+        [value]="toValue()"
+        [max]="todayValue()"
+        [attr.aria-invalid]="rangeError() ? 'true' : null"
+        [attr.aria-describedby]="rangeError() ? 'report-range-error' : null"
+        (dateChange)="onToChange($event.value)"
+        (click)="toPicker.open()"
+      />
+      <button
+        type="button"
+        class="field-date-button"
+        [attr.aria-label]="'ATTENDANCE.RECORD_SELECTOR.OPEN_CALENDAR' | translate"
+        (click)="toPicker.open()"
+      >
+        <mat-icon aria-hidden="true">calendar_today</mat-icon>
+      </button>
+      <mat-datepicker #toPicker [dateClass]="dateClass()"></mat-datepicker>
+    </div>
+  </div>
+
+</div>
+
+@if (rangeError()) {
+  <div class="field-error" id="report-range-error" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>{{ rangeError() }}</span>
+  </div>
+}
+
+<div class="quick" role="group" [attr.aria-label]="'ATTENDANCE_REPORT.QUICK.LABEL' | translate">
+  <span aria-hidden="true">{{ 'ATTENDANCE_REPORT.QUICK.LABEL' | translate }}</span>
+
+  @for (quick of quickRanges(); track quick.name) {
+    <button
+      type="button"
+      class="filter-pill"
+      [attr.aria-pressed]="isQuickRange(quick)"
+      [title]="formatDate(quick.from) + ' – ' + formatDate(quick.to)"
+      (click)="rangeChange.emit(quick)"
+    >
+      {{ 'ATTENDANCE_REPORT.QUICK.' + quick.name.toUpperCase() | translate }}
+    </button>
+  }
+</div>

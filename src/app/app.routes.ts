@@ -200,6 +200,19 @@ export const routes: Routes = [
       },
 
 
+      // التقارير (Admin / AssistantPrincipal): تقرير الحضور هو التقرير الوحيد الآن.
+      {
+        path: 'reports',
+        loadChildren: () =>
+          import('./features/reports/reports.routes')
+            .then(m => m.REPORTS_ROUTES),
+        canActivate: [roleGuard],
+        data: {
+          roles: [UserRole.Admin, UserRole.AssistantPrincipal]
+        }
+      },
+
+
       {
         path: 'settings',
         loadChildren: () =>

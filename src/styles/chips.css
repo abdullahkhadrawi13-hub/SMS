@@ -74,3 +74,46 @@
   border: 2px solid var(--bad);
   background: var(--surface);
 }
+
+/* ---------- Filter pill ----------
+   A round button that filters the list under it, or picks a ready choice
+   (the results, the attendance report; added 26 Dec 2026).
+
+   <button type="button" class="filter-pill" [attr.aria-pressed]="…">…</button> */
+.filter-pill {
+  min-height: 32px;
+
+  padding-inline: var(--sp-3);
+
+  border: 1px solid var(--border);
+  border-radius: 999px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font-family: var(--font);
+  font-size: var(--fs-13);
+
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+
+.filter-pill:hover {
+  background: var(--hover);
+}
+
+.filter-pill[aria-pressed='true'] {
+  border-color: var(--accent);
+
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  font-weight: 600;
+}
+
+@media (max-width: 719.98px) {
+
+  .filter-pill {
+    min-height: var(--h-touch);
+  }
+}

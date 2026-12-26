@@ -163,8 +163,7 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'description',
     route: '/reports',
     roles: [Admin, AssistantPrincipal],
-    group: 'system',
-    comingSoon: true
+    group: 'system'
   },
 
   // AssistantPrincipal: only the academic years option (read only).

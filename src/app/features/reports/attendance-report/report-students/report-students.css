@@ -1,0 +1,271 @@
+/* ================================
+   Attendance report: the students (a table, or a list on the phone)
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--surface);
+
+  overflow: clip;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: var(--sp-2) var(--sp-3);
+
+  padding: var(--sp-4) 20px var(--sp-3);
+}
+
+.head-text {
+  flex: 1;
+
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.head p {
+  margin: 2px 0 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.all-sections {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--sp-1);
+}
+
+.all-sections mat-icon {
+  inline-size: 16px;
+  block-size: 16px;
+
+  font-size: 16px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: var(--sp-2);
+
+  padding: 0 20px 14px;
+}
+
+.legend {
+  margin: 0;
+  padding: var(--sp-3) 20px;
+
+  border-block-start: 1px solid var(--border);
+
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+}
+
+
+/* ===== Table ===== */
+
+.wrapper {
+  border-block-start: 1px solid var(--border);
+
+  overflow-x: auto;
+}
+
+table {
+  inline-size: 100%;
+
+  border-collapse: collapse;
+}
+
+th,
+td {
+  block-size: 48px;
+  padding: 6px var(--sp-3);
+
+  border-block-end: 1px solid var(--rule);
+
+  font-size: var(--fs-14);
+  text-align: center;
+}
+
+thead th {
+  block-size: 40px;
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+tbody tr:hover {
+  background: var(--hover);
+}
+
+.student {
+  padding-inline-start: 20px;
+
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.student a {
+  color: inherit;
+
+  text-decoration: none;
+}
+
+.student a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.student small {
+  display: block;
+
+  color: var(--faint);
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+.has-absence {
+  display: inline-block;
+
+  min-inline-size: 40px;
+  padding: 3px var(--sp-2);
+
+  border-radius: var(--r-pill);
+
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+
+  font-weight: 700;
+}
+
+.missing {
+  color: var(--faint);
+}
+
+.rate-cell {
+  display: inline-grid;
+  grid-template-columns: 72px 56px;
+  align-items: center;
+
+  gap: 10px;
+
+  font-weight: 600;
+}
+
+.bar {
+  block-size: 8px;
+
+  border-radius: 999px;
+
+  background: var(--track);
+
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+
+  block-size: 100%;
+
+  border-radius: 999px;
+
+  background: var(--mark);
+}
+
+
+/* ===== Phone list ===== */
+
+ul {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+li {
+  border-block-start: 1px solid var(--rule);
+}
+
+li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+
+  gap: 2px var(--sp-3);
+
+  min-block-size: 60px;
+  padding: 10px var(--sp-4);
+
+  box-sizing: border-box;
+
+  color: var(--text);
+
+  text-decoration: none;
+}
+
+li a:focus-visible {
+  outline-offset: -2px;
+}
+
+.name {
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.rate {
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.line {
+  grid-column: 1 / -1;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.line strong {
+  color: var(--bad-ink);
+
+  font-weight: 600;
+}
+
+@media (max-width: 719.98px) {
+
+  .head,
+  .tools,
+  .legend {
+    padding-inline: var(--sp-4);
+  }
+}

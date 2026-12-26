@@ -3157,5 +3157,69 @@
       "NO_STUDENTS": "This section has no students in this term.",
       "NO_MATCH": "No students match this choice."
     }
+  },
+  "ATTENDANCE_REPORT": {
+    "TITLE": "Attendance report",
+    "SUBTITLE": "Present and absent days of a class or section, in a range you choose.",
+    "PRINT": "Print",
+    "LOADING": "Loading the report...",
+    "ALL_SECTIONS": "All sections",
+    "SECTION": "Section {{section}}",
+    "FROM": "From",
+    "TO": "To",
+    "PERIOD": "From {{from}} to {{to}}",
+    "NOTE": "Only recorded days count. A day that was not recorded is neither present nor absent.",
+    "QUICK": {
+      "LABEL": "Quick range:",
+      "WEEK": "This week",
+      "MONTH": "This month",
+      "TERM": "Whole term"
+    },
+    "NUMBERS": {
+      "ARIA": "Attendance summary of the range",
+      "RATE": "Attendance rate",
+      "RATE_CAPTION": "Of the recorded days",
+      "SCHOOL_DAYS": "School days",
+      "SCHOOL_DAYS_CAPTION": "Without the days off",
+      "ABSENT_STUDENTS": "Students with absences",
+      "ABSENT_STUDENTS_CAPTION": "Out of {{count}}",
+      "ABSENT_DAYS": "Total days absent",
+      "ABSENT_DAYS_CAPTION": "All students together"
+    },
+    "SECTIONS": {
+      "TITLE": "Sections compared",
+      "ABSENT": "Days absent: {{count}}"
+    },
+    "STUDENTS": {
+      "ORDER": "Most absences first",
+      "ALL": "All students",
+      "ABSENT": "With absences",
+      "STUDENT": "Student",
+      "ABSENT_DAYS": "Days absent",
+      "PRESENT_DAYS": "Days present",
+      "LAST_ABSENT": "Last absence",
+      "ABSENT_DAYS_LINE": "Days absent: {{count}}",
+      "LAST_ABSENT_LINE": "last {{date}}",
+      "NO_ABSENCE": "No absences"
+    },
+    "EMPTY": {
+      "SELECT_TITLE": "Choose a class to see the report",
+      "SELECT_MESSAGE": "You can then choose one section and change the range.",
+      "RANGE_TITLE": "Change the range to see the report",
+      "RANGE_MESSAGE": "Choose a quick range, or two dates inside one term.",
+      "NO_RECORDS_TITLE": "No attendance was recorded in this range",
+      "NO_RECORDS_MESSAGE": "School days in the range: {{count}}. Attendance was not recorded on any of them.",
+      "NO_ABSENCES": "There are no absences in this range."
+    },
+    "PAPER": {
+      "TITLE": "Attendance report",
+      "STUDENTS": "Students",
+      "STUDENTS_TITLE": "Students, most absences first",
+      "ABSENT_TITLE": "Students with absences, most first",
+      "NUMBER": "Student number",
+      "PRINTED_ON": "Printed on {{date}}.",
+      "PRINCIPAL": "Principal",
+      "SIGNATURE": "Signature"
+    }
   }
 }

@@ -1,0 +1,114 @@
+<header>
+  <div>
+    @if (schoolName()) {
+      <strong>{{ schoolName() }}</strong>
+    }
+    <span>{{ termLabel() }}</span>
+  </div>
+  <img src="images/noesis-mark.svg" alt="" />
+</header>
+
+<h1>{{ 'ATTENDANCE_REPORT.PAPER.TITLE' | translate }}</h1>
+
+<p class="about">
+  {{ className() }} ·
+  @if (sectionName()) {
+    {{ 'ATTENDANCE_REPORT.SECTION' | translate: { section: sectionName() } }}
+  } @else {
+    {{ 'ATTENDANCE_REPORT.ALL_SECTIONS' | translate }}
+  }
+  · {{ 'ATTENDANCE_REPORT.PERIOD' | translate: { from: formatDate(report().from), to: formatDate(report().to) } }}
+</p>
+
+
+<table class="numbers">
+  <thead>
+    <tr>
+      <th>{{ 'ATTENDANCE_REPORT.NUMBERS.RATE' | translate }}</th>
+      <th>{{ 'ATTENDANCE_REPORT.NUMBERS.SCHOOL_DAYS' | translate }}</th>
+      <th>{{ 'ATTENDANCE_REPORT.NUMBERS.ABSENT_STUDENTS' | translate }}</th>
+      <th>{{ 'ATTENDANCE_REPORT.NUMBERS.ABSENT_DAYS' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>{{ formatRate(report().summary.attendanceRate) }}</td>
+      <td>{{ report().schoolDays }}</td>
+      <td>{{ 'STUDENT_GRADES.CARD.OUT_OF' | translate: { mark: absentStudents(), max: report().summary.studentCount } }}</td>
+      <td>{{ report().summary.absentCount }}</td>
+    </tr>
+  </tbody>
+</table>
+
+
+@if (showSections()) {
+  <h2>{{ 'ATTENDANCE_REPORT.SECTIONS.TITLE' | translate }}</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>{{ 'ATTENDANCE.RECORD_SELECTOR.SECTION' | translate }}</th>
+        <th>{{ 'ATTENDANCE_REPORT.PAPER.STUDENTS' | translate }}</th>
+        <th>{{ 'ATTENDANCE_REPORT.STUDENTS.ABSENT_DAYS' | translate }}</th>
+        <th>{{ 'ATTENDANCE_REPORT.NUMBERS.RATE' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (section of sections(); track section.sectionId) {
+        <tr>
+          <td>{{ section.name }}</td>
+          <td>{{ section.studentCount }}</td>
+          <td>{{ section.absentCount }}</td>
+          <td>{{ formatRate(section.attendanceRate) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+
+<h2>{{ (onlyAbsent() ? 'ATTENDANCE_REPORT.PAPER.ABSENT_TITLE' : 'ATTENDANCE_REPORT.PAPER.STUDENTS_TITLE') | translate }}</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th class="name">{{ 'ATTENDANCE_REPORT.STUDENTS.STUDENT' | translate }}</th>
+      <th>{{ 'ATTENDANCE_REPORT.PAPER.NUMBER' | translate }}</th>
+      @if (!sectionName()) {
+        <th>{{ 'ATTENDANCE.RECORD_SELECTOR.SECTION' | translate }}</th>
+      }
+      <th>{{ 'ATTENDANCE_REPORT.STUDENTS.ABSENT_DAYS' | translate }}</th>
+      <th>{{ 'ATTENDANCE_REPORT.STUDENTS.PRESENT_DAYS' | translate }}</th>
+      <th>{{ 'ATTENDANCE_REPORT.NUMBERS.RATE' | translate }}</th>
+      <th>{{ 'ATTENDANCE_REPORT.STUDENTS.LAST_ABSENT' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (student of students(); track student.studentId) {
+      <tr>
+        <td>{{ $index + 1 }}</td>
+        <td class="name">{{ student.name }}</td>
+        <td>{{ student.studentNumber }}</td>
+        @if (!sectionName()) {
+          <td>{{ student.section }}</td>
+        }
+        <td [class.has-absence]="student.absentCount > 0">{{ student.absentCount }}</td>
+        <td>{{ student.presentCount }}</td>
+        <td>{{ formatRate(student.attendanceRate) }}</td>
+        <td>{{ formatDate(student.lastAbsentDate) || '—' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+
+<p class="note">
+  {{ 'ATTENDANCE_REPORT.NOTE' | translate }}
+  {{ 'ATTENDANCE_REPORT.PAPER.PRINTED_ON' | translate: { date: formatDate(printedOn) } }}
+</p>
+
+<div class="signature">
+  <span>{{ 'ATTENDANCE_REPORT.PAPER.PRINCIPAL' | translate }}: <i></i></span>
+  <span>{{ 'ATTENDANCE_REPORT.PAPER.SIGNATURE' | translate }}: <i></i></span>
+</div>

@@ -1,0 +1,144 @@
+/* ================================
+   The paper of the attendance report
+   (when it shows, and the size of the paper: src/styles/print.css)
+   Black on white: it must read on a black-and-white printer.
+   Colours from src/tokens.css (--print-…). Logical properties only.
+   ================================ */
+
+:host {
+  color: var(--print-ink);
+
+  font-family: var(--font);
+  font-size: 9.5pt;
+  line-height: 1.5;
+
+  /* The grey of the table heads prints without "Background graphics" */
+  print-color-adjust: exact;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-block-end: 6pt;
+
+  border-block-end: 1.5pt solid var(--print-ink);
+}
+
+header div {
+  display: flex;
+  flex-direction: column;
+}
+
+header strong {
+  font-size: 12pt;
+}
+
+header span,
+.note {
+  color: var(--print-muted);
+}
+
+header img {
+  inline-size: 32pt;
+  block-size: 32pt;
+
+  object-fit: contain;
+}
+
+h1 {
+  margin: 12pt 0 0;
+
+  font-size: 15pt;
+  text-align: center;
+}
+
+.about {
+  margin: 0 0 12pt;
+
+  text-align: center;
+}
+
+h2 {
+  margin: 12pt 0 4pt;
+
+  font-size: 10.5pt;
+
+  break-after: avoid;
+}
+
+table {
+  inline-size: 100%;
+
+  border-collapse: collapse;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* The heads are repeated on every page */
+thead {
+  display: table-header-group;
+}
+
+/* A student is never cut between two pages */
+tr {
+  break-inside: avoid;
+}
+
+th,
+td {
+  padding: 2.5pt 4pt;
+
+  border: 0.75pt solid var(--print-line);
+
+  text-align: center;
+}
+
+th {
+  background: var(--print-head);
+
+  font-weight: 700;
+}
+
+.name {
+  text-align: start;
+}
+
+td.name {
+  font-weight: 600;
+}
+
+.has-absence {
+  font-weight: 700;
+}
+
+.numbers td {
+  padding-block: 5pt;
+
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+.note {
+  margin: 6pt 0 0;
+
+  font-size: 8.5pt;
+}
+
+.signature {
+  display: flex;
+  justify-content: space-between;
+
+  margin-block-start: 26pt;
+
+  break-inside: avoid;
+}
+
+.signature i {
+  display: inline-block;
+
+  inline-size: 120pt;
+
+  border-block-end: 0.75pt dotted var(--print-ink);
+}
