@@ -162,7 +162,7 @@
   --dur-page-in: 250ms;     /* a page: the new one comes in */
   --dur-lang-out: 200ms;    /* the language: the old navy fades out where it is */
   --dur-lang-in: 260ms;     /* the language: the new navy fades in on the other side */
-  --dur-sign-in: 560ms;     /* login → dashboard */
+  --dur-sign-in: 420ms;     /* login → dashboard (560ms felt slow, 26 Dec 2026) */
   --dur-sign-out: 340ms;    /* dashboard → login (faster than signing in) */
   --dur-theme-fade: 200ms;  /* light ↔ dark: the whole screen fades */
   --dur-drawer: 200ms;      /* the phone sidebar closes before a page opens */

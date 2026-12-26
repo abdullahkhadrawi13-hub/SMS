@@ -2,10 +2,11 @@
   [title]="'DASHBOARD.TITLE' | translate"
   [subtitle]="'DASHBOARD.SUBTITLE' | translate"
 >
-  <a actions mat-stroked-button class="add-student" routerLink="/students" [queryParams]="{ form: 'new' }">
+  <!-- Opens the form here, over the dashboard (its code loads on the click) -->
+  <button actions mat-stroked-button type="button" class="add-student" (click)="openAddStudent()">
     <mat-icon>person_add</mat-icon>
     {{ 'DASHBOARD.ADD_STUDENT' | translate }}
-  </a>
+  </button>
 
   <a actions mat-flat-button routerLink="/attendance">
     <mat-icon>fact_check</mat-icon>
