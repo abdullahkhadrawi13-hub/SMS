@@ -447,6 +447,7 @@
     "VIEW": "View Details",
 
     "EDIT": "Edit",
+    "CHANGE_STATUS": "Change student status",
     "RESET_PASSWORD": "Reset password",
 
     "LOADING": "Loading students...",
@@ -465,6 +466,38 @@
 
     "ERROR": {
       "LOAD_FAILED": "Failed to load students. Please try again."
+    },
+
+    "STATUS_DIALOG": {
+      "TITLE": "Change student status",
+      "CLOSE": "Close",
+      "LOADING": "Loading the student's status...",
+      "HINT": {
+        "ACTIVE": "Attends the school.",
+        "INACTIVE": "Left the school.",
+        "TRANSFERRED": "Moved to another school."
+      },
+      "LEAVES": "They will not be on the attendance sheet, their marks for this term will be hidden, and the rollover will skip them. Every record is kept and comes back if you make them regular again.",
+      "ACCOUNT_STAYS": "Their account stays active. To stop them from signing in, choose “Deactivate” from the student's menu.",
+      "RETURNS": "They return to the attendance sheet, with their saved marks for this term.",
+      "PICK_ANOTHER": "Choose a different status to save",
+      "CANCEL": "Cancel",
+      "SAVE": "Save changes",
+      "SAVING": "Saving…",
+      "BLOCKED": {
+        "NO_TERM": {
+          "TITLE": "There is no current term",
+          "MESSAGE": "Set the current term in Settings, then change the student's status."
+        },
+        "NO_RECORD": {
+          "TITLE": "The student has no place in the current term",
+          "MESSAGE": "Edit the student and choose a class and section first."
+        },
+        "GRADES_CLOSED": {
+          "TITLE": "The current term's grades are closed",
+          "MESSAGE": "The status cannot change until the term's grades are opened in Settings."
+        }
+      }
     }
   },
   "STUDENT_DETAILS": {

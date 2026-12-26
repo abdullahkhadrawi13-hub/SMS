@@ -259,12 +259,12 @@ function validateDate(res, date) {
 }
 
 
-// A graduated student (studentStatus 2) is not in a section any more.
+// Only regular students (studentStatus 0) are on the sheet, like the real API.
 function getSectionStudents(sectionId) {
   return students.filter(
     student =>
       student.sectionId === sectionId &&
-      student.studentStatus !== 2 &&
+      student.studentStatus === 0 &&
       student.isActive === true
   );
 }

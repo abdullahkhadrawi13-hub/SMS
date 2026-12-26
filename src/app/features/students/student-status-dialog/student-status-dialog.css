@@ -1,0 +1,71 @@
+/* Only the list of options: the dialog and its notes are shared
+   (styles/dialogs.css). Colours and sizes from src/tokens.css only. */
+
+.options {
+  margin-block-start: var(--sp-3);
+
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+}
+
+label {
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-3);
+
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+
+  cursor: pointer;
+}
+
+label + label {
+  border-block-start: 1px solid var(--border);
+}
+
+label:hover {
+  background: var(--hover);
+}
+
+label:has(:checked) {
+  background: var(--accent-soft);
+}
+
+/* The box is cut at its corners: the ring is drawn inside */
+label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+
+  flex: none;
+
+  accent-color: var(--accent);
+  outline: none;
+  cursor: inherit;
+}
+
+span {
+  color: var(--muted);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+strong {
+  display: block;
+
+  color: var(--text);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.fd-note span {
+  color: inherit;
+}

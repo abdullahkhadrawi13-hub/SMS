@@ -118,6 +118,9 @@ export class StudentsTable {
   readonly toggleStatus = output<Student>();
   readonly resetPassword = output<Student>();
 
+  // The student's status at the school, not the account (toggleStatus).
+  readonly changeStudentStatus = output<Student>();
+
   // Columns displayed in the students table (the student first).
   readonly displayedColumns = [
     'name',

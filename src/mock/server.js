@@ -6,6 +6,7 @@ require('./data/login-accounts');
 const authRoutes = require('./routes/auth.routes');
 const usersRoutes = require('./routes/users.routes');
 const studentsRoutes = require('./routes/students.routes');
+const studentAcademicRecordsRoutes = require('./routes/student-academic-records.routes');
 const teachersRoutes = require('./routes/teachers.routes');
 const parentsRoutes = require('./routes/parents.routes');
 const sectionsRoutes = require('./routes/sections.routes');
@@ -99,6 +100,15 @@ const server = http.createServer((req, res) => {
   // =========================
 
   if (studentsRoutes(req, res)) {
+    return;
+  }
+
+
+  // =========================
+  // Student Academic Records API (the student's status)
+  // =========================
+
+  if (studentAcademicRecordsRoutes(req, res)) {
     return;
   }
 

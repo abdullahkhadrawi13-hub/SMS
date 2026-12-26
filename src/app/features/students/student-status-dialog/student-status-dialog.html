@@ -1,0 +1,143 @@
+<!-- Layout: the shared dialog layout (styles/dialogs.css: .fd…) -->
+
+<header class="fd-head">
+
+  <div class="fd-head-text">
+    <h2 mat-dialog-title>{{ 'STUDENTS.STATUS_DIALOG.TITLE' | translate }}</h2>
+    <p class="fd-head-sub">{{ studentName() }}</p>
+  </div>
+
+  <button
+    mat-icon-button
+    type="button"
+    [disabled]="isSubmitting()"
+    [attr.aria-label]="'STUDENTS.STATUS_DIALOG.CLOSE' | translate"
+    (click)="close()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+</header>
+
+
+@if (record()) {
+
+  <form class="fd-form" (submit)="$event.preventDefault(); save()">
+
+    <div class="fd-body">
+
+      <div
+        class="options"
+        role="radiogroup"
+        [attr.aria-label]="'SHARED.STUDENT_STATUS.TITLE' | translate"
+      >
+        @for (option of options; track option.value) {
+          <label>
+            <input
+              type="radio"
+              name="studentStatus"
+              [value]="option.value"
+              [checked]="selected() === option.value"
+              [disabled]="isSubmitting()"
+              (change)="selected.set(option.value)"
+            />
+
+            <span>
+              <strong>{{ option.labelKey | translate }}</strong>
+              {{ option.hintKey | translate }}
+            </span>
+          </label>
+        }
+      </div>
+
+      <div aria-live="polite">
+        @if (effect() === 'leaves') {
+          <div class="fd-note warn">
+            <mat-icon aria-hidden="true">visibility_off</mat-icon>
+            <span>{{ 'STUDENTS.STATUS_DIALOG.LEAVES' | translate }}</span>
+          </div>
+
+          @if (student.isActive) {
+            <div class="fd-note info">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <span>{{ 'STUDENTS.STATUS_DIALOG.ACCOUNT_STAYS' | translate }}</span>
+            </div>
+          }
+        } @else if (effect() === 'returns') {
+          <div class="fd-note info">
+            <mat-icon aria-hidden="true">visibility</mat-icon>
+            <span>{{ 'STUDENTS.STATUS_DIALOG.RETURNS' | translate }}</span>
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <footer class="fd-foot">
+
+      <!-- Why "Save" cannot be pressed yet -->
+      <span class="fd-foot-note is-hint">
+        @if (!isChanged()) {
+          {{ 'STUDENTS.STATUS_DIALOG.PICK_ANOTHER' | translate }}
+        }
+      </span>
+
+      <button mat-stroked-button type="button" [disabled]="isSubmitting()" (click)="close()">
+        {{ 'STUDENTS.STATUS_DIALOG.CANCEL' | translate }}
+      </button>
+
+      <button
+        mat-flat-button
+        type="submit"
+        class="fd-submit"
+        [class.is-busy]="isSubmitting()"
+        [disabled]="!isChanged()"
+        [attr.aria-disabled]="isSubmitting() ? 'true' : null"
+      >
+        <mat-icon aria-hidden="true" [class.fd-hidden]="isSubmitting()">save</mat-icon>
+
+        @if (isSubmitting()) {
+          <mat-spinner class="fd-submit-spinner" diameter="18" aria-hidden="true" />
+        }
+
+        {{ (isSubmitting() ? 'STUDENTS.STATUS_DIALOG.SAVING' : 'STUDENTS.STATUS_DIALOG.SAVE') | translate }}
+      </button>
+
+    </footer>
+
+  </form>
+
+} @else {
+
+  <div class="fd-body">
+
+    @if (loading()) {
+      <app-state-card
+        type="loading"
+        size="compact"
+        [framed]="false"
+        [message]="'STUDENTS.STATUS_DIALOG.LOADING' | translate"
+      />
+    } @else if (errorMessage()) {
+      <app-state-card
+        type="error"
+        size="compact"
+        [framed]="false"
+        [message]="errorMessage()"
+        [showRetry]="errorRetryable()"
+        (retry)="load()"
+      />
+    } @else if (blocked(); as reason) {
+      <app-state-card
+        type="empty"
+        size="compact"
+        [framed]="false"
+        [icon]="reason === 'GRADES_CLOSED' ? 'lock' : 'event_busy'"
+        [title]="'STUDENTS.STATUS_DIALOG.BLOCKED.' + reason + '.TITLE' | translate"
+        [message]="'STUDENTS.STATUS_DIALOG.BLOCKED.' + reason + '.MESSAGE' | translate"
+      />
+    }
+
+  </div>
+
+}

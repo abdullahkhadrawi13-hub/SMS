@@ -250,7 +250,7 @@
       {{ 'STUDENTS.VIEW' | translate }}
     </button>
 
-    <!-- Edit, reset password and Activate / Deactivate (Admin only) -->
+    <!-- Edit, student status, reset password and Activate / Deactivate (Admin only) -->
     @if (canManage()) {
 
       <!-- Edit -->
@@ -259,6 +259,16 @@
 
         {{ 'STUDENTS.EDIT' | translate }}
       </button>
+
+      <!-- Student status (regular / withdrawn / transferred).
+           Not for a graduate: only the rollover changes that. -->
+      @if (student.studentStatus !== StudentStatus.Graduated) {
+        <button mat-menu-item type="button" (click)="changeStudentStatus.emit(student)">
+          <mat-icon>school</mat-icon>
+
+          {{ 'STUDENTS.CHANGE_STATUS' | translate }}
+        </button>
+      }
 
       <!-- Reset password -->
       <button mat-menu-item type="button" (click)="resetPassword.emit(student)">
