@@ -175,18 +175,14 @@ export const routes: Routes = [
       },
 
 
-      // الجدول الدراسي: Admin يدخل ويعدّل، AssistantPrincipal قراءة فقط
-      // (API Reference, section 16)
-      // canMatch: باقي الأدوار تتجاوز هذا المسار وتصل إلى صفحة "قريبًا" (**)
+      // الجدول الدراسي (API Reference, section 16): Admin يدخل ويولّد وينشر،
+      // AssistantPrincipal قراءة فقط، والمعلم والطالب وولي الأمر يرون الجدول المنشور.
+      // الصفحة المناسبة لكل دور داخل timetable.routes.ts
       {
         path: 'timetable',
         loadChildren: () =>
           import('./features/timetable/timetable.routes')
-            .then(m => m.TIMETABLE_ROUTES),
-        canMatch: [roleMatchGuard],
-        data: {
-          roles: [UserRole.Admin, UserRole.AssistantPrincipal]
-        }
+            .then(m => m.TIMETABLE_ROUTES)
       },
 
 

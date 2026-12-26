@@ -1,0 +1,63 @@
+<section class="data-card" [attr.aria-label]="'TIMETABLE.TODAY.TODAY' | translate">
+
+  <div class="date">
+    <strong>{{ dateText() }}</strong>
+
+    @if (today().count > 0) {
+      <span>
+        {{ 'TIMETABLE.TODAY.COUNT' | translate: {
+          periods: (pluralKey('TIMETABLE.GENERATE.PERIODS', today().count) | translate: { count: today().count })
+        } }}
+      </span>
+    }
+  </div>
+
+  @switch (today().state) {
+
+    @case ('DAY_OFF') {
+      <div class="message">
+        <strong>{{ holidayName() || ('TIMETABLE.TODAY.DAY_OFF' | translate) }}</strong>
+        @if (returnsText()) {
+          <span>{{ 'TIMETABLE.TODAY.RETURNS' | translate: { date: returnsText() } }}</span>
+        }
+      </div>
+    }
+
+    @case ('FREE') {
+      <div class="message"><strong>{{ 'TIMETABLE.TODAY.FREE' | translate }}</strong></div>
+    }
+
+    @case ('ENDED') {
+      <div class="message"><strong>{{ 'TIMETABLE.TODAY.ENDED' | translate }}</strong></div>
+    }
+
+    @default {
+
+      <div [class.is-now]="today().now">
+        <small>{{ 'TIMETABLE.TODAY.NOW' | translate }}</small>
+
+        @if (today().now; as now) {
+          <strong>{{ getTitle(now) }}</strong>
+          <span>{{ getDetail(now) }} · {{ 'TIMETABLE.TODAY.ENDS_AT' | translate: { time: now.endsAt } }}</span>
+        } @else {
+          <strong>{{ 'TIMETABLE.TODAY.NO_LESSON' | translate }}</strong>
+          <span>{{ (today().state === 'BEFORE' ? 'TIMETABLE.TODAY.BEFORE' : 'TIMETABLE.TODAY.BETWEEN') | translate }}</span>
+        }
+      </div>
+
+      <div>
+        <small>{{ 'TIMETABLE.TODAY.NEXT' | translate }}</small>
+
+        @if (today().next; as next) {
+          <strong>{{ getTitle(next) }}</strong>
+          <span>{{ getDetail(next) }} · {{ 'TIMETABLE.TODAY.STARTS_AT' | translate: { time: next.startsAt } }}</span>
+        } @else {
+          <strong>{{ 'TIMETABLE.TODAY.LAST' | translate }}</strong>
+        }
+      </div>
+
+    }
+
+  }
+
+</section>

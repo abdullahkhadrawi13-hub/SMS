@@ -1,0 +1,78 @@
+<app-page-header [title]="'TIMETABLE.CHILDREN.TITLE' | translate">
+
+  @if (subtitle() || cards().length > 1) {
+    <span subtitle>
+      @if (subtitle(); as term) {
+        {{ 'STUDENT_ATTENDANCE.TERM_LABEL' | translate: term }}@if (cards().length > 1) {.}
+      }
+
+      @if (cards().length > 1) {
+        {{ 'TIMETABLE.CHILDREN.PICK' | translate }}
+      }
+    </span>
+  }
+
+</app-page-header>
+
+
+@if (childrenLoading()) {
+
+  <app-state-card type="loading" [message]="'TIMETABLE.MY.LOADING' | translate" />
+
+} @else if (childrenError()) {
+
+  <app-state-card type="error" [message]="childrenError()" (retry)="loadChildren()" />
+
+} @else if (selected(); as child) {
+
+  @if (cards().length > 1) {
+    <app-child-picker
+      [cards]="cards()"
+      [selectedId]="child.studentId"
+      [label]="'STUDENT_ATTENDANCE.CHILDREN.LIST' | translate"
+      (pick)="select($event)"
+    />
+  }
+
+  @if (inactiveIcon(); as icon) {
+
+    <app-state-card
+      type="empty"
+      [icon]="icon"
+      [title]="child.name"
+      [message]="'TIMETABLE.CHILDREN.INACTIVE' | translate"
+    />
+
+  } @else if (weekError()) {
+
+    <app-state-card
+      type="error"
+      [message]="weekError()"
+      [showRetry]="canRetryWeek()"
+      (retry)="retryWeek()"
+    />
+
+  } @else if (school.isReady() && week(); as current) {
+
+    <app-personal-week
+      [timetable]="current.timetable"
+      [message]="current.message"
+      [name]="'TIMETABLE.CHILDREN.WEEK_OF' | translate: { name: child.name }"
+      mode="section"
+    />
+
+  } @else {
+
+    <app-state-card type="loading" [message]="'TIMETABLE.MY.LOADING' | translate" />
+
+  }
+
+} @else {
+
+  <app-state-card
+    type="empty"
+    icon="family_restroom"
+    [message]="'STUDENT_ATTENDANCE.CHILDREN.NONE' | translate"
+  />
+
+}

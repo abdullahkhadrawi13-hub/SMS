@@ -1,0 +1,102 @@
+/* ================================
+   One published week (teacher, student, parent)
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: grid;
+
+  gap: var(--sp-4);
+}
+
+header {
+  padding: 10px var(--sp-4);
+
+  border-block-end: 1px solid var(--rule);
+}
+
+h2 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.on-phone {
+  display: none;
+}
+
+
+/* ---------- Phone (under 720px): one day at a time ---------- */
+
+@media (max-width: 719.98px) {
+
+  .on-computer {
+    display: none;
+  }
+
+  .on-phone {
+    display: block;
+
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .day-buttons {
+    display: flex;
+
+    gap: var(--sp-1);
+
+    margin-block-end: 10px;
+
+    overflow-x: auto;
+  }
+
+  .day-buttons button {
+    flex: 1 0 auto;
+
+    height: var(--h-touch);
+    padding-inline: 6px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-control);
+
+    background: var(--surface);
+    color: var(--muted);
+
+    font: 600 var(--fs-13) / 1 var(--font);
+  }
+
+  .day-buttons button[aria-pressed='true'] {
+    border-color: var(--accent);
+
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  /* A gold dot under the name of today */
+  .day-buttons .is-today::after {
+    content: '';
+
+    display: block;
+
+    width: 5px;
+    height: 5px;
+    margin: 5px auto 0;
+
+    border-radius: 50%;
+
+    background: var(--mark);
+  }
+
+}

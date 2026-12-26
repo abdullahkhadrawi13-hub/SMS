@@ -26,6 +26,12 @@ export class DraftDayList {
   readonly day = input.required<number>();
   readonly mode = input.required<DraftViewMode>();
 
+  // The lessons are only read (see draft-week).
+  readonly readOnly = input(false);
+
+  // The period of now, when this day is today.
+  readonly nowPeriod = input<number | null>(null);
+
   readonly lessonSelect = output<DraftLesson>();
 
   readonly rows = computed(() => {

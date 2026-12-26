@@ -70,6 +70,18 @@ tbody th {
   font-weight: 600;
 }
 
+.is-today th {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.is-today small {
+  display: block;
+
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
 /* A height on the cell: the lesson inside can fill it */
 tbody > tr > * {
   height: 82px;

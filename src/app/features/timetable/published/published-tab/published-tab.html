@@ -1,0 +1,85 @@
+@if (!isCurrentTerm()) {
+
+  <app-state-card
+    type="empty"
+    icon="event_note"
+    [title]="'TIMETABLE.PUBLISHED.OTHER_TERM_TITLE' | translate"
+    [message]="'TIMETABLE.PUBLISHED.OTHER_TERM_MESSAGE' | translate"
+  >
+    <button actions mat-stroked-button type="button" [disabled]="isTermLocked()" (click)="openCurrentTerm.emit()">
+      {{ 'TIMETABLE.PUBLISHED.OPEN_CURRENT_TERM' | translate }}
+    </button>
+  </app-state-card>
+
+} @else if (errorMessage()) {
+
+  <app-state-card
+    type="error"
+    [message]="errorMessage()"
+    [showRetry]="canRetry()"
+    (retry)="reload()"
+  />
+
+} @else if (hasNothingToLoad() || timetable()?.state === State.NotAvailable) {
+
+  <app-state-card
+    type="empty"
+    icon="calendar_view_week"
+    [title]="'TIMETABLE.PUBLISHED.NONE_TITLE' | translate"
+    [message]="(canManage() ? 'TIMETABLE.PUBLISHED.NONE_MESSAGE' : 'TIMETABLE.PUBLISHED.NONE_MESSAGE_READ_ONLY') | translate"
+  >
+    <div actions>
+      @if (canManage()) {
+        <button mat-stroked-button type="button" (click)="openDrafts.emit()">
+          {{ 'TIMETABLE.PUBLISHED.OPEN_DRAFTS' | translate }}
+        </button>
+      }
+    </div>
+  </app-state-card>
+
+} @else if (timetable()?.state === State.UnderReview) {
+
+  <div class="review" role="status">
+    <mat-icon aria-hidden="true">warning</mat-icon>
+
+    <div>
+      <strong>{{ 'TIMETABLE.PUBLISHED.REVIEW_TITLE' | translate }}</strong>
+      <p>{{ (canManage() ? 'TIMETABLE.PUBLISHED.REVIEW_MESSAGE' : 'TIMETABLE.PUBLISHED.REVIEW_MESSAGE_READ_ONLY') | translate }}</p>
+    </div>
+
+    @if (canManage()) {
+      <button mat-stroked-button type="button" (click)="openDrafts.emit()">
+        {{ 'TIMETABLE.PUBLISHED.OPEN_DRAFTS' | translate }}
+      </button>
+    }
+  </div>
+
+} @else if (timetable(); as current) {
+
+  <section class="data-card status">
+    <mat-icon aria-hidden="true">check_circle</mat-icon>
+
+    <div>
+      <h2>{{ 'TIMETABLE.PUBLISHED.TITLE' | translate }}</h2>
+      <p>{{ 'TIMETABLE.PUBLISHED.SINCE' | translate: { time: publishedAt() } }}</p>
+    </div>
+  </section>
+
+  <app-draft-view
+    [lessons]="lessons()"
+    [periods]="current.periods"
+    [choices]="choices()"
+    [isRefreshing]="isRefreshing()"
+    [(mode)]="mode"
+    [(pickedSectionId)]="sectionId"
+    [(pickedTeacherId)]="teacherId"
+  />
+
+} @else {
+
+  <app-state-card
+    type="loading"
+    [message]="'TIMETABLE.PUBLISHED.LOADING' | translate"
+  />
+
+}

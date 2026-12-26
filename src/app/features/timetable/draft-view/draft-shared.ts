@@ -1,4 +1,8 @@
-import { TimetableLesson, TimetableVersion } from '../../../core/models/timetable';
+import {
+  PublishedLesson,
+  TimetablePeriod,
+  TimetableVersion,
+} from '../../../core/models/timetable';
 
 import {
   formatTime,
@@ -10,7 +14,8 @@ import {
 
 
 // =========================
-// Shared types and helpers of the week of a draft
+// Shared types and helpers of a week of lessons (a draft, or the published
+// timetable)
 // =========================
 
 // The three ways to read a draft:
@@ -68,60 +73,80 @@ const COLOR_COUNT = 9;
 const CLASS_COLORS = [2, 1, 4, 3, 6, 7, 5, 9, 8];
 
 
-// Every lesson of the draft.
+// Every lesson of a draft.
 export function toDraftLessons(version: TimetableVersion, isArabic: boolean): DraftLesson[] {
+  return toScreenLessons(
+    version.sections.flatMap(({ lessons, ...section }) =>
+      lessons.map(lesson => ({ ...lesson, ...section }))
+    ),
+    isArabic
+  );
+}
+
+// The subjects and classes of the whole school. With them, a subject keeps
+// its colour when the lessons are of one section only.
+export interface ColorOrder {
+  subjectIds: number[];
+  classIds: number[];
+}
+
+export function toScreenLessons(
+  lessons: readonly PublishedLesson[],
+  isArabic: boolean,
+  order: ColorOrder = { subjectIds: [], classIds: [] }
+): DraftLesson[] {
 
   // By their order, so a subject keeps its colour in every draft and section.
-  const subjectIds = toSortedIds(version.sections.flatMap(s => s.lessons.map(l => l.subjectId)));
-  const classIds = toSortedIds(version.sections.map(s => s.classId));
+  const subjectIds = toSortedIds([...order.subjectIds, ...lessons.map(l => l.subjectId)]);
+  const classIds = toSortedIds([...order.classIds, ...lessons.map(l => l.classId)]);
 
-  return version.sections.flatMap(section => {
+  return lessons.map((lesson): DraftLesson => {
 
-    const className = isArabic ? section.classNameAr : section.classNameEn;
-    const sectionLetter = isArabic ? section.sectionAr : section.sectionEn;
+    const className = isArabic ? lesson.classNameAr : lesson.classNameEn;
+    const sectionLetter = isArabic ? lesson.sectionAr : lesson.sectionEn;
+    const teacherName = isArabic ? lesson.teacherNameAr : lesson.teacherNameEn;
 
-    return section.lessons.map((lesson: TimetableLesson): DraftLesson => {
+    return {
+      day: lesson.dayOfWeek,
+      period: lesson.periodNumber,
+      assignmentId: lesson.teacherAssignmentId,
+      doubleGroup: lesson.doubleGroup,
 
-      const teacherName = isArabic ? lesson.teacherNameAr : lesson.teacherNameEn;
+      subject: isArabic ? lesson.subjectAr : lesson.subjectEn,
 
-      return {
-        day: lesson.dayOfWeek,
-        period: lesson.periodNumber,
-        assignmentId: lesson.teacherAssignmentId,
-        doubleGroup: lesson.doubleGroup,
+      sectionId: lesson.sectionId,
+      className,
+      sectionLetter,
+      sectionName: getSectionName(className, sectionLetter),
 
-        subject: isArabic ? lesson.subjectAr : lesson.subjectEn,
+      teacherId: lesson.teacherId,
+      teacherName,
+      teacherShortName: getShortName(teacherName),
 
-        sectionId: section.sectionId,
-        className,
-        sectionLetter,
-
-        // Spaces that do not break: the letter is never alone on a line.
-        sectionName: `${className}\u00a0·\u00a0${sectionLetter}`,
-
-        teacherId: lesson.teacherId,
-        teacherName,
-        teacherShortName: getShortName(teacherName),
-
-        subjectColor: subjectIds.indexOf(lesson.subjectId) % COLOR_COUNT + 1,
-        classColor: CLASS_COLORS[classIds.indexOf(section.classId) % COLOR_COUNT],
-      };
-    });
+      subjectColor: subjectIds.indexOf(lesson.subjectId) % COLOR_COUNT + 1,
+      classColor: CLASS_COLORS[classIds.indexOf(lesson.classId) % COLOR_COUNT],
+    };
   });
 }
 
-function toSortedIds(ids: number[]): number[] {
+// Spaces that do not break: the letter is never alone on a line.
+export function getSectionName(className: string, sectionLetter: string): string {
+  return `${className}\u00a0·\u00a0${sectionLetter}`;
+}
+
+// Each one once, from the lowest.
+export function toSortedIds(ids: number[]): number[] {
   return [...new Set(ids)].sort((a, b) => a - b);
 }
 
 
 // The periods up to the last one that these lessons use.
 export function toPeriodColumns(
-  version: TimetableVersion,
+  schoolPeriods: readonly TimetablePeriod[],
   lessons: readonly DraftLesson[]
 ): PeriodColumn[] {
 
-  const periods: PeriodDraft[] = toPeriodDrafts(version.periods);
+  const periods: PeriodDraft[] = toPeriodDrafts(schoolPeriods);
   const last = Math.max(0, ...lessons.map(l => l.period));
 
   return periods.slice(0, last).map((period, index) => ({
@@ -129,6 +154,16 @@ export function toPeriodColumns(
     time: `${formatTime(period.start)} – ${formatTime(period.end)}`,
     breakAfter: index + 1 < last ? getBreakAfter(periods, index) : 0,
   }));
+}
+
+
+// The two halves of a double lesson.
+export function isSameDouble(a: DraftLesson | null, b: DraftLesson | null): boolean {
+  return a !== null
+    && b !== null
+    && a.doubleGroup !== null
+    && a.doubleGroup === b.doubleGroup
+    && a.assignmentId === b.assignmentId;
 }
 
 

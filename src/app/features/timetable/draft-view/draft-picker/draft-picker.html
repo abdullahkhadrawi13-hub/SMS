@@ -1,9 +1,9 @@
 <div class="choice-switch" role="radiogroup" [attr.aria-label]="'TIMETABLE.DRAFT_VIEW.VIEW' | translate">
-  @for (option of modes; track option) {
+  @for (option of modes(); track option) {
     <label class="choice-option">
       <input
         type="radio"
-        name="timetable-draft-view"
+        [name]="radioName"
         [checked]="mode() === option"
         (change)="modeSelect.emit(option)"
       />
@@ -47,9 +47,11 @@
       />
     </div>
 
-    <p>
-      {{ (foundTeachers().length > 0 ? 'TIMETABLE.DRAFT_VIEW.MOST_GAPS_FIRST' : 'TIMETABLE.DRAFT_VIEW.NO_TEACHER_FOUND') | translate }}
-    </p>
+    @if (foundTeachers().length === 0) {
+      <p>{{ 'TIMETABLE.DRAFT_VIEW.NO_TEACHER_FOUND' | translate }}</p>
+    } @else if (hasGaps()) {
+      <p>{{ 'TIMETABLE.DRAFT_VIEW.MOST_GAPS_FIRST' | translate }}</p>
+    }
 
     <div class="teachers">
       @for (teacher of foundTeachers(); track teacher.id) {
@@ -60,9 +62,11 @@
           (click)="choiceSelect.emit(teacher.id)"
         >
           <span>{{ teacher.shortName }}</span>
-          <span class="gaps" [class.is-many]="teacher.gaps >= manyGaps">
-            {{ pluralKey('TIMETABLE.DRAFT_VIEW.GAPS', teacher.gaps) | translate: { count: teacher.gaps } }}
-          </span>
+          @if (teacher.gaps !== null) {
+            <span class="gaps" [class.is-many]="teacher.gaps >= manyGaps">
+              {{ pluralKey('TIMETABLE.DRAFT_VIEW.GAPS', teacher.gaps) | translate: { count: teacher.gaps } }}
+            </span>
+          }
         </button>
       }
     </div>

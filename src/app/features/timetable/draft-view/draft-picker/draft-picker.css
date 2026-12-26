@@ -14,7 +14,10 @@
 }
 
 .choice-switch {
-  grid-template-columns: repeat(3, auto);
+  /* 3 for a draft, 2 for the published timetable */
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
 
   flex: none;
 }

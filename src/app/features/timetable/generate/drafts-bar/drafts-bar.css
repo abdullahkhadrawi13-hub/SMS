@@ -109,10 +109,36 @@ small {
 }
 
 .again {
-  display: grid;
-  align-content: center;
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-2);
 
   padding-inline: var(--sp-4);
+}
+
+.publish-phone {
+  display: none;
+}
+
+.chip {
+  display: inline-block;
+
+  padding: 1px var(--sp-2);
+  margin-inline-start: var(--sp-1);
+
+  border-radius: var(--r-pill);
+
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.chip.is-review {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
 }
 
 .stale {
@@ -290,13 +316,33 @@ small {
     border: 0;
   }
 
-  .again button {
+  .again .publish {
+    display: none;
+  }
+
+  .publish-phone {
+    display: grid;
+
+    padding: 0 var(--sp-4) var(--sp-3);
+  }
+
+  .chip {
+    display: block;
+
+    width: fit-content;
+    margin: 2px auto 0;
+    padding: 0 6px;
+
+    line-height: 1.4;
+  }
+
+  .again .again-button {
     min-width: var(--h-touch);
     height: var(--h-touch);
     padding: 0;
   }
 
-  .again button mat-icon {
+  .again .again-button mat-icon {
     margin: 0;
   }
 

@@ -39,6 +39,7 @@ import { getTermLabel, TermOption } from '../../subjects/shared/subjects-shared'
 
 import { GenerateTab } from '../generate/generate-tab/generate-tab';
 import { PeriodTimesTab } from '../period-times/period-times-tab/period-times-tab';
+import { PublishedTab } from '../published/published-tab/published-tab';
 import { SchoolDaysTab } from '../school-days/school-days-tab/school-days-tab';
 import { SubjectPeriodsTab } from '../subject-periods/subject-periods-tab/subject-periods-tab';
 import { ProblemGuide } from '../shared/problem-guide';
@@ -50,6 +51,7 @@ import { getProblemPlace, TIMETABLE_TABS, TimetableTab } from '../shared/timetab
 // The Timetable page (Admin; the Assistant Principal reads only).
 // The admin enters the inputs, tab by tab, and the system builds the
 // timetable from them (API Reference, section 16):
+//   0. Published       -> published/published-tab (what everybody sees now)
 //   1. Period times   -> period-times/period-times-tab
 //   2. School days    -> school-days/school-days-tab
 //   3. Subject periods -> subject-periods/subject-periods-tab
@@ -77,6 +79,7 @@ import { getProblemPlace, TIMETABLE_TABS, TimetableTab } from '../shared/timetab
     SubjectPeriodsTab,
     GenerateTab,
     ProblemStrip,
+    PublishedTab,
   ],
   providers: [TimetableInputsStore, ProblemGuide],
   templateUrl: './timetable-page.html',
@@ -109,8 +112,9 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
   readonly activeTab = signal<TimetableTab>('periods');
 
-  // The page opened with no tab in the address (from the sidebar): the Admin
-  // starts at the drafts if there are any, and at the first tab if not.
+  // The page opened with no tab in the address (from the sidebar): it starts
+  // at the published timetable if there is one. If not, the Admin starts at
+  // the drafts if there are any, and at the period times if not.
   // true until that is known.
   private readonly isTabPending = signal(false);
 
@@ -120,9 +124,14 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     && (this.store.isLoading() || this.store.inputs() !== null)
   );
 
+  // What the two tabs found (null: not known yet).
+  private readonly hasPublished = signal<boolean | null>(null);
+  private readonly hasDrafts = signal<boolean | null>(null);
+
   // The class picked in the subject periods tab (null: the tab chooses one).
   readonly classId = signal<number | null>(null);
 
+  private readonly publishedTab = viewChild(PublishedTab);
   private readonly generateTab = viewChild(GenerateTab);
   private readonly periodTimesTab = viewChild(PeriodTimesTab);
   private readonly schoolDaysTab = viewChild(SchoolDaysTab);
@@ -165,7 +174,9 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
     const tab = this.activeTab();
 
-    return this.guide.isOn() && !this.readOnly() && tab !== 'generate' ? tab : null;
+    return this.guide.isOn() && !this.readOnly() && tab !== 'generate' && tab !== 'published'
+      ? tab
+      : null;
   });
 
   // The Assistant Principal cannot generate, so the last tab is the check.
@@ -221,7 +232,7 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
     const params = this.route.snapshot.queryParamMap;
 
-    this.isTabPending.set(this.canManage() && !this.hasTab(params));
+    this.isTabPending.set(!this.hasTab(params));
     this.activeTab.set(this.readTab(params));
     this.classId.set(this.readId(params, 'classId'));
     this.store.load(this.readId(params, 'termId'));
@@ -237,10 +248,43 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     return this.activeTab() === tab && !this.isChoosingTab();
   }
 
+  // The published tab knows whether there is a published timetable.
+  onPublishedChecked(hasPublished: boolean): void {
+    this.hasPublished.set(hasPublished);
+    this.chooseFirstTab();
+  }
+
   // The generate tab knows whether the term has drafts.
   onJobChecked(hasJob: boolean): void {
-    if (this.isTabPending()) {
-      this.selectTab(hasJob ? 'generate' : 'periods');
+    this.hasDrafts.set(hasJob);
+    this.chooseFirstTab();
+  }
+
+  private chooseFirstTab(): void {
+
+    const hasPublished = this.hasPublished();
+    const hasDrafts = this.canManage() ? this.hasDrafts() : false;
+
+    if (!this.isTabPending() || hasPublished === null || (!hasPublished && hasDrafts === null)) {
+      return;
+    }
+
+    this.selectTab(hasPublished ? 'published' : hasDrafts ? 'generate' : 'periods');
+  }
+
+  // A draft was published: show it as everybody sees it.
+  onPublished(): void {
+    this.publishedTab()?.reload();
+    this.goToTab('published');
+  }
+
+  openCurrentTerm(): void {
+
+    const term = this.store.terms().find(t => t.isCurrent);
+
+    if (term) {
+      this.guide.stop();
+      this.store.selectTerm(term.academicTermId);
     }
   }
 
@@ -378,6 +422,10 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     }
 
     // The link in the sidebar, while the page is open.
+    if (this.hasPublished()) {
+      return 'published';
+    }
+
     return this.generateTab()?.drafts().length ? 'generate' : 'periods';
   }
 

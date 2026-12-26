@@ -2684,12 +2684,13 @@
     "HEADER": {
       "TITLE": "Timetable",
       "SUBTITLE": "Enter the period times, school days and subject periods, then the system places them with no conflicts.",
-      "SUBTITLE_READ_ONLY": "The timetable inputs and their check, view only.",
+      "SUBTITLE_READ_ONLY": "The published timetable and its inputs, view only.",
       "TERM": "Academic term",
       "CURRENT": "(Current)",
       "TERM_LOCKED": "Save or undo your changes to pick another term."
     },
     "TABS": {
+      "PUBLISHED": "Published timetable",
       "PERIODS": "Period times",
       "DAYS": "School days",
       "SUBJECTS": "Subject periods",
@@ -2941,7 +2942,7 @@
       "GENERATE": "Generate",
       "GENERATE_AGAIN": "Generate again",
       "REPLACES": "The new drafts replace these when the generation ends.",
-      "UNSAVED": "You have unsaved changes. Save them before generating.",
+      "UNSAVED": "You have unsaved changes. Save them before generating or publishing.",
       "FIX": "Fix",
       "VIEW": "View",
       "ASSIGNMENTS": "Teacher assignments",
@@ -2965,6 +2966,7 @@
         "TITLE": "Drafts",
         "GENERATED_AT": "Drafts generated {{time}}.",
         "STALE": "The inputs changed after these drafts were made. Generate again to include the changes.",
+        "STALE_PUBLISHED": "A timetable was published after this draft was made, so it cannot be published. Generate again to publish another one.",
         "DRAFT_NUMBER": "Draft {{number}}",
         "GAPS": "Teacher gaps",
         "REPEATS": "Same-day repeats",
@@ -3019,6 +3021,62 @@
         "DAY_OFF": "Off",
         "GAP": "Gap"
       }
+    },
+    "PUBLISH": {
+      "BUTTON": "Publish draft {{number}}",
+      "TITLE": "Publish draft {{number}}?",
+      "MESSAGE": "Teachers, students and parents see it at once, each on their own timetable page. After that the other drafts cannot be published without generating again.",
+      "MESSAGE_REPLACES": "It takes the place of the timetable published now, and teachers, students and parents see it at once. After that the other drafts cannot be published without generating again.",
+      "CONFIRM": "Publish the timetable",
+      "CHIP": "Published",
+      "CHIP_REVIEW": "Under review",
+      "OTHER_TERM": "These drafts are not for the current term. Only the current term can be published."
+    },
+    "PUBLISHED": {
+      "LOADING": "Loading the published timetable…",
+      "TITLE": "The timetable is published",
+      "SINCE": "Published {{time}}. Teachers, students and parents can see it.",
+      "NONE_TITLE": "No timetable is published for this term yet",
+      "NONE_MESSAGE": "Generate drafts, compare them, then publish one for everybody.",
+      "NONE_MESSAGE_READ_ONLY": "The week of every section and teacher shows here once the admin publishes it.",
+      "OPEN_DRAFTS": "Go to generate and drafts",
+      "REVIEW_TITLE": "The timetable is under review. Nobody can see it now.",
+      "REVIEW_MESSAGE": "A teacher with lessons in it was deactivated. Activate the teacher or change the teacher in the assignments, then generate a new timetable and publish it.",
+      "REVIEW_MESSAGE_READ_ONLY": "A teacher with lessons in it was deactivated. It shows here again once the admin publishes a new timetable.",
+      "OTHER_TERM_TITLE": "Only the current term has a published timetable",
+      "OTHER_TERM_MESSAGE": "You chose another term. Go back to the current one to see its timetable.",
+      "OPEN_CURRENT_TERM": "Go to the current term"
+    },
+    "MY": {
+      "TITLE": "My timetable",
+      "WEEK": "My week",
+      "LOADING": "Loading the timetable…",
+      "NOT_AVAILABLE": "It shows here once the school publishes it.",
+      "UNDER_REVIEW": "The school is changing it. It shows here once it is published again.",
+      "NO_LESSONS": "No lessons",
+      "NO_LESSONS_MESSAGE": "The timetable is published, and there are no lessons in it here."
+    },
+    "CHILDREN": {
+      "TITLE": "My children's timetable",
+      "PICK": "Pick a child to see the timetable.",
+      "WEEK_OF": "{{name}}'s week",
+      "INACTIVE": "Not attending the school now, so there is no timetable."
+    },
+    "TODAY": {
+      "TODAY": "Today",
+      "COUNT": "{{periods}} today",
+      "NOW": "Now",
+      "NEXT": "Next",
+      "ENDS_AT": "ends {{time}}",
+      "STARTS_AT": "starts {{time}}",
+      "NO_LESSON": "No lesson now",
+      "BEFORE": "Lessons have not started yet",
+      "BETWEEN": "Between two lessons",
+      "LAST": "This is the last lesson today",
+      "ENDED": "Today's lessons have ended",
+      "FREE": "No lessons today",
+      "DAY_OFF": "Day off today",
+      "RETURNS": "School is back {{date}}"
     },
     "LEAVE": {
       "TITLE": "Discard the changes?",

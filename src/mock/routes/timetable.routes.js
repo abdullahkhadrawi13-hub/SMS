@@ -8,7 +8,18 @@ const subjects = require('../data/subjects');
 const teacherAssignments = require('../data/teacher-assignments');
 const teachers = require('../data/teachers');
 const users = require('../data/users');
-const { getReadiness, createJob, getJob, getLatestJob, getVersion } = require('./timetable-jobs');
+const students = require('../data/students');
+const { parents, parentStudents } = require('../data/parents');
+const {
+  getReadiness,
+  createJob,
+  getJob,
+  getLatestJob,
+  getVersion,
+  getVersions,
+  publishVersion,
+  getPublished
+} = require('./timetable-jobs');
 
 
 // Delay (in milliseconds) added to every timetable response.
@@ -17,6 +28,13 @@ const DELAY_MS = 0;
 
 const ADMIN = 0;
 const ASSISTANT_PRINCIPAL = 1;
+const TEACHER = 2;
+const STUDENT = 3;
+const PARENT = 4;
+
+// The "student" account (userId 4) has no student row of its own:
+// it is student 2, like in routes/dashboard.routes.js.
+const MOCK_STUDENT_LINKS = { 4: 2 };
 
 
 // =====================================================
@@ -36,6 +54,13 @@ const ASSISTANT_PRINCIPAL = 1;
 //
 // 4. Deleting a subject plan deletes its weekly periods too
 //    (routes/subject-plans.routes.js).
+//
+// 5. GET  /versions?academicTermId=, POST /versions/{id}/publish: Admin.
+//    Only a draft of the current term that is not stale can be published.
+// 6. GET /published/...: one view for each role (current term only).
+//    To try the views of the teacher, the student and the parent: log in as
+//    admin, generate for term 5 and publish a draft first.
+//    To see "under review": deactivate a teacher who has lessons.
 //
 // Not in the mock: locks.
 //
@@ -361,12 +386,155 @@ function timetableRoutes(req, res) {
 }
 
 
+const TERM_PATHS = [
+  '/api/timetable/inputs/readiness',
+  '/api/timetable/jobs/latest',
+  '/api/timetable/versions'
+];
+
+
+async function handlePublish(req, res, versionId) {
+
+  let body;
+
+  try {
+    body = await readBody(req);
+  } catch {
+    sendError(res, 400, 'الطلب غير صالح.', 'Invalid request body.');
+    return;
+  }
+
+  if (!body.rowVersion) {
+    sendValidationError(res, 'rowVersion is required.');
+    return;
+  }
+
+  const version = getVersion(versionId, toInputsDto);
+
+  if (!version) {
+    sendError(res, 404, 'نسخة الجدول الدراسي غير موجودة.', 'Timetable version not found.');
+    return;
+  }
+
+  const term = academicTerms.find(t => t.academicTermId === version.academicTermId);
+  const { status, error, data } = publishVersion(versionId, body.rowVersion, term, toInputsDto);
+
+  if (error) {
+    sendError(res, status, ...error);
+    return;
+  }
+
+  sendOk(res, 'تم نشر الجدول الدراسي بنجاح.', 'The timetable was published successfully.', data);
+}
+
+
+// GET /api/timetable/published/by-section/{sectionId}   Admin, AssistantPrincipal
+//                             /by-teacher/{teacherId}   Admin, AssistantPrincipal
+//                             /teacher/me               Teacher
+//                             /student/me               Student
+//                             /by-student/{studentId}   Parent
+function handlePublished(req, res, pathname, user) {
+
+  const match = pathname.match(
+    /^\/api\/timetable\/published\/(?:(teacher|student)\/me|by-(section|teacher|student)\/(\d+))$/
+  );
+
+  if (req.method !== 'GET' || !match) {
+    sendError(res, 404, 'المسار غير موجود.', 'Endpoint not found.');
+    return;
+  }
+
+  const [, mine, by, idText] = match;
+  const id = Number(idText);
+
+  const roles = mine === 'teacher' ? [TEACHER]
+    : mine === 'student' ? [STUDENT]
+    : by === 'student' ? [PARENT]
+    : [ADMIN, ASSISTANT_PRINCIPAL];
+
+  if (!roles.includes(user.role)) {
+    sendError(res, 403, 'غير مسموح لك بهذه العملية.', 'You are not allowed to do this.');
+    return;
+  }
+
+  const term = academicTerms.find(t => t.isCurrent);
+
+  const send = isShown => {
+    const { messageAr, messageEn, data } = getPublished(term ? term.academicTermId : null, isShown);
+
+    sendOk(res, messageAr, messageEn, data);
+  };
+
+  if (by === 'section') {
+
+    if (!sections.some(s => s.sectionId === id)) {
+      sendError(res, 404, 'الشعبة غير موجودة.', 'Section not found.');
+      return;
+    }
+
+    send(l => l.sectionId === id);
+    return;
+  }
+
+  if (by === 'teacher' || mine === 'teacher') {
+
+    const teacher = teachers.find(t => mine ? t.userId === user.userId : t.teacherId === id);
+
+    if (!teacher) {
+      sendError(res, 404, 'المعلم غير موجود.', 'Teacher not found.');
+      return;
+    }
+
+    send(l => l.teacherId === teacher.teacherId);
+    return;
+  }
+
+  if (by === 'student') {
+
+    const parent = parents.find(p => p.userId === user.userId);
+
+    const isOwnChild = parent
+      && parentStudents.some(p => p.parentId === parent.parentId && p.studentId === id);
+
+    if (!isOwnChild) {
+      sendError(
+        res,
+        403,
+        'يمكنك عرض جدول أبنائك فقط.',
+        'You can only view the timetable of your own children.'
+      );
+      return;
+    }
+  }
+
+  const linkedId = MOCK_STUDENT_LINKS[user.userId];
+
+  const student = students.find(s =>
+    mine
+      ? (linkedId ? s.studentId === linkedId : s.userId === user.userId)
+      : s.studentId === id
+  );
+
+  if (!student) {
+    sendError(res, 404, 'الطالب غير موجود.', 'Student not found.');
+    return;
+  }
+
+  send(l => l.sectionId === student.sectionId);
+}
+
+
 async function handleTimetable(req, res, url, pathname) {
 
   const currentUser = getCurrentUser(req);
 
   if (!currentUser) {
     sendError(res, 401, 'يجب تسجيل الدخول.', 'You must log in.');
+    return;
+  }
+
+  if (pathname.startsWith('/api/timetable/published/')) {
+    handlePublished(req, res, pathname, currentUser);
     return;
   }
 
@@ -407,7 +575,8 @@ async function handleTimetable(req, res, url, pathname) {
 
   // GET /api/timetable/inputs/readiness?academicTermId=5
   // GET /api/timetable/jobs/latest?academicTermId=5
-  if (req.method === 'GET' && ['/api/timetable/inputs/readiness', '/api/timetable/jobs/latest'].includes(pathname)) {
+  // GET /api/timetable/versions?academicTermId=5
+  if (req.method === 'GET' && TERM_PATHS.includes(pathname)) {
 
     const termId = Number(url.searchParams.get('academicTermId'));
 
@@ -423,6 +592,8 @@ async function handleTimetable(req, res, url, pathname) {
 
     if (pathname.endsWith('/readiness')) {
       sendOk(res, 'تم فحص المدخلات.', 'The inputs were checked.', getReadiness(toInputsDto(termId)));
+    } else if (pathname.endsWith('/versions')) {
+      sendOk(res, 'تم جلب نسخ الجدول.', 'The versions were retrieved.', getVersions(termId, toInputsDto));
     } else {
       sendOk(res, 'تم جلب آخر توليد.', 'The last generation was retrieved.', getLatestJob(termId, toInputsDto));
     }
@@ -450,6 +621,15 @@ async function handleTimetable(req, res, url, pathname) {
     }
 
     sendOk(res, 'تم بنجاح.', 'Done.', item);
+    return;
+  }
+
+
+  // POST /api/timetable/versions/31/publish
+  const publishMatch = pathname.match(/^\/api\/timetable\/versions\/(\d+)\/publish$/);
+
+  if (req.method === 'POST' && publishMatch) {
+    await handlePublish(req, res, Number(publishMatch[1]));
     return;
   }
 

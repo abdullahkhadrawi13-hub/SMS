@@ -18,16 +18,20 @@ export interface TeacherChoice {
   id: number;
   name: string;
   shortName: string;
-  gaps: number;
+
+  // null: not counted (the published timetable loads one week at a time).
+  gaps: number | null;
 }
 
-const MODES: DraftViewMode[] = ['section', 'teacher', 'day'];
+// The drafts and the published timetable are on the page together: each picker
+// needs its own group of radio buttons.
+let nextId = 0;
 
 // From here on the gaps of a teacher are coloured.
 const MANY_GAPS = 5;
 
 
-// Beside the week of a draft: sections, teachers or a whole day, and which
+// Beside a week: sections, teachers or a whole day, and which
 // one. On the phone only the switch and the days show here: the page has a
 // list for the rest.
 @Component({
@@ -41,10 +45,10 @@ export class DraftPicker {
 
   private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
 
+  readonly modes = input.required<DraftViewMode[]>();
   readonly mode = input.required<DraftViewMode>();
   readonly sections = input.required<SectionChoice[]>();
 
-  // The ones with the most gaps first.
   readonly teachers = input.required<TeacherChoice[]>();
   readonly days = input.required<number[]>();
 
@@ -56,10 +60,12 @@ export class DraftPicker {
   readonly choiceSelect = output<number>();
   readonly daySelect = output<number>();
 
-  readonly modes = MODES;
+  readonly radioName = `timetable-view-${nextId++}`;
   readonly manyGaps = MANY_GAPS;
 
   readonly search = signal('');
+
+  readonly hasGaps = computed(() => this.teachers().some(t => t.gaps !== null));
 
   readonly classes = computed(() => {
 

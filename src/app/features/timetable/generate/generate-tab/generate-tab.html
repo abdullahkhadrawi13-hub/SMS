@@ -167,13 +167,19 @@
         class="block"
         [drafts]="drafts()"
         [selectedId]="draftId()"
+        [publishedId]="publishedVersion()?.timetableVersionId ?? null"
+        [isUnderReview]="publishedVersion()?.isUnderReview ?? false"
         [isStale]="isStale()"
+        [isStaleByPublish]="isStaleByPublish()"
         [isRunning]="isRunning()"
         [showGenerate]="!showsCheck() && !readOnly()"
         [canGenerate]="canGenerate()"
+        [showPublish]="showsPublish()"
+        [canPublish]="canPublish()"
         [(count)]="draftCount"
         (draftSelect)="draftId.set($event)"
         (generate)="generate()"
+        (publish)="publish()"
       >
 
         <p class="bar-line" [class.is-info]="isRunning() || hasUnsavedInputs()" role="status">
@@ -205,6 +211,13 @@
 
         </p>
 
+        @if (isOtherTerm() && !readOnly()) {
+          <p class="bar-line is-info">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>{{ 'TIMETABLE.PUBLISH.OTHER_TERM' | translate }}</span>
+          </p>
+        }
+
         <!-- Warnings do not stop the generation: they open on demand -->
         @if (!showsCheck() && !isRunning() && store.readiness()?.warningCount; as warnings) {
 
@@ -231,7 +244,8 @@
 
         <app-draft-view
           class="block"
-          [version]="current"
+          [lessons]="lessons()"
+          [periods]="current.periods"
           [isRefreshing]="versionLoading()"
         />
 

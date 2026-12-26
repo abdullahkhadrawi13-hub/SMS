@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -5,12 +6,15 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DraftLesson, DraftViewMode } from '../draft-shared';
 
 
-// One lesson in the week of a draft (table and phone list).
+// One lesson in a week (table and phone list).
 // In the week of a section: the subject, then the teacher.
 // In the week of a teacher: the section, then the subject.
 @Component({
   selector: 'app-draft-lesson',
-  imports: [TranslatePipe],
+  imports: [
+    NgTemplateOutlet,
+    TranslatePipe,
+  ],
   templateUrl: './draft-lesson.html',
   styleUrl: './draft-lesson.css',
   host: {
@@ -26,6 +30,12 @@ export class DraftLessonBox {
   // true / false: a button that marks the lessons like this one.
   // null: a button that opens another week (the phone list).
   readonly pressed = input<boolean | null>(null);
+
+  // Not a button: there is nothing to open from it.
+  readonly readOnly = input(false);
+
+  // The lesson of this moment.
+  readonly isNow = input(false);
 
   // Another lesson is marked.
   readonly dimmed = input(false);

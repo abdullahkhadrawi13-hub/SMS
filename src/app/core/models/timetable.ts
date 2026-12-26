@@ -243,6 +243,15 @@ export interface CreateTimetableJobResponse {
 }
 
 
+export enum TimetableVersionStatus {
+  Draft = 1,
+  Published = 2,
+
+  // Published before: another one took its place.
+  Archived = 3,
+}
+
+
 // GET /api/timetable/versions/{id}
 export interface TimetableLesson {
   dayOfWeek: number;
@@ -275,9 +284,9 @@ export interface TimetableVersion {
   timetableVersionId: number;
   academicTermId: number;
   timetableJobId: number;
-  status: number;
+  status: TimetableVersionStatus;
 
-  // The inputs changed after the draft was made.
+  // The inputs (or the published timetable) changed after the draft was made.
   isStale: boolean;
 
   createdAt: string;
@@ -286,4 +295,67 @@ export interface TimetableVersion {
   differentCells: number | null;
   periods: TimetablePeriod[];
   sections: TimetableVersionSection[];
+}
+
+
+// =========================
+// Publishing (Admin only)
+// =========================
+
+// GET /api/timetable/versions?academicTermId= (newest first), and the answer
+// of a publish. The time fields are UTC.
+export interface TimetableVersionItem {
+  timetableVersionId: number;
+  academicTermId: number;
+  timetableJobId: number;
+  status: TimetableVersionStatus;
+
+  // Only a draft can be stale, and a stale draft cannot be published.
+  isStale: boolean;
+
+  // Only the published one: a teacher with lessons in it was deactivated,
+  // so nobody sees it until a new one is published.
+  isUnderReview: boolean;
+
+  teacherGaps: number;
+  repeatedSubjects: number;
+  differentCells: number | null;
+  createdAt: string;
+  publishedAt: string | null;
+
+  // Sent back as it came, to publish the draft the admin is looking at.
+  rowVersion: string;
+}
+
+
+// =========================
+// The published timetable (every role)
+// =========================
+
+export enum PublishedTimetableState {
+  Published = 1,
+  NotAvailable = 2,
+  UnderReview = 3,
+}
+
+export interface PublishedLesson extends Omit<TimetableLesson, 'isLocked'> {
+  classId: number;
+  classNameAr: string;
+  classNameEn: string;
+  sectionId: number;
+  sectionAr: string;
+  sectionEn: string;
+}
+
+// GET /api/timetable/published/...: the week of one section or one teacher
+// in the current term. Not published: 200 too, with empty lists, and the
+// message of the response says why.
+export interface PublishedTimetable {
+  academicTermId: number;
+  state: PublishedTimetableState;
+  publishedAt: string | null;
+  periods: TimetablePeriod[];
+
+  // [] with state 1: a teacher with no lessons.
+  lessons: PublishedLesson[];
 }

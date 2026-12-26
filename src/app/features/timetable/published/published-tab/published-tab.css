@@ -1,0 +1,96 @@
+/* ================================
+   The published timetable (Admin, Assistant Principal)
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-3);
+
+  margin-block-end: var(--sp-4);
+  padding: 14px 20px;
+}
+
+.status mat-icon {
+  flex: none;
+
+  color: var(--ok-ink);
+}
+
+h2 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0;
+}
+
+.status p {
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+
+/* ---------- Under review: nobody sees it now ---------- */
+
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+
+  gap: var(--sp-3);
+
+  padding: 14px 20px;
+
+  border: 1px solid var(--warn-line);
+  border-radius: var(--r-card);
+
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+
+  font-size: var(--fs-14);
+}
+
+.review mat-icon {
+  flex: none;
+
+  width: 20px;
+  height: 20px;
+
+  font-size: 20px;
+}
+
+.review div {
+  flex: 1;
+
+  min-width: 200px;
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  .status,
+  .review {
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .review button {
+    width: 100%;
+  }
+
+}

@@ -1,0 +1,25 @@
+<app-page-header [title]="'TIMETABLE.MY.TITLE' | translate" [subtitle]="termName()" />
+
+@if (errorMessage()) {
+
+  <app-state-card
+    type="error"
+    [message]="errorMessage()"
+    [showRetry]="canRetry()"
+    (retry)="load()"
+  />
+
+} @else if (school.isReady() && timetable(); as current) {
+
+  <app-personal-week
+    [timetable]="current"
+    [message]="message()"
+    [mode]="isTeacher() ? 'teacher' : 'section'"
+    [name]="isTeacher() ? ('TIMETABLE.MY.WEEK' | translate) : ''"
+  />
+
+} @else {
+
+  <app-state-card type="loading" [message]="'TIMETABLE.MY.LOADING' | translate" />
+
+}

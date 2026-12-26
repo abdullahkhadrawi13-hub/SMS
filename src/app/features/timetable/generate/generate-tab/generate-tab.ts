@@ -9,18 +9,21 @@ import {
   OnInit,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { catchError, exhaustMap, of, Subscription, timer } from 'rxjs';
+import { catchError, exhaustMap, forkJoin, of, Subscription, timer } from 'rxjs';
 
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { ApiResponse } from '../../../../core/models/api-response';
 import {
   TimetableDraft,
   TimetableInputs,
@@ -29,17 +32,24 @@ import {
   TimetableJobStatus,
   TimetableProblem,
   TimetableVersion,
+  TimetableVersionItem,
+  TimetableVersionStatus,
 } from '../../../../core/models/timetable';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { Language } from '../../../../core/services/language';
 import { TimetableService } from '../../../../core/services/timetable';
+import {
+  ConfirmDialog,
+  ConfirmDialogData,
+} from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { ActionResult } from '../../../../shared/services/action-result';
-import { formatApiDateTime } from '../../../../shared/utils/date-time';
+import { formatApiDateTime, fromApiDateTime } from '../../../../shared/utils/date-time';
 import { pluralKey } from '../../../../shared/utils/plural';
 
 import { TimetableInputsStore } from '../../shared/timetable-inputs-store';
 import { getWeekPeriods } from '../../shared/timetable-shared';
+import { toDraftLessons } from '../../draft-view/draft-shared';
 import { DraftView } from '../../draft-view/draft-view/draft-view';
 import { DraftCount } from '../draft-count/draft-count';
 import { DraftsBar } from '../drafts-bar/drafts-bar';
@@ -68,6 +78,7 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
 //   1. the check of the saved inputs (readiness), with a link to each problem
 //   2. 1 to 3 drafts: POST jobs, then GET jobs/{id} until the job ends
 //   3. the drafts of the last job in one line, and the week of the chosen one
+//   4. publishing the chosen draft, for every teacher, student and parent
 // With drafts and nothing to fix, 1 is only a line under the drafts, so the
 // week is on the first screen.
 //
@@ -98,6 +109,7 @@ export class GenerateTab implements OnInit {
   private readonly timetableService = inject(TimetableService);
   private readonly apiMessageService = inject(ApiMessageService);
   private readonly actionResult = inject(ActionResult);
+  private readonly dialog = inject(MatDialog);
   private readonly language = inject(Language);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -119,6 +131,9 @@ export class GenerateTab implements OnInit {
   // The last generation of the term was asked for (Admin): is there one to
   // show? The page opens on this tab then.
   readonly jobChecked = output<boolean>();
+
+  // A draft was published.
+  readonly published = output<void>();
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
@@ -185,9 +200,68 @@ export class GenerateTab implements OnInit {
   // "Retry" loads the same draft again.
   private readonly versionReload = signal(0);
 
-  // The inputs changed after the drafts were made: the same for every draft
-  // of a job.
-  readonly isStale = computed(() => this.version()?.isStale ?? false);
+  readonly lessons = computed(() => {
+    const version = this.version();
+
+    return version ? toDraftLessons(version, this.isArabic()) : [];
+  });
+
+  // Every version of the term, read together with the chosen draft.
+  private readonly versions = signal<TimetableVersionItem[]>([]);
+
+  // The chosen draft in that list (null while another one is loading).
+  private readonly versionItem = computed(() => {
+
+    const id = this.draftId();
+
+    return this.version()?.timetableVersionId === id
+      ? this.versions().find(v => v.timetableVersionId === id) ?? null
+      : null;
+  });
+
+  readonly publishedVersion = computed(() =>
+    this.versions().find(v => v.status === TimetableVersionStatus.Published) ?? null
+  );
+
+  // The inputs or the published timetable changed after the draft was made:
+  // it cannot be published.
+  readonly isStale = computed(() => this.versionItem()?.isStale ?? false);
+
+  // Which of the two, for the message.
+  readonly isStaleByPublish = computed(() => {
+
+    const createdAt = this.versionItem()?.createdAt;
+    const publishedAt = this.publishedVersion()?.publishedAt;
+
+    return !!createdAt && !!publishedAt
+      && fromApiDateTime(publishedAt) > fromApiDateTime(createdAt);
+  });
+
+
+  // ===== Publishing =====
+
+  readonly isPublishing = signal(false);
+
+  // The API publishes for the current term only.
+  readonly isOtherTerm = computed(() => this.store.selectedTerm()?.isCurrent === false);
+
+  // The button shows for a draft that can be published…
+  readonly showsPublish = computed(() =>
+    !this.readOnly()
+    && !this.isOtherTerm()
+    && this.versionItem()?.status === TimetableVersionStatus.Draft
+    && !this.isStale()
+  );
+
+  // …and waits while something is changing.
+  readonly canPublish = computed(() =>
+    this.showsPublish()
+    && !this.hasUnsavedInputs()
+    && !this.isRunning()
+    && !this.isStarting()
+    && !this.isPublishing()
+    && !this.versionLoading()
+  );
 
 
   // ===== Generating =====
@@ -284,8 +358,10 @@ export class GenerateTab implements OnInit {
 
   constructor() {
 
-    // GET /api/timetable/versions/{id}: when another draft is chosen, and
-    // again after every save (the drafts may be out of date now).
+    // GET /api/timetable/versions/{id} and the list of the versions: when
+    // another draft is chosen, and again after every save (the drafts may be
+    // out of date now). Together, so the rowVersion that is sent to publish
+    // belongs to the lessons on the screen.
     effect((onCleanup) => {
 
       const draftId = this.draftId();
@@ -303,17 +379,23 @@ export class GenerateTab implements OnInit {
 
       this.versionLoading.set(true);
 
-      const request = this.timetableService.getVersion(draftId).subscribe({
-        next: (response) => {
+      const request = forkJoin({
+        list: this.timetableService.getVersions(untracked(this.inputs).academicTermId),
+        version: this.timetableService.getVersion(draftId),
+      }).subscribe({
+        next: ({ list, version }) => {
 
           this.versionLoading.set(false);
 
-          if (!response.success) {
-            this.showVersionError(this.apiMessageService.getMessage(response));
+          const failed = ([list, version] as ApiResponse<unknown>[]).find(r => !r.success);
+
+          if (failed) {
+            this.showVersionError(this.apiMessageService.getMessage(failed));
             return;
           }
 
-          this.version.set(response.data);
+          this.versions.set(list.data);
+          this.version.set(version.data);
         },
 
         error: (error: HttpErrorResponse) => {
@@ -417,6 +499,79 @@ export class GenerateTab implements OnInit {
           this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
 
           // The inputs may not be ready any more (a teacher was removed).
+          this.store.loadReadiness();
+        },
+      });
+  }
+
+
+  // "Publish draft 2": asks first, everybody sees it at once.
+  publish(): void {
+
+    const draft = this.versionItem();
+
+    if (!draft || !this.canPublish()) {
+      return;
+    }
+
+    const number = this.drafts()
+      .findIndex(d => d.timetableVersionId === draft.timetableVersionId) + 1;
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        direction: this.language.currentDirection(),
+        data: {
+          icon: 'publish',
+          titleKey: 'TIMETABLE.PUBLISH.TITLE',
+          titleParams: { number },
+          messageKey: this.publishedVersion()
+            ? 'TIMETABLE.PUBLISH.MESSAGE_REPLACES'
+            : 'TIMETABLE.PUBLISH.MESSAGE',
+          confirmKey: 'TIMETABLE.PUBLISH.CONFIRM',
+          tone: 'warn',
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.sendPublish(draft);
+        }
+      });
+  }
+
+  // POST /api/timetable/versions/{id}/publish
+  private sendPublish(draft: TimetableVersionItem): void {
+
+    this.isPublishing.set(true);
+
+    this.timetableService
+      .publishVersion(draft.timetableVersionId, draft.rowVersion)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+
+          this.isPublishing.set(false);
+          this.versionReload.update(count => count + 1);
+
+          if (!response.success) {
+            this.actionResult.show('error', this.apiMessageService.getMessage(response));
+            return;
+          }
+
+          this.actionResult.show('success', this.apiMessageService.getMessage(response));
+          this.published.emit();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          console.error('Failed to publish the draft:', error);
+
+          this.isPublishing.set(false);
+          this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
+
+          // The draft (409) or the inputs changed: show them as they are now.
+          this.versionReload.update(count => count + 1);
           this.store.loadReadiness();
         },
       });

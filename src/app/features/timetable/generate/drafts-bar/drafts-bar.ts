@@ -14,7 +14,7 @@ import { DraftCount } from '../draft-count/draft-count';
 
 
 // The drafts of the last generation in one line, compared by the numbers of
-// the backend, with "Generate again" at its end. The chosen draft opens under
+// the backend, with "Generate again" and "Publish" at its end. The chosen draft opens under
 // it (draft-view).
 //
 // The line under the drafts (ready, running, unsaved…) is the content:
@@ -39,8 +39,14 @@ export class DraftsBar {
   readonly drafts = input.required<TimetableDraft[]>();
   readonly selectedId = input<number | null>(null);
 
-  // The inputs changed after the drafts were made.
+  // The published one, when it is one of these drafts.
+  readonly publishedId = input<number | null>(null);
+  readonly isUnderReview = input(false);
+
+  // The inputs changed after the chosen draft was made, or another timetable
+  // was published.
   readonly isStale = input(false);
+  readonly isStaleByPublish = input(false);
 
   // A new generation is running: these drafts stay until it ends.
   readonly isRunning = input(false);
@@ -49,11 +55,16 @@ export class DraftsBar {
   readonly showGenerate = input(false);
   readonly canGenerate = input(false);
 
+  // "Publish draft 2" shows, and can be pressed.
+  readonly showPublish = input(false);
+  readonly canPublish = input(false);
+
   // How many drafts to ask for.
   readonly count = model.required<number>();
 
   readonly draftSelect = output<number>();
   readonly generate = output<void>();
+  readonly publish = output<void>();
 
   readonly isMenuOpen = signal(false);
 
@@ -79,6 +90,10 @@ export class DraftsBar {
       hasLowestRepeats: draft.repeatedSubjects === lowestRepeats,
     }));
   });
+
+  readonly selectedNumber = computed(
+    () => this.rows().find(row => row.timetableVersionId === this.selectedId())?.number ?? 0
+  );
 
   confirmGenerate(): void {
     this.isMenuOpen.set(false);

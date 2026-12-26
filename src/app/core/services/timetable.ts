@@ -6,6 +6,7 @@ import { ApiResponse } from '../models/api-response';
 import {
   CreateTimetableJobRequest,
   CreateTimetableJobResponse,
+  PublishedTimetable,
   SaveTimetableClassDaysRequest,
   SaveTimetablePeriodsRequest,
   SaveTimetableRequirementsRequest,
@@ -13,6 +14,7 @@ import {
   TimetableJob,
   TimetableReadiness,
   TimetableVersion,
+  TimetableVersionItem,
 } from '../models/timetable';
 import { environment } from '../../../environments/environment';
 
@@ -103,5 +105,58 @@ export class TimetableService {
   // One full draft, with the lessons of every section.
   getVersion(versionId: number): Observable<ApiResponse<TimetableVersion>> {
     return this.http.get<ApiResponse<TimetableVersion>>(`${this.apiUrl}/versions/${versionId}`);
+  }
+
+
+  // ===== Publishing =====
+
+  // GET /api/timetable/versions?academicTermId=  (Admin)
+  // Every version of the term, newest first, without the lessons.
+  getVersions(academicTermId: number): Observable<ApiResponse<TimetableVersionItem[]>> {
+    return this.http.get<ApiResponse<TimetableVersionItem[]>>(
+      `${this.apiUrl}/versions`,
+      { params: { academicTermId } }
+    );
+  }
+
+  // POST /api/timetable/versions/{id}/publish  (Admin)
+  // 409: the draft changed after its rowVersion was read.
+  publishVersion(versionId: number, rowVersion: string): Observable<ApiResponse<TimetableVersionItem>> {
+    return this.http.post<ApiResponse<TimetableVersionItem>>(
+      `${this.apiUrl}/versions/${versionId}/publish`,
+      { rowVersion }
+    );
+  }
+
+
+  // ===== The published timetable of the current term =====
+
+  // GET /api/timetable/published/by-section/{sectionId}  (Admin, AssistantPrincipal)
+  getPublishedBySection(sectionId: number): Observable<ApiResponse<PublishedTimetable>> {
+    return this.getPublished(`by-section/${sectionId}`);
+  }
+
+  // GET /api/timetable/published/by-teacher/{teacherId}  (Admin, AssistantPrincipal)
+  getPublishedByTeacher(teacherId: number): Observable<ApiResponse<PublishedTimetable>> {
+    return this.getPublished(`by-teacher/${teacherId}`);
+  }
+
+  // GET /api/timetable/published/teacher/me  (Teacher)
+  getMyTeacherTimetable(): Observable<ApiResponse<PublishedTimetable>> {
+    return this.getPublished('teacher/me');
+  }
+
+  // GET /api/timetable/published/student/me  (Student: their section's week)
+  getMyStudentTimetable(): Observable<ApiResponse<PublishedTimetable>> {
+    return this.getPublished('student/me');
+  }
+
+  // GET /api/timetable/published/by-student/{studentId}  (Parent: their children only)
+  getPublishedByStudent(studentId: number): Observable<ApiResponse<PublishedTimetable>> {
+    return this.getPublished(`by-student/${studentId}`);
+  }
+
+  private getPublished(view: string): Observable<ApiResponse<PublishedTimetable>> {
+    return this.http.get<ApiResponse<PublishedTimetable>>(`${this.apiUrl}/published/${view}`);
   }
 }
