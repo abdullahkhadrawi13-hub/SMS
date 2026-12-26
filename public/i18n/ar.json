@@ -3211,12 +3211,35 @@
       "NO_ABSENCES": "لا يوجد غياب في هذه الفترة."
     },
     "PAPER": {
-      "TITLE": "تقرير الحضور والغياب",
+      "TITLE": "كشف الحضور والغياب، {{name}}",
+      "YEAR": "العام الدراسي",
+      "DATE": "التاريخ",
+      "SUMMARY": "نسبة الحضور في هذه الفترة <b>⁦{{rate}}⁩</b>، وعدد أيام الدوام فيها {{days}}.",
+      "ABSENT": "غاب {{students}} من أصل {{count}}، ومجموع الغياب <b>{{days}}</b>.",
+      "NO_ABSENT": "لم يغب أي طالب.",
+      "DAYS": {
+        "ZERO": "{{count}} يوم",
+        "ONE": "يوم واحد",
+        "TWO": "يومان",
+        "FEW": "{{count}} أيام",
+        "MANY": "{{count}} يومًا",
+        "OTHER": "{{count}} يوم"
+      },
+      "STUDENTS_COUNT": {
+        "ZERO": "{{count}} طالب",
+        "ONE": "طالب واحد",
+        "TWO": "طالبان",
+        "FEW": "{{count}} طلاب",
+        "MANY": "{{count}} طالبًا",
+        "OTHER": "{{count}} طالب"
+      },
       "STUDENTS": "الطلاب",
-      "STUDENTS_TITLE": "الطلاب، الأكثر غيابًا أولًا",
-      "ABSENT_TITLE": "الطلاب الذين لديهم غياب، الأكثر غيابًا أولًا",
+      "SERIAL": "م",
+      "STUDENT": "اسم الطالب",
       "NUMBER": "الرقم المدرسي",
-      "PRINTED_ON": "طُبع في {{date}}.",
+      "NEVER_ABSENT": "لم يغيبوا في هذه الفترة ({{count}})",
+      "NOT_RECORDED": "لم يُسجَّل حضورهم في هذه الفترة ({{count}})",
+      "NAME_SECTION": "{{name}}، {{section}}",
       "PRINCIPAL": "المدير",
       "SIGNATURE": "التوقيع"
     }

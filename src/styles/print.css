@@ -7,33 +7,55 @@
    Colours come from src/tokens.css (--print-…, the same in both themes).
    ========================================================== */
 
-/* One page per language: the text of the page number is here, not in i18n.
-   (Chrome and Edge write it; other browsers may leave it out.) */
+/* One page per language: the foot of the page is written here, not in i18n.
+   (Chrome and Edge print it; other browsers may leave it out.) */
 @page report-ar {
   size: A4 portrait;
-  margin: 12mm 14mm 16mm;
+  margin: 15mm 16mm 20mm;
 
-  @bottom-center {
+  @bottom-right {
+    content: "تُحسب الأيام التي سُجّل فيها الحضور فقط.";
+
+    color: var(--print-muted);
+
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: rtl;
+  }
+
+  @bottom-left {
     content: "صفحة " counter(page) " من " counter(pages);
 
     color: var(--print-muted);
 
-    font-family: var(--font);
-    font-size: 9pt;
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: rtl;
   }
 }
 
 @page report-en {
   size: A4 portrait;
-  margin: 12mm 14mm 16mm;
+  margin: 15mm 16mm 20mm;
 
-  @bottom-center {
+  @bottom-left {
+    content: "Only the days with recorded attendance count.";
+
+    color: var(--print-muted);
+
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: ltr;
+  }
+
+  @bottom-right {
     content: "Page " counter(page) " of " counter(pages);
 
     color: var(--print-muted);
 
-    font-family: var(--font);
-    font-size: 9pt;
+    font-family: var(--font-print);
+    font-size: 8.5pt;
+    direction: ltr;
   }
 }
 

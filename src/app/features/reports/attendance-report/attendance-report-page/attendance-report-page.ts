@@ -148,18 +148,16 @@ export class AttendanceReportPage implements OnInit {
     return !!report && hasNoRecords(report);
   });
 
-  // "الفصل الأول · 2026/2027", on the paper.
-  readonly termLabel = computed(() => {
-    const term = this.terms().find(item => item.academicTermId === this.report()?.academicTermId);
+  // The term of the report and its year, on the paper.
+  private readonly term = computed(() =>
+    this.terms().find(item => item.academicTermId === this.report()?.academicTermId)
+  );
 
-    if (!term) {
-      return '';
-    }
+  readonly termName = computed(() =>
+    (this.isArabic() ? this.term()?.nameAr : this.term()?.nameEn) ?? ''
+  );
 
-    return [this.isArabic() ? term.nameAr : term.nameEn, this.yearNames().get(term.academicYearId)]
-      .filter(Boolean)
-      .join(' · ');
-  });
+  readonly yearName = computed(() => this.yearNames().get(this.term()?.academicYearId ?? 0) ?? '');
 
   private retryAction: () => void = () => this.loadLists();
 
@@ -413,7 +411,9 @@ export class AttendanceReportPage implements OnInit {
     ].filter(Boolean).join(' - ');
 
     window.addEventListener('afterprint', () => document.title = title, { once: true });
-    window.print();
+
+    // The letters of the paper (report-print asks for them) come first.
+    document.fonts.ready.then(() => window.print());
   }
 
 

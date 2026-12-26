@@ -3212,12 +3212,35 @@
       "NO_ABSENCES": "There are no absences in this range."
     },
     "PAPER": {
-      "TITLE": "Attendance report",
+      "TITLE": "Attendance record, {{name}}",
+      "YEAR": "Academic year",
+      "DATE": "Date",
+      "SUMMARY": "The attendance rate in this period is <b>{{rate}}</b>, over {{days}} of school.",
+      "ABSENT": "Absent: {{students}} out of {{count}}, <b>{{days}}</b> in total.",
+      "NO_ABSENT": "No student was absent.",
+      "DAYS": {
+        "ZERO": "{{count}} days",
+        "ONE": "1 day",
+        "TWO": "{{count}} days",
+        "FEW": "{{count}} days",
+        "MANY": "{{count}} days",
+        "OTHER": "{{count}} days"
+      },
+      "STUDENTS_COUNT": {
+        "ZERO": "{{count}} students",
+        "ONE": "1 student",
+        "TWO": "{{count}} students",
+        "FEW": "{{count}} students",
+        "MANY": "{{count}} students",
+        "OTHER": "{{count}} students"
+      },
       "STUDENTS": "Students",
-      "STUDENTS_TITLE": "Students, most absences first",
-      "ABSENT_TITLE": "Students with absences, most first",
+      "SERIAL": "No.",
+      "STUDENT": "Student name",
       "NUMBER": "Student number",
-      "PRINTED_ON": "Printed on {{date}}.",
+      "NEVER_ABSENT": "Not absent in this period ({{count}})",
+      "NOT_RECORDED": "Attendance not recorded in this period ({{count}})",
+      "NAME_SECTION": "{{name}}, {{section}}",
       "PRINCIPAL": "Principal",
       "SIGNATURE": "Signature"
     }
