@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -14,8 +14,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiResponse } from '../../../../core/models/api-response';
 import { AcademicYear } from '../../../../core/models/academic-year';
 import { AcademicTerm } from '../../../../core/models/academic-term';
+import { TimetableVersionStatus } from '../../../../core/models/timetable';
 import { AcademicYearsService } from '../../../../core/services/academic-years';
 import { AcademicTermsService } from '../../../../core/services/academic-terms';
+import { TimetableService } from '../../../../core/services/timetable';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { Language } from '../../../../core/services/language';
 import { Permissions } from '../../../../core/services/permissions';
@@ -83,6 +85,7 @@ export class AcademicYearsPage {
 
   private readonly yearsService = inject(AcademicYearsService);
   private readonly termsService = inject(AcademicTermsService);
+  private readonly timetableService = inject(TimetableService);
   private readonly apiMessageService = inject(ApiMessageService);
   private readonly actionResult = inject(ActionResult);
   private readonly dialog = inject(MatDialog);
@@ -402,12 +405,49 @@ export class AcademicYearsPage {
       return;
     }
 
-    const data: SetCurrentDialogData = {
-      term,
-      year: view.year,
-      currentTerm: this.currentTerm(),
-      currentYear: this.currentYear()
-    };
+    // Busy while the timetable is checked, so a second click does nothing.
+    this.busyTermId.set(term.academicTermId);
+
+    this.unpublishesTimetable()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(unpublishesTimetable => {
+        this.busyTermId.set(null);
+
+        this.openSetCurrentDialog(term, {
+          term,
+          year: view.year,
+          currentTerm: this.currentTerm(),
+          currentYear: this.currentYear(),
+          unpublishesTimetable
+        });
+      });
+  }
+
+  // Changing the current term unpublishes the old term's timetable, and going
+  // back to the old term does not publish it again. true: the current term
+  // has a published timetable, so the dialog warns about it.
+  // If the check fails the dialog warns too: better than losing it unwarned.
+  private unpublishesTimetable(): Observable<boolean> {
+
+    const currentTerm = this.currentTerm();
+
+    if (!currentTerm) {
+      return of(false);
+    }
+
+    return this.timetableService.getVersions(currentTerm.academicTermId).pipe(
+      map(response =>
+        !response.success
+        || response.data.some(v => v.status === TimetableVersionStatus.Published)
+      ),
+      catchError((error: HttpErrorResponse) => {
+        console.error('Failed to check the published timetable:', error);
+        return of(true);
+      })
+    );
+  }
+
+  private openSetCurrentDialog(term: AcademicTerm, data: SetCurrentDialogData): void {
 
     this.dialog
       .open<SetCurrentDialog, SetCurrentDialogData, boolean>(SetCurrentDialog, {

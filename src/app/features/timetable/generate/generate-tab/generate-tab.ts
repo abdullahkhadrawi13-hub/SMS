@@ -223,6 +223,20 @@ export class GenerateTab implements OnInit {
     this.versions().find(v => v.status === TimetableVersionStatus.Published) ?? null
   );
 
+  // Published before, and not any more: another one took its place, or the
+  // school changed its current term.
+  readonly archivedIds = computed(() =>
+    this.versions()
+      .filter(v => v.status === TimetableVersionStatus.Archived)
+      .map(v => v.timetableVersionId)
+  );
+
+  // The chosen draft is one of them: it has no "Publish" button, and a line
+  // says why.
+  readonly isArchived = computed(() =>
+    this.versionItem()?.status === TimetableVersionStatus.Archived
+  );
+
   // The inputs or the published timetable changed after the draft was made:
   // it cannot be published.
   readonly isStale = computed(() => this.versionItem()?.isStale ?? false);

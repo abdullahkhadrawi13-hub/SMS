@@ -16,6 +16,16 @@
     [message]="'TIMETABLE.MY.UNDER_REVIEW' | translate"
   />
 
+} @else if (lessons().length === 0 && mode() === 'section') {
+
+  <!-- Published, but without this class (a student or a parent) -->
+  <app-state-card
+    type="empty"
+    icon="calendar_view_week"
+    [title]="'TIMETABLE.MY.CLASS_NOT_ADDED' | translate"
+    [message]="'TIMETABLE.MY.CLASS_NOT_ADDED_MESSAGE' | translate"
+  />
+
 } @else if (lessons().length === 0) {
 
   <app-state-card

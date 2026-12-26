@@ -39,6 +39,14 @@
         <span>{{ 'ACADEMIC_YEARS.SET_CURRENT.WARNING' | translate }}</span>
       </div>
 
+      @if (data.unpublishesTimetable) {
+        <div class="note warn">
+          <mat-icon aria-hidden="true">calendar_view_week</mat-icon>
+
+          <span>{{ 'ACADEMIC_YEARS.SET_CURRENT.UNPUBLISHES_TIMETABLE' | translate }}</span>
+        </div>
+      }
+
     </mat-dialog-content>
 
   </div>

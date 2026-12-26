@@ -790,6 +790,20 @@ function publishVersion(id, rowVersion, term, getInputs) {
 }
 
 
+// The current term changed: the old term's timetable is not published any
+// more, and going back to that term does not publish it again.
+function unpublish(termId) {
+
+  const version = findPublished(termId);
+
+  if (version) {
+    version.dto.status = ARCHIVED;
+    version.isUnderReview = false;
+    version.rowVersion = getNextRowVersion();
+  }
+}
+
+
 // The published timetable of a term, with the lessons that match.
 // Returns { data, messageAr, messageEn } (the state is in data).
 function getPublished(termId, isShown) {
@@ -834,5 +848,6 @@ module.exports = {
   getVersion,
   getVersions,
   publishVersion,
+  unpublish,
   getPublished
 };

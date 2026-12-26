@@ -1,6 +1,7 @@
 const academicTerms = require('../data/academic-terms');
 const academicYears = require('../data/academic-years');
 const users = require('../data/users');
+const { unpublish } = require('./timetable-jobs');
 
 // Only the Admin (role 0) can close or open a term's grades.
 const ADMIN_ROLE = 0;
@@ -432,6 +433,10 @@ module.exports = (req, res) => {
 
     // Like the real API: the old term and year stop being current first,
     // then the new term and its year become current.
+    academicTerms
+      .filter(item => item.isCurrent && item !== term)
+      .forEach(item => unpublish(item.academicTermId));
+
     academicTerms.forEach(item => { item.isCurrent = false; });
     academicYears.forEach(year => { year.isCurrent = false; });
 

@@ -21,6 +21,9 @@ export interface SetCurrentDialogData {
   year: AcademicYear;
   currentTerm: AcademicTerm | null;
   currentYear: AcademicYear | null;
+
+  // The current term has a published timetable, and this change unpublishes it.
+  unpublishesTimetable: boolean;
 }
 
 // "Are you sure?" before changing the current term: it changes the term the

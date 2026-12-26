@@ -34,6 +34,10 @@
               <span class="chip" [class.is-review]="isUnderReview()">
                 {{ (isUnderReview() ? 'TIMETABLE.PUBLISH.CHIP_REVIEW' : 'TIMETABLE.PUBLISH.CHIP') | translate }}
               </span>
+            } @else if (archivedIds().includes(row.timetableVersionId)) {
+              <span class="chip is-archived">
+                {{ 'TIMETABLE.PUBLISH.CHIP_ARCHIVED' | translate }}
+              </span>
             }
           </span>
 

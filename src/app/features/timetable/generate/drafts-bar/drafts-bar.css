@@ -141,6 +141,12 @@ small {
   color: var(--warn-ink);
 }
 
+/* Published before: grey, not in use now */
+.chip.is-archived {
+  background: var(--raised);
+  color: var(--muted);
+}
+
 .stale {
   display: flex;
   align-items: flex-start;

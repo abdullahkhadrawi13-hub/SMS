@@ -43,6 +43,10 @@ export class DraftsBar {
   readonly publishedId = input<number | null>(null);
   readonly isUnderReview = input(false);
 
+  // Published before (another one took its place, or the current term
+  // changed): these cannot be published again.
+  readonly archivedIds = input<number[]>([]);
+
   // The inputs changed after the chosen draft was made, or another timetable
   // was published.
   readonly isStale = input(false);

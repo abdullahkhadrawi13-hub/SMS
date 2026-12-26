@@ -386,7 +386,8 @@
       "HIDE_FORMER": "Hide former children",
       "NOTICES": {
         "ABSENT": "{{name}} is absent today",
-        "ABSENT_LINE": "Marked on today's attendance sheet"
+        "ABSENT_LINE": "Marked on today's attendance sheet",
+        "NO_ABSENCE": "No absence recorded today."
       }
     }
   },
@@ -2260,6 +2261,7 @@
       "MESSAGE_FIRST": "\"{{term}}\" will become the school's current term.",
       "YEAR_CHANGES": "The year {{year}} will also become the current year.",
       "WARNING": "Attendance, subject plans and teacher assignments depend on the current term.",
+      "UNPUBLISHES_TIMETABLE": "The current term's timetable will be unpublished, and it will not come back by itself.",
       "CANCEL": "Cancel",
       "CONFIRM": "Set as current"
     },
@@ -3035,7 +3037,9 @@
       "CONFIRM": "Publish the timetable",
       "CHIP": "Published",
       "CHIP_REVIEW": "Under review",
-      "OTHER_TERM": "These drafts are not for the current term. Only the current term can be published."
+      "CHIP_ARCHIVED": "Was published",
+      "OTHER_TERM": "These drafts are not for the current term. Only the current term can be published.",
+      "ARCHIVED": "This draft was published before and cannot be published again. Generate new drafts to publish a timetable."
     },
     "PUBLISHED": {
       "LOADING": "Loading the published timetable…",
@@ -3059,7 +3063,9 @@
       "NOT_AVAILABLE": "It shows here once the school publishes it.",
       "UNDER_REVIEW": "The school is changing it. It shows here once it is published again.",
       "NO_LESSONS": "No lessons",
-      "NO_LESSONS_MESSAGE": "The timetable is published, and there are no lessons in it here."
+      "NO_LESSONS_MESSAGE": "The timetable is published, and there are no lessons in it here.",
+      "CLASS_NOT_ADDED": "This class's timetable has not been added yet",
+      "CLASS_NOT_ADDED_MESSAGE": "It shows here once the school adds and publishes it."
     },
     "CHILDREN": {
       "TITLE": "My children's timetable",
