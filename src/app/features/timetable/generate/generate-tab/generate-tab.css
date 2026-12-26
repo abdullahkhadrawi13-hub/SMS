@@ -160,6 +160,25 @@
   margin: 2px 0 0;
 }
 
+/* The last line, with "Compare" at its end */
+.bar-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  border-block-start: 1px solid var(--rule);
+}
+
+.bar-foot .bar-line {
+  flex: 1 1 300px;
+
+  border: 0;
+}
+
+.bar-foot button {
+  margin: var(--sp-1) var(--sp-3);
+}
+
 /* The copy of the current timetable */
 .bar-line.copy-line {
   background: var(--accent-soft);
@@ -192,6 +211,14 @@
   .bar-line:not(.is-info),
   .on-computer {
     display: none;
+  }
+
+  .bar-foot:not(.has-button) {
+    border: 0;
+  }
+
+  .bar-foot button {
+    flex: 1;
   }
 
   .check {
