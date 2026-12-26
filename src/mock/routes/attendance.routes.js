@@ -37,7 +37,6 @@ const EXTRA_CHILDREN_OF_PARENT_1 = [7];
 
 // Admin and Assistant Principal: any past day or today,
 // plus by-student and by-date.
-// (daily-summary is also open to the attendance officer, today only.)
 const FULL_ACCESS_ROLES = [0, 1];
 
 // The school's attendance officer is kept in data/school-settings.js
@@ -67,9 +66,8 @@ const STATUS_ABSENT = 1;
 //    by-student and summary/by-student: also a Parent, for their own
 //    children (403 for any other student, existing or not).
 //    me and summary/me: the Student.
-//    daily-summary: Admin, Assistant Principal and the attendance officer.
-//    The officer gets 400 for any day other than today.
-//    A teacher who is not the officer gets 403.
+//    daily-summary: Admin and Assistant Principal only
+//    (a teacher gets 403, the attendance officer included).
 // 4. A future date is rejected with 400, for everyone.
 // 5. A date that no academic term covers is rejected with 400.
 // 6. Recording a student twice on the same day is rejected with 400,
@@ -86,9 +84,6 @@ const STATUS_ABSENT = 1;
 //    with isDayOff, dayOffNameAr and dayOffNameEn.
 //
 // ASSUMPTIONS (not taken from the real backend):
-// - daily-summary is open to the attendance officer (today only).
-//   The SMS API Reference says the officer gets 403 here, so the real
-//   backend must be changed the same way before this works without the mock.
 // - The sheet shows the ACTIVE students of the section (the real backend
 //   reads them from StudentAcademicRecord in the term that covers the date).
 // - The daily summary shows only ACTIVE sections of ACTIVE classes
@@ -884,7 +879,7 @@ function handleAttendance(req, res, url, pathname) {
 
   // =====================================================
   // GET /api/attendance/daily-summary?date=..
-  // (Admin, Assistant Principal, the attendance officer: today only)
+  // (Admin, Assistant Principal)
   // date is optional: without it, today is used.
   // =====================================================
 
@@ -893,10 +888,7 @@ function handleAttendance(req, res, url, pathname) {
     pathname === '/api/attendance/daily-summary'
   ) {
 
-    const access = getAccess(currentUser);
-
-    // A teacher who is not the attendance officer.
-    if (!access.canRecord) {
+    if (!FULL_ACCESS_ROLES.includes(currentUser.role)) {
       sendEmpty(res, 403);
       return;
     }
@@ -909,19 +901,6 @@ function handleAttendance(req, res, url, pathname) {
     if (!term) {
       return;
     }
-
-    if (access.todayOnly && date !== getToday()) {
-
-      sendError(
-        res,
-        400,
-        'مسؤول الحضور يستطيع عرض ملخص اليوم الحالي فقط',
-        'The attendance officer can view the summary for today only'
-      );
-
-      return;
-    }
-
 
     const summarySections = sections
       .filter(section => {

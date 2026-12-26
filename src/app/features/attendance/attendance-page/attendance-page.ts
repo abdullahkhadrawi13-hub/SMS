@@ -38,7 +38,7 @@ import { Language } from '../../../core/services/language';
 // The attendance page (Admin, Assistant Principal, the attendance officer).
 // It only holds the header and the tabs; each tab loads its own data:
 //   1. Record attendance  -> record/record-tab
-//   2. Daily summary      -> daily-summary/daily-summary-tab
+//   2. Daily summary      -> daily-summary/daily-summary-tab (not the officer)
 //   3. Absentees          -> absentees/absentees-tab
 //
 // The active tab is kept in the URL: /attendance (record),
@@ -82,13 +82,12 @@ export class AttendancePage implements LeaveConfirmation {
   // The answer is already loaded: attendanceAccessGuard waits for it
   // before this page opens.
 
-  // The daily summary is for everyone who records attendance.
-  // The attendance officer sees the summary of today only.
+  // The daily summary: Admin and AssistantPrincipal only.
   readonly canViewSummary = this.attendanceAccess.canViewSummary;
 
-  // The absentees list has the same rules as the daily summary:
-  // Admin and AssistantPrincipal any day, the attendance officer today only.
-  readonly canViewAbsentees = this.attendanceAccess.canViewSummary;
+  // The absentees list: Admin and AssistantPrincipal any day,
+  // the attendance officer today only.
+  readonly canViewAbsentees = this.attendanceAccess.canViewAbsentees;
 
   // The active tab comes from the URL (?tab=summary / ?tab=absentees),
   // see the queryParamMap subscription in the constructor.

@@ -34,6 +34,7 @@ import {
   fromApiDate,
   getDayOff,
   toApiDate,
+  toDaySections,
   todayApiDate
 } from '../../shared/attendance-shared';
 
@@ -41,6 +42,7 @@ import { ApiResponse } from '../../../../core/models/api-response';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { AttendanceService } from '../../../../core/services/attendance';
 import { AttendanceAccessService } from '../../../../core/services/attendance-access';
+import { DashboardService } from '../../../../core/services/dashboard';
 import { ExpiredSession } from '../../../../core/services/expired-session';
 import { Language } from '../../../../core/services/language';
 import { SchoolClassesService } from '../../../../core/services/school-classes';
@@ -54,7 +56,7 @@ import { SchoolClassSimpleDto } from '../../../../core/models/school-class';
 import { ActiveSectionDto } from '../../../../core/models/section';
 import {
   ATTENDANCE_PRESENT,
-  AttendanceDailySummary,
+  AttendanceDaySections,
   AttendanceEntry,
   AttendanceSheet as AttendanceSheetData,
   AttendanceSummarySection
@@ -106,6 +108,7 @@ interface AttendanceSaveResult {
 export class RecordTab implements OnInit {
 
   private readonly attendanceService = inject(AttendanceService);
+  private readonly dashboardService = inject(DashboardService);
   private readonly attendanceAccess = inject(AttendanceAccessService);
   private readonly classesService = inject(SchoolClassesService);
   private readonly sectionsService = inject(SectionsService);
@@ -273,10 +276,10 @@ export class RecordTab implements OnInit {
   // "Show the absentees" once every section is recorded (the page opens the tab).
   readonly showAbsentees = output<void>();
 
-  // Which sections are recorded on the selected day (daily summary).
+  // Which sections are recorded on the selected day.
   // null = not loaded, or it failed: the tab then works without the
   // progress line, and Save stays on the same section.
-  readonly daySummary = signal<AttendanceDailySummary | null>(null);
+  readonly daySummary = signal<AttendanceDaySections | null>(null);
 
   // The next section to record after the open one, in the order of the daily
   // summary. After the last one it starts again from the first.
@@ -665,7 +668,10 @@ export class RecordTab implements OnInit {
   // The sections of the day
   // =========================
 
-  // GET /api/attendance/daily-summary, in the background: the old numbers
+  // Admin / AssistantPrincipal: GET /api/attendance/daily-summary.
+  // The attendance officer (today only) may not read it, so the same numbers
+  // come from their home page: GET /api/dashboard/teacher/me.
+  // In the background: the old numbers
   // stay until the new ones arrive, and a failure shows no error (the sheet
   // does not need it).
   private loadDaySummary(): void {
@@ -674,13 +680,18 @@ export class RecordTab implements OnInit {
 
     this.summaryRequest?.unsubscribe();
 
-    this.summaryRequest = this.attendanceService
-      .getDailySummary(date)
+    const request: Observable<AttendanceDaySections | null> = this.todayOnly()
+      ? this.dashboardService
+        .getTeacherMe()
+        .pipe(map(response => toDaySections(response.data?.today ?? null, date)))
+      : this.attendanceService
+        .getDailySummary(date)
+        .pipe(map(response => response.success ? response.data : null));
+
+    this.summaryRequest = request
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (response) => {
-          this.daySummary.set(response.success ? response.data : null);
-        },
+        next: (day) => this.daySummary.set(day),
 
         error: (error: HttpErrorResponse) => {
           console.error('Failed to load the sections of the day:', error);
