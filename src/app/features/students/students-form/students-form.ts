@@ -705,7 +705,10 @@ export class StudentsForm {
 
           this.isSubmitting.set(false);
 
-          this.markLoginIdTaken(error);
+          if (this.markLoginIdTaken(error)) {
+            return;
+          }
+
           this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
         }
       });
@@ -769,7 +772,10 @@ export class StudentsForm {
 
           this.isSubmitting.set(false);
 
-          this.markLoginIdTaken(error);
+          if (this.markLoginIdTaken(error)) {
+            return;
+          }
+
           this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
         }
       });
@@ -780,14 +786,16 @@ export class StudentsForm {
   // Errors
   // =========================
 
-  // The login ID belongs to someone else: its field turns red too, until it
-  // is changed. The focus goes there first, so it comes back to the field
-  // when the message is closed.
-  private markLoginIdTaken(error: HttpErrorResponse): void {
+  // The login ID belongs to someone else: its field turns red with the
+  // reason under it, until it is changed, and gets the focus. There is no
+  // message in a dialog then: it would say the same thing twice.
+  // false: another error, for the dialog.
+  private markLoginIdTaken(error: HttpErrorResponse): boolean {
     if (!isLoginIdTaken(error)) {
-      return;
+      return false;
     }
 
+    this.submitAttempted.set(true);
     this.studentForm.controls.loginId.setErrors({ taken: true });
 
     const field = this.host.nativeElement
@@ -795,6 +803,8 @@ export class StudentsForm {
 
     field?.focus();
     field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+
+    return true;
   }
 
 

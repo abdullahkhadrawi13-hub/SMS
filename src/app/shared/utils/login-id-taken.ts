@@ -12,8 +12,8 @@ import { ApiResponse } from '../../core/models/api-response';
 //     "This login ID is already used by another user."
 // The case is ignored (/i): one says "Login ID", the other "login ID".
 //
-// If the backend changes that text, the message still shows in the dialog;
-// only the red field is lost.
+// If the backend changes that text, its message shows in the dialog instead
+// of the red field.
 export function isLoginIdTaken(error: HttpErrorResponse): boolean {
 
   const response = error.error as Partial<ApiResponse<unknown>> | null;
