@@ -196,7 +196,7 @@
         } @else if (isCopyChosen() && !readOnly() && copyProblemTexts().length === 0) {
           <p class="bar-line is-info copy-line" role="status">
             <mat-icon aria-hidden="true">info</mat-icon>
-            <span>{{ 'TIMETABLE.COPY.INFO' | translate }}</span>
+            <span>{{ (isCopyOfPrevious() ? 'TIMETABLE.COPY.INFO_PREVIOUS' : 'TIMETABLE.COPY.INFO') | translate }}</span>
           </p>
         } @else if (isCurrentChosen() && !readOnly()) {
           <p class="bar-line is-info copy-line on-computer" role="status">

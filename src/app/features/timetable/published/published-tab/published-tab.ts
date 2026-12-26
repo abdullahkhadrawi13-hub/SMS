@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -25,6 +25,8 @@ import {
   toSortedIds,
 } from '../../draft-view/draft-shared';
 import { DraftView, WeekChoices } from '../../draft-view/draft-view/draft-view';
+import { PreviousTimetable, PreviousTimetableItem } from '../previous-timetable/previous-timetable';
+import { TimetableChoice } from '../timetable-choice/timetable-choice';
 import { getShortName } from '../../shared/timetable-shared';
 
 
@@ -42,7 +44,8 @@ interface LoadedWeek {
 // One week is loaded at a time. The lists of sections and teachers come from
 // the inputs of the term.
 //
-// The API answers for the current term only: another term shows a note.
+// The API answers for the current term only. The Admin can also look at the
+// timetables that were published before, in any term (previous-timetable).
 @Component({
   selector: 'app-published-tab',
   imports: [
@@ -51,7 +54,9 @@ interface LoadedWeek {
     MatIconModule,
     TranslatePipe,
     DraftView,
+    PreviousTimetable,
     StateCard,
+    TimetableChoice,
   ],
   templateUrl: './published-tab.html',
   styleUrl: './published-tab.css',
@@ -78,6 +83,14 @@ export class PublishedTab {
   // The term cannot be changed now (unsaved inputs).
   readonly isTermLocked = input(false);
 
+  // The timetables of this term that were published before (Admin).
+  readonly history = input<PreviousTimetableItem[]>([]);
+  readonly historyLoading = input(false);
+
+  // One of them can be copied now.
+  readonly canCopy = input(false);
+  readonly copyPrevious = output<number>();
+
   readonly openDrafts = output<void>();
   readonly edit = output<void>();
   readonly openCurrentTerm = output<void>();
@@ -88,6 +101,25 @@ export class PublishedTab {
 
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
+  );
+
+
+  // ===== Which timetable =====
+
+  // null: the current one. Another term starts at its last one.
+  readonly previousId = linkedSignal<{ ids: number[]; isCurrentTerm: boolean }, number | null>({
+    source: () => ({
+      ids: this.history().map(v => v.timetableVersionId),
+      isCurrentTerm: this.isCurrentTerm(),
+    }),
+    computation: ({ ids, isCurrentTerm }, previous) =>
+      previous?.value && ids.includes(previous.value)
+        ? previous.value
+        : isCurrentTerm ? null : ids[0] ?? null,
+  });
+
+  readonly previous = computed(
+    () => this.history().find(v => v.timetableVersionId === this.previousId()) ?? null
   );
 
 
@@ -256,6 +288,7 @@ export class PublishedTab {
 
   // After a draft was published, and "Retry".
   reload(): void {
+    this.previousId.set(null);
     this.reloads.update(count => count + 1);
   }
 }

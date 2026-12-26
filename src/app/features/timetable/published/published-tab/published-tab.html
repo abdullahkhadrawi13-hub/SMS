@@ -1,9 +1,31 @@
-@if (!isCurrentTerm()) {
+@if (previous(); as item) {
+
+  <app-previous-timetable
+    [item]="item"
+    [isCurrentTerm]="isCurrentTerm()"
+    [showCopy]="showEdit() && isCurrentTerm()"
+    [canCopy]="canCopy()"
+    [(mode)]="mode"
+    [(sectionId)]="sectionId"
+    [(teacherId)]="teacherId"
+    (copy)="copyPrevious.emit(item.timetableVersionId)"
+  >
+    <ng-container [ngTemplateOutlet]="choice" />
+  </app-previous-timetable>
+
+} @else if (!isCurrentTerm() && historyLoading()) {
+
+  <app-state-card
+    type="loading"
+    [message]="'TIMETABLE.DRAFT_VIEW.LOADING' | translate"
+  />
+
+} @else if (!isCurrentTerm()) {
 
   <app-state-card
     type="empty"
     icon="event_note"
-    [title]="'TIMETABLE.PUBLISHED.OTHER_TERM_TITLE' | translate"
+    [title]="(canManage() ? 'TIMETABLE.HISTORY.NONE_TITLE' : 'TIMETABLE.PUBLISHED.OTHER_TERM_TITLE') | translate"
     [message]="'TIMETABLE.PUBLISHED.OTHER_TERM_MESSAGE' | translate"
   >
     <button actions mat-stroked-button type="button" [disabled]="isTermLocked()" (click)="openCurrentTerm.emit()">
@@ -28,7 +50,9 @@
     [title]="'TIMETABLE.PUBLISHED.NONE_TITLE' | translate"
     [message]="(canManage() ? 'TIMETABLE.PUBLISHED.NONE_MESSAGE' : 'TIMETABLE.PUBLISHED.NONE_MESSAGE_READ_ONLY') | translate"
   >
-    <div actions>
+    <div actions class="none-actions">
+      <ng-container [ngTemplateOutlet]="choice" />
+
       @if (canManage()) {
         <button mat-stroked-button type="button" (click)="openDrafts.emit()">
           {{ 'TIMETABLE.PUBLISHED.OPEN_DRAFTS' | translate }}
@@ -46,6 +70,8 @@
       <strong>{{ 'TIMETABLE.PUBLISHED.REVIEW_TITLE' | translate }}</strong>
       <p>{{ (canManage() ? 'TIMETABLE.PUBLISHED.REVIEW_MESSAGE' : 'TIMETABLE.PUBLISHED.REVIEW_MESSAGE_READ_ONLY') | translate }}</p>
     </div>
+
+    <ng-container [ngTemplateOutlet]="choice" />
 
     @if (canManage()) {
       <ng-container [ngTemplateOutlet]="editButton" />
@@ -70,6 +96,7 @@
       }
     </div>
 
+    <ng-container [ngTemplateOutlet]="choice" />
     <ng-container [ngTemplateOutlet]="editButton" />
   </section>
 
@@ -100,4 +127,13 @@
       {{ (hasWaitingCopy() ? 'TIMETABLE.COPY.CONTINUE' : 'TIMETABLE.COPY.BUTTON') | translate }}
     </button>
   }
+</ng-template>
+
+<ng-template #choice>
+  <app-timetable-choice
+    [history]="history()"
+    [selectedId]="previousId()"
+    [hasCurrent]="isCurrentTerm()"
+    (choose)="previousId.set($event)"
+  />
 </ng-template>

@@ -1,0 +1,26 @@
+/* A field with its label. Its look is shared (src/styles/fields.css). */
+
+:host {
+  flex: none;
+
+  width: 300px;
+  max-width: 100%;
+}
+
+:host:empty {
+  display: none;
+}
+
+.field-label {
+  display: block;
+
+  margin-block-end: var(--sp-1);
+}
+
+@media (max-width: 719.98px) {
+
+  :host {
+    width: 100%;
+  }
+
+}

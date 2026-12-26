@@ -23,6 +23,7 @@ const {
   lockLessons,
   deleteVersion,
   compareVersions,
+  unpublish,
   publishAtStart,
   getPublished
 } = require('./timetable-jobs');
@@ -66,6 +67,7 @@ const MOCK_STUDENT_LINKS = { 4: 2 };
 // 6. GET /published/...: one view for each role (current term only).
 //    The current term starts with a published timetable, so the views of the
 //    teacher, the student and the parent work at once (PUBLISH_AT_START).
+//    It has one that was published before, and so does term 4.
 //    To see "under review": deactivate a teacher who has lessons.
 //
 // 7. Editing a draft (Admin): POST /versions/{id}/clone, PUT /versions/{id}/swap,
@@ -920,7 +922,16 @@ const PUBLISH_AT_START = true;
 const startTerm = academicTerms.find(term => term.isCurrent);
 
 if (PUBLISH_AT_START && startTerm) {
+
+  // Two in the current term: the first one is "published before" now.
+  publishAtStart(startTerm, toInputsDto, 40);
   publishAtStart(startTerm, toInputsDto);
+
+  // One in the term before, as if it was the current term then.
+  const lastTerm = academicTerms.find(term => term.academicTermId === 4);
+
+  publishAtStart({ ...lastTerm, isCurrent: true }, toInputsDto, 200);
+  unpublish(lastTerm.academicTermId);
 }
 
 

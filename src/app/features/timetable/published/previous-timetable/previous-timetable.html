@@ -1,0 +1,39 @@
+<section class="data-card status">
+  <mat-icon aria-hidden="true">history</mat-icon>
+
+  <div>
+    <h2>{{ (isCurrentTerm() ? 'TIMETABLE.HISTORY.TITLE' : 'TIMETABLE.HISTORY.TERM_TITLE') | translate }}</h2>
+    <p>{{ usedText() }}</p>
+  </div>
+
+  <ng-content />
+
+  @if (showCopy()) {
+    <button mat-stroked-button type="button" class="edit" [disabled]="!canCopy()" (click)="copy.emit()">
+      <mat-icon aria-hidden="true">content_copy</mat-icon>
+      {{ 'TIMETABLE.HISTORY.COPY' | translate }}
+    </button>
+  }
+</section>
+
+@if (version(); as current) {
+
+  <app-draft-view
+    [lessons]="lessons()"
+    [periods]="current.periods"
+    [choices]="choices()"
+    [isRefreshing]="isLoading()"
+    [(mode)]="mode"
+    [(pickedSectionId)]="sectionId"
+    [(pickedTeacherId)]="teacherId"
+  />
+
+} @else {
+
+  <app-state-card
+    [type]="errorMessage() ? 'error' : 'loading'"
+    [message]="errorMessage() || ('TIMETABLE.DRAFT_VIEW.LOADING' | translate)"
+    (retry)="retry()"
+  />
+
+}
