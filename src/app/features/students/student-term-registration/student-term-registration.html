@@ -1,0 +1,185 @@
+<!-- Layout: the shared dialog layout (styles/dialogs.css: .fd…) and
+     the shared fields (styles/fields.css) -->
+
+@if (loading()) {
+
+  <div class="fd-body">
+    <app-state-card
+      type="loading"
+      size="compact"
+      [framed]="false"
+      [message]="'STUDENTS.REGISTER_DIALOG.LOADING' | translate"
+    />
+  </div>
+
+} @else if (errorMessage()) {
+
+  <div class="fd-body">
+    <app-state-card
+      type="error"
+      size="compact"
+      [framed]="false"
+      [message]="errorMessage()"
+      [showRetry]="errorRetryable()"
+      (retry)="load()"
+    />
+  </div>
+
+} @else {
+
+  <form class="fd-form" novalidate (submit)="$event.preventDefault(); register()">
+
+    <div class="fd-body">
+
+      <!-- Where the student was last (nothing when there is no record at all) -->
+      @if (last(); as l) {
+        <div class="last">
+          <p>
+            {{ 'STUDENTS.REGISTER_DIALOG.LAST' | translate }}
+
+            <strong>{{
+              'STUDENTS.REGISTER_DIALOG.CLASS_SECTION'
+                | translate: { class: className(l.schoolClass), section: sectionName(l.section) }
+            }}</strong>
+
+            {{ 'STUDENTS.REGISTER_DIALOG.TERM' | translate: termParams(l.term) }}
+          </p>
+
+          <app-student-status [status]="l.record.studentStatus" />
+        </div>
+      }
+
+      <div class="fields">
+
+        <!-- Class -->
+        <div class="field">
+          <label class="field-label" for="str-class">{{ 'STUDENTS_FORM.PLACEMENT.CLASS' | translate }}</label>
+
+          <div class="field-box is-select" [class.is-invalid]="classInvalid()">
+            <select
+              #classSelect
+              id="str-class"
+              [disabled]="isSubmitting()"
+              [attr.aria-invalid]="classInvalid()"
+              [attr.aria-describedby]="classInvalid() ? 'str-class-error' : null"
+              (change)="onClassChange(classSelect.value)"
+            >
+              <option value="" disabled [selected]="classId() === null">
+                {{ 'STUDENTS_FORM.PLACEMENT.SELECT_CLASS' | translate }}
+              </option>
+
+              @for (c of classes(); track c.schoolClassId) {
+                <option [value]="c.schoolClassId" [selected]="c.schoolClassId === classId()">
+                  {{ className(c) }}
+                </option>
+              }
+            </select>
+
+            <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+          </div>
+
+          @if (classInvalid()) {
+            <div class="field-error" id="str-class-error">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ 'STUDENTS_FORM.VALIDATION.CLASS' | translate }}</span>
+            </div>
+          }
+        </div>
+
+        <!-- Section -->
+        <div class="field">
+          <label class="field-label" for="str-section">{{ 'STUDENTS_FORM.PLACEMENT.SECTION' | translate }}</label>
+
+          <div class="field-box is-select" [class.is-invalid]="sectionInvalid()">
+            <select
+              #sectionSelect
+              id="str-section"
+              [disabled]="isSubmitting() || sections().length === 0"
+              [attr.aria-invalid]="sectionInvalid()"
+              [attr.aria-describedby]="sectionInvalid() ? 'str-section-error' : null"
+              (change)="onSectionChange(sectionSelect.value)"
+            >
+              <option value="" disabled [selected]="sectionId() === null">
+                {{ sectionPlaceholderKey() | translate }}
+              </option>
+
+              @for (s of sections(); track s.sectionId) {
+                <option [value]="s.sectionId" [selected]="s.sectionId === sectionId()">
+                  {{ sectionName(s) }}
+                </option>
+              }
+            </select>
+
+            @if (loadingSections()) {
+              <mat-spinner class="field-spinner" diameter="16" aria-hidden="true" />
+            } @else {
+              <mat-icon class="field-chevron" aria-hidden="true">expand_more</mat-icon>
+            }
+          </div>
+
+          @if (sectionsFailed() || sectionInvalid()) {
+            <div class="field-error" id="str-section-error">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{
+                (sectionsFailed()
+                  ? 'STUDENTS.REGISTER_DIALOG.SECTIONS_FAILED'
+                  : 'STUDENTS_FORM.VALIDATION.SECTION') | translate
+              }}</span>
+            </div>
+          }
+        </div>
+
+      </div>
+
+      <!-- Why nothing is chosen in advance -->
+      <div aria-live="polite">
+        @if (note(); as n) {
+          <div class="fd-note warn">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <span>{{
+              'STUDENTS.REGISTER_DIALOG.NOTE.' + n
+                | translate: { section: sectionName(last()?.section) }
+            }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="fd-note info">
+        <mat-icon aria-hidden="true">visibility</mat-icon>
+        <span>{{
+          'STUDENTS.REGISTER_DIALOG.NOTE.RESULT'
+            | translate: { term: ('STUDENTS.REGISTER_DIALOG.TERM' | translate: termParams(term())) }
+        }}</span>
+      </div>
+
+    </div>
+
+    <footer class="fd-foot">
+
+      <span class="fd-foot-note"></span>
+
+      <button mat-stroked-button type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">
+        {{ 'STUDENTS.REGISTER_DIALOG.CANCEL' | translate }}
+      </button>
+
+      <button
+        mat-flat-button
+        type="submit"
+        class="fd-submit"
+        [class.is-busy]="isSubmitting()"
+        [attr.aria-disabled]="isSubmitting() ? 'true' : null"
+      >
+        <mat-icon aria-hidden="true" [class.fd-hidden]="isSubmitting()">person_add</mat-icon>
+
+        @if (isSubmitting()) {
+          <mat-spinner class="fd-submit-spinner" diameter="18" aria-hidden="true" />
+        }
+
+        {{ (isSubmitting() ? 'STUDENTS.REGISTER_DIALOG.SAVING' : 'STUDENTS.REGISTER_DIALOG.SAVE') | translate }}
+      </button>
+
+    </footer>
+
+  </form>
+
+}

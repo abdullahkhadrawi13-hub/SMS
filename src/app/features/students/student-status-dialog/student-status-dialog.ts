@@ -11,6 +11,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AcademicTerm } from '../../../core/models/academic-term';
 import { ApiResponse } from '../../../core/models/api-response';
 import { Student, StudentStatus } from '../../../core/models/student';
 import { StudentAcademicRecord } from '../../../core/models/student-academic-record';
@@ -21,6 +22,8 @@ import { StudentAcademicRecordsService } from '../../../core/services/student-ac
 import { StateCard } from '../../../shared/components/state-card/state-card';
 import { ActionResult } from '../../../shared/services/action-result';
 import { getFullName } from '../../../shared/utils/person-name';
+
+import { StudentTermRegistration } from '../student-term-registration/student-term-registration';
 
 
 export interface StudentStatusDialogData {
@@ -34,7 +37,13 @@ export interface StudentStatusDialogResult {
 
 
 // Why the status cannot be changed now.
-type BlockedReason = 'NO_TERM' | 'NO_RECORD' | 'GRADES_CLOSED';
+type BlockedReason = 'NO_TERM' | 'NO_RECORD_GRADES_CLOSED' | 'GRADES_CLOSED';
+
+// A student with no record in the current term: what the registration needs.
+interface Registration {
+  term: AcademicTerm;
+  records: StudentAcademicRecord[];
+}
 
 
 // No "Graduated": only the rollover graduates a student.
@@ -67,8 +76,11 @@ const OPTIONS = [
 //   GET /api/academicterms/current
 //   PUT /api/studentacademicrecords/{recordId}   (the same class and section)
 //
-// No current term, no record in it, or its grades are closed: the reason
-// is shown instead of the options.
+// No record in the current term (withdrawn before the last rollover, for
+// example): the registration form is shown instead of the options
+// (student-term-registration), under its own title.
+//
+// No current term, or its grades are closed: the reason is shown instead.
 @Component({
   selector: 'app-student-status-dialog',
   imports: [
@@ -77,7 +89,8 @@ const OPTIONS = [
     MatIconModule,
     MatProgressSpinnerModule,
     TranslatePipe,
-    StateCard
+    StateCard,
+    StudentTermRegistration
   ],
   templateUrl: './student-status-dialog.html',
   styleUrl: './student-status-dialog.css',
@@ -109,6 +122,15 @@ export class StudentStatusDialog {
   readonly errorRetryable = signal(true);
   readonly blocked = signal<BlockedReason | null>(null);
   readonly isSubmitting = signal(false);
+
+  // Set when the student has no record in the current term.
+  readonly registration = signal<Registration | null>(null);
+
+  readonly titleKey = computed(() =>
+    this.registration() || this.blocked() === 'NO_RECORD_GRADES_CLOSED'
+      ? 'STUDENTS.REGISTER_DIALOG.TITLE'
+      : 'STUDENTS.STATUS_DIALOG.TITLE'
+  );
 
   // The student's record in the current term.
   readonly record = signal<StudentAcademicRecord | null>(null);
@@ -172,10 +194,10 @@ export class StudentStatusDialog {
 
           if (!currentTerm) {
             this.blocked.set('NO_TERM');
-          } else if (!record) {
-            this.blocked.set('NO_RECORD');
           } else if (currentTerm.areGradesClosed) {
-            this.blocked.set('GRADES_CLOSED');
+            this.blocked.set(record ? 'GRADES_CLOSED' : 'NO_RECORD_GRADES_CLOSED');
+          } else if (!record) {
+            this.registration.set({ term: currentTerm, records: records.data ?? [] });
           } else {
             this.record.set(record);
             this.selected.set(record.studentStatus);
@@ -202,10 +224,7 @@ export class StudentStatusDialog {
       return;
     }
 
-    this.isSubmitting.set(true);
-
-    // No closing by Escape or a click outside while the request runs.
-    this.dialogRef.disableClose = true;
+    this.setSubmitting(true);
 
     this.recordsService
       .updateRecord(record.studentAcademicRecordId, {
@@ -217,7 +236,7 @@ export class StudentStatusDialog {
       .subscribe({
         next: response => {
 
-          this.stopSubmitting();
+          this.setSubmitting(false);
 
           if (!response.success) {
             this.actionResult.show('error', this.apiMessageService.getMessage(response));
@@ -231,10 +250,17 @@ export class StudentStatusDialog {
         error: (error: HttpErrorResponse) => {
           console.error('Failed to change the student status:', error);
 
-          this.stopSubmitting();
+          this.setSubmitting(false);
           this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
         }
       });
+  }
+
+
+  // The registration form saved the student in the current term.
+  onRegistered(message: string): void {
+    this.dialogRef.close({ changed: true });
+    this.actionResult.show('success', message);
   }
 
 
@@ -243,8 +269,9 @@ export class StudentStatusDialog {
   }
 
 
-  private stopSubmitting(): void {
-    this.isSubmitting.set(false);
-    this.dialogRef.disableClose = false;
+  // No closing by Escape or a click outside while the request runs.
+  setSubmitting(isSubmitting: boolean): void {
+    this.isSubmitting.set(isSubmitting);
+    this.dialogRef.disableClose = isSubmitting;
   }
 }

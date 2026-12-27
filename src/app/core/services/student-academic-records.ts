@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 import { ApiResponse } from '../models/api-response';
 import {
+  CreateStudentAcademicRecordRequest,
   StudentAcademicRecord,
   UpdateStudentAcademicRecordRequest
 } from '../models/student-academic-record';
@@ -30,6 +31,20 @@ export class StudentAcademicRecordsService {
 
     return this.http.get<ApiResponse<StudentAcademicRecord[]>>(
       `${this.apiUrl}/student/${studentId}`
+    );
+  }
+
+
+  // POST /api/studentacademicrecords
+  // Registers the student in a term they have no record in.
+  // 400 when the term's grades are closed.
+  createRecord(
+    request: CreateStudentAcademicRecordRequest
+  ): Observable<ApiResponse<StudentAcademicRecord>> {
+
+    return this.http.post<ApiResponse<StudentAcademicRecord>>(
+      this.apiUrl,
+      request
     );
   }
 
