@@ -2413,6 +2413,11 @@
       "DEACTIVATE": "Deactivate"
     },
     "LOADING": "Loading accounts...",
+    "DEACTIVATE_CONFIRM": {
+      "TITLE": "Deactivate {{name}}'s account?",
+      "MESSAGE": "This account will be signed out at once, and nobody can sign in with it until you activate it again.",
+      "CONFIRM": "Deactivate account"
+    },
     "FORM": {
       "ADD_TITLE": "Add account",
       "ADD_SUBTITLE": "A new account for an admin or an assistant principal.",

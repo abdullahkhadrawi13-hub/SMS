@@ -18,8 +18,11 @@
 
    Used by the attendance page, the subjects page and the student page.
    They set [disablePagination]="true": no arrows on a narrow screen,
-   the tabs scroll sideways inside their line instead. */
-.mat-mdc-tab-link-container,
+   the tabs scroll sideways inside their line instead.
+
+   Material adds its tabs styles after this file, so the scroll rule names
+   the nav too (wins over Material's overflow: hidden on the container). */
+.mat-mdc-tab-nav-bar .mat-mdc-tab-link-container,
 .mat-mdc-tab-label-container {
   overflow-x: auto;
 

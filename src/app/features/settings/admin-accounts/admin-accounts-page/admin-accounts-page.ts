@@ -17,9 +17,14 @@ import { PHONE_QUERY } from '../../../../layouts/dashboard-layout/dashboard-layo
 import { UserAccount } from '../../../../core/models/user-account';
 import { UserRole } from '../../../../core/models/user-role';
 import { ApiMessageService } from '../../../../core/services/api-message';
+import { Language } from '../../../../core/services/language';
 import { Permissions } from '../../../../core/services/permissions';
 import { User } from '../../../../core/services/user';
 import { UserAccountsService } from '../../../../core/services/user-accounts';
+import {
+  ConfirmDialog,
+  ConfirmDialogData
+} from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import {
   ResetPasswordDialog,
@@ -29,7 +34,7 @@ import {
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { ActionResult } from '../../../../shared/services/action-result';
 import { formInUrl } from '../../../../shared/utils/form-in-url';
-import { getAvatarTone } from '../../../../shared/utils/person-name';
+import { getAvatarTone, getShortName } from '../../../../shared/utils/person-name';
 import { AdminAccountForm, AdminAccountFormResult } from '../admin-account-form/admin-account-form';
 import { AdminAccountsTable } from '../admin-accounts-table/admin-accounts-table';
 
@@ -62,6 +67,7 @@ export class AdminAccountsPage {
   private readonly actionResult = inject(ActionResult);
   private readonly permissions = inject(Permissions);
   private readonly user = inject(User);
+  private readonly language = inject(Language);
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -177,8 +183,42 @@ export class AdminAccountsPage {
   }
 
 
-  // PUT /api/users/{userId}/status. Deactivating signs the person out at once.
+  // Deactivating asks first: it signs the person out at once.
+  // Activating does not, it takes nothing from anybody.
   toggleStatus(account: UserAccount): void {
+
+    if (!account.isActive) {
+      this.updateStatus(account);
+      return;
+    }
+
+    const isArabic = this.language.currentDirection() === 'rtl';
+
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        maxWidth: '95vw',
+        direction: this.language.currentDirection(),
+        data: {
+          icon: 'person_off',
+          titleKey: 'ADMIN_ACCOUNTS.DEACTIVATE_CONFIRM.TITLE',
+          titleParams: { name: getShortName(account, isArabic) },
+          messageKey: 'ADMIN_ACCOUNTS.DEACTIVATE_CONFIRM.MESSAGE',
+          confirmKey: 'ADMIN_ACCOUNTS.DEACTIVATE_CONFIRM.CONFIRM',
+          tone: 'warn'
+        }
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.updateStatus(account);
+        }
+      });
+  }
+
+
+  // PUT /api/users/{userId}/status
+  private updateStatus(account: UserAccount): void {
 
     this.accountsService
       .updateUserStatus(account.userId, !account.isActive)
