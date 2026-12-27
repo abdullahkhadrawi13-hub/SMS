@@ -3,7 +3,7 @@
 <header class="fd-head">
 
   <div class="fd-head-text">
-    <h2 mat-dialog-title>{{ 'STUDENTS.STATUS_DIALOG.TITLE' | translate }}</h2>
+    <h2 mat-dialog-title>{{ titleKey() | translate }}</h2>
     <p class="fd-head-sub">{{ studentName() }}</p>
   </div>
 
@@ -107,6 +107,17 @@
 
   </form>
 
+} @else if (registration(); as r) {
+
+  <app-student-term-registration
+    [student]="student"
+    [term]="r.term"
+    [records]="r.records"
+    (submittingChange)="setSubmitting($event)"
+    (registered)="onRegistered($event)"
+    (cancelled)="close()"
+  />
+
 } @else {
 
   <div class="fd-body">
@@ -132,7 +143,7 @@
         type="empty"
         size="compact"
         [framed]="false"
-        [icon]="reason === 'GRADES_CLOSED' ? 'lock' : 'event_busy'"
+        [icon]="reason === 'NO_TERM' ? 'event_busy' : 'lock'"
         [title]="'STUDENTS.STATUS_DIALOG.BLOCKED.' + reason + '.TITLE' | translate"
         [message]="'STUDENTS.STATUS_DIALOG.BLOCKED.' + reason + '.MESSAGE' | translate"
       />

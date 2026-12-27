@@ -468,6 +468,24 @@
       "LOAD_FAILED": "Failed to load students. Please try again."
     },
 
+    "REGISTER_DIALOG": {
+      "TITLE": "Register in the current term",
+      "LOADING": "Loading classes and sections…",
+      "LAST": "Last registration",
+      "CLASS_SECTION": "{{class}} · Section {{section}}",
+      "TERM": "{{term}}, {{year}}",
+      "NOTE": {
+        "NEW_YEAR": "The last registration was in an earlier year. Choose the class for this year.",
+        "CLASS_OFF": "The previous class is inactive. Choose another class.",
+        "SECTION_OFF": "The previous section ({{section}}) is inactive. Choose another section.",
+        "RESULT": "Registered as regular in {{term}}, and shown on the attendance sheet."
+      },
+      "SECTIONS_FAILED": "The sections could not be loaded. Choose the class again.",
+      "CANCEL": "Cancel",
+      "SAVE": "Register student",
+      "SAVING": "Registering…"
+    },
+
     "STATUS_DIALOG": {
       "TITLE": "Change student status",
       "CLOSE": "Close",
@@ -489,9 +507,9 @@
           "TITLE": "There is no current term",
           "MESSAGE": "Set the current term in Settings, then change the student's status."
         },
-        "NO_RECORD": {
-          "TITLE": "The student has no place in the current term",
-          "MESSAGE": "Edit the student and choose a class and section first."
+        "NO_RECORD_GRADES_CLOSED": {
+          "TITLE": "The current term's grades are closed",
+          "MESSAGE": "The student is not registered in the current term, and cannot be until the term's grades are opened in Settings."
         },
         "GRADES_CLOSED": {
           "TITLE": "The current term's grades are closed",

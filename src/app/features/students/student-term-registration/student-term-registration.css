@@ -1,0 +1,58 @@
+/* Only the last registration and the two fields side by side: the dialog,
+   its notes and the fields are shared (styles/dialogs.css, fields.css).
+   Colours and sizes from src/tokens.css only. */
+
+/* Takes the place of the dialog's own form: the body scrolls, the footer
+   stays (styles/dialogs.css) */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.last {
+  margin-block-start: var(--sp-3);
+  padding: var(--sp-3);
+
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--raised);
+}
+
+.last p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+
+  color: var(--muted);
+  font-size: var(--fs-13);
+  line-height: 1.6;
+}
+
+.last strong {
+  display: block;
+
+  color: var(--text);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.fields {
+  margin-block-start: var(--sp-4);
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 719.98px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
