@@ -360,7 +360,9 @@ html {
   display: none;
 }
 
-.fd-submit-spinner {
+/* .fd-submit in the selector: Material's own display: block on the spinner
+   would win without it, and put the circle above the word */
+.fd-submit .fd-submit-spinner {
   --mat-progress-spinner-active-indicator-color: var(--on-primary);
 
   display: inline-block;
