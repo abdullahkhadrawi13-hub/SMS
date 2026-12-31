@@ -1,0 +1,174 @@
+@if (!isOpen()) {
+
+  <button
+    #openButton
+    type="button"
+    class="open-button"
+    [title]="'AI_ASSISTANT.TITLE' | translate"
+    [attr.aria-label]="'AI_ASSISTANT.TITLE' | translate"
+    (click)="open()">
+    <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+  </button>
+
+} @else {
+
+  <!-- Not a modal: the page behind can still be used -->
+  <section
+    class="panel"
+    role="dialog"
+    aria-labelledby="ai-assistant-title"
+    (keydown.escape)="close()">
+
+    <header class="head">
+      <mat-icon class="head-icon" aria-hidden="true">auto_awesome</mat-icon>
+      <h2 class="title" id="ai-assistant-title">{{ 'AI_ASSISTANT.TITLE' | translate }}</h2>
+
+      @if (chat().length) {
+        <button
+          mat-icon-button
+          type="button"
+          [disabled]="isLoading() || isSaving()"
+          [title]="'AI_ASSISTANT.NEW_CHAT' | translate"
+          [attr.aria-label]="'AI_ASSISTANT.NEW_CHAT' | translate"
+          (click)="startNewChat()">
+          <mat-icon aria-hidden="true">edit_square</mat-icon>
+        </button>
+      }
+
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="'AI_ASSISTANT.CLOSE' | translate"
+        (click)="close()">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <!-- dir="auto": a message follows its own language, not the page's -->
+    <div #messagesArea class="messages" role="log" tabindex="0"
+      [attr.aria-label]="'AI_ASSISTANT.TITLE' | translate">
+
+      @if (!chat().length) {
+        <p class="intro">{{ 'AI_ASSISTANT.INTRO' | translate }}</p>
+
+        <div class="suggestions">
+          @for (key of suggestions(); track key) {
+            <button mat-stroked-button type="button" (click)="askSuggestion(key)">
+              {{ 'AI_ASSISTANT.ASK.' + key | translate }}
+            </button>
+          }
+        </div>
+      }
+
+      @for (message of chat(); track $index; let isLastMessage = $last) {
+        @if (message.isUser) {
+          <p class="question" dir="auto">{{ message.text }}</p>
+        } @else {
+          <div class="answer">
+            @for (block of message.blocks; track $index) {
+              @switch (block.kind) {
+                @case ('text') {
+                  <p dir="auto">
+                    <ng-container [ngTemplateOutlet]="spans" [ngTemplateOutletContext]="{ $implicit: block.spans }" />
+                  </p>
+                }
+                @case ('list') {
+                  <ul dir="auto">
+                    @for (item of block.items; track $index) {
+                      <li>
+                        <ng-container [ngTemplateOutlet]="spans" [ngTemplateOutletContext]="{ $implicit: item }" />
+                      </li>
+                    }
+                  </ul>
+                }
+                @case ('table') {
+                  <div class="table-scroll" dir="auto" tabindex="0" role="region"
+                    [attr.aria-label]="'AI_ASSISTANT.TABLE' | translate">
+                    <table>
+                      <thead>
+                        <tr>
+                          @for (cell of block.head; track $index) {
+                            <th scope="col">
+                              <ng-container [ngTemplateOutlet]="spans" [ngTemplateOutletContext]="{ $implicit: cell }" />
+                            </th>
+                          }
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of block.rows; track $index) {
+                          <tr>
+                            @for (cell of row; track $index) {
+                              <td>
+                                <ng-container [ngTemplateOutlet]="spans" [ngTemplateOutletContext]="{ $implicit: cell }" />
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              }
+            }
+
+            <!-- Only the last answer's draft can be saved -->
+            @for (draft of message.drafts; track $index) {
+              <app-attendance-draft-card
+                [draft]="draft"
+                [canSave]="isLastMessage"
+                (save)="saveDraft(draft)" />
+            }
+          </div>
+        }
+      }
+
+      @if (isLoading()) {
+        <p class="loading">
+          <mat-spinner diameter="18" aria-hidden="true"></mat-spinner>
+          {{ 'AI_ASSISTANT.LOADING' | translate }}
+        </p>
+      }
+
+      @if (hasFailed()) {
+        <p class="field-error">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          {{ 'AI_ASSISTANT.FAILED' | translate }}
+        </p>
+      }
+
+    </div>
+
+    <form class="ask" (submit)="send($event)">
+      <div class="field-box">
+        <input
+          #questionInput
+          type="text"
+          dir="auto"
+          maxlength="500"
+          autocomplete="off"
+          [placeholder]="'AI_ASSISTANT.PLACEHOLDER' | translate"
+          [attr.aria-label]="'AI_ASSISTANT.PLACEHOLDER' | translate"
+          [value]="draft()"
+          (input)="draft.set(questionInput.value)" />
+      </div>
+
+      <!-- A direction arrow: points the other way in Arabic (.flip) -->
+      <button
+        mat-icon-button
+        type="submit"
+        class="send"
+        [disabled]="isLoading() || !draft().trim()"
+        [attr.aria-label]="'AI_ASSISTANT.SEND' | translate">
+        <mat-icon class="flip" aria-hidden="true">send</mat-icon>
+      </button>
+    </form>
+
+  </section>
+
+}
+
+<ng-template #spans let-spans>
+  @for (span of spans; track $index) {
+    @if (span.bold) {<strong>{{ span.text }}</strong>} @else {{{ span.text }}}
+  }
+</ng-template>

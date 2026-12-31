@@ -3110,6 +3110,33 @@
       "ALL_DONE": "All the inputs are ready to generate.",
       "TO_GENERATE": "Go to generate"
     },
+    "SUGGEST": {
+      "WEEKS_QUESTION": "How many lessons does each class have a week?",
+      "WEEKS_HINT": "From {{min}} to {{max}}. The days don't have to be equal: 32 becomes 7, 7, 6, 6 and 6.",
+      "PREPARE": "Prepare the suggestion",
+      "CANCEL": "Cancel",
+      "CHANGE_WEEKS": "Change the weekly lessons",
+      "DAYS": "Each day",
+      "HINT_REPLACE": "Your setup is complete. You can still ask for a new one: it replaces the school days and weekly periods of every class, and you check it first.",
+      "UNEQUAL": "Subjects whose periods differ between sections of the same class, to avoid overloading a teacher: {{count}}",
+      "TITLE": "Let the AI assistant suggest the setup",
+      "HINT": "It suggests the school days and each subject's weekly periods, without giving any teacher too many. You check it before anything is saved.",
+      "START": "Suggest a setup",
+      "LOADING": "Preparing a suggestion...",
+      "TABLE": "Suggested weekly periods",
+      "CLASS": "Class",
+      "WEEK": "Total",
+      "BUSIEST": "Busiest teacher: {{name}}, {{periods}} of {{available}} periods a week",
+      "OVERLOADED": "Teachers who still have too many periods: {{count}}. Give some of their subjects to another teacher.",
+      "KEPT": "Classes you already completed, left as they are: {{count}}",
+      "SKIPPED": "Classes left out because a section has no teachers yet: {{count}}",
+      "NOTE": "Approving saves this setup and starts generating timetables. Nobody sees a timetable until you publish it.",
+      "APPLY": "Approve and apply",
+      "APPLYING": "Saving...",
+      "AGAIN": "Suggest another",
+      "DISCARD": "Discard"
+    },
+
     "GENERATE": {
       "CHECKING": "Checking the inputs…",
       "READY": "The inputs are ready",
@@ -3516,6 +3543,35 @@
       "NAME_SECTION": "{{name}}, {{section}}",
       "PRINCIPAL": "Principal",
       "SIGNATURE": "Signature"
+    }
+  },
+
+  "AI_ASSISTANT": {
+    "TITLE": "AI assistant",
+    "INTRO": "Ask about students, attendance or grades. The assistant sees only what your account can see. It can make mistakes, so check anything important.",
+    "PLACEHOLDER": "Write your question",
+    "SEND": "Send",
+    "NEW_CHAT": "New chat",
+    "CLOSE": "Close",
+    "LOADING": "Looking it up...",
+    "TABLE": "Table",
+    "FAILED": "The assistant is not available right now. Try again in a moment.",
+    "ASK": {
+      "SUMMARY": "Give me today's summary",
+      "ABSENT_TODAY": "How many are absent today, by class?",
+      "MY_LESSONS": "What lessons do I have tomorrow?",
+      "MY_STATUS": "How am I doing this term?",
+      "CHILDREN_STATUS": "How are my children doing?",
+      "CHILDREN_LESSONS": "What lessons do my children have tomorrow?"
+    },
+    "ATTENDANCE": {
+      "TITLE": "Attendance to check and save",
+      "PRESENT": "Present: {{count}}",
+      "ABSENT": "Absent: {{count}}",
+      "SAVE": "Save attendance",
+      "SAVING": "Saving...",
+      "SAVED": "Attendance saved",
+      "OLD": "Not saved. Ask again to save it."
     }
   }
 }

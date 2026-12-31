@@ -1,0 +1,136 @@
+<section class="suggestion" aria-labelledby="setup-suggestion-title">
+
+  <div class="head">
+    <mat-icon class="head-icon" aria-hidden="true">auto_awesome</mat-icon>
+
+    <div class="head-text">
+      <h3 id="setup-suggestion-title">{{ 'TIMETABLE.SUGGEST.TITLE' | translate }}</h3>
+      <p>{{ table()?.reason ?? ((replace() ? 'TIMETABLE.SUGGEST.HINT_REPLACE' : 'TIMETABLE.SUGGEST.HINT') | translate) }}</p>
+    </div>
+
+    @if (!table() && !isAsking()) {
+      <button mat-flat-button type="button" (click)="ask()">
+        {{ 'TIMETABLE.SUGGEST.START' | translate }}
+      </button>
+    }
+  </div>
+
+  <!-- First question: how many lessons each class has a week -->
+  @if (isAsking()) {
+    <form class="weeks" novalidate (submit)="suggest($event)">
+
+      <fieldset [disabled]="isLoading()">
+        <legend>{{ 'TIMETABLE.SUGGEST.WEEKS_QUESTION' | translate }}</legend>
+        <p class="weeks-hint" id="setup-weeks-hint">{{ 'TIMETABLE.SUGGEST.WEEKS_HINT' | translate: weekLimits() }}</p>
+
+        <div class="weeks-grid">
+          @for (field of weekFields(); track field.classId) {
+            <div class="field">
+              <label class="field-label" [for]="'setup-week-' + field.classId">{{ field.name }}</label>
+              <div class="field-box" [class.is-invalid]="!field.isValid">
+                <input
+                  #weekInput
+                  type="number"
+                  inputmode="numeric"
+                  [id]="'setup-week-' + field.classId"
+                  [min]="weekLimits().min"
+                  [max]="weekLimits().max"
+                  [value]="field.value"
+                  [attr.aria-invalid]="!field.isValid"
+                  aria-describedby="setup-weeks-hint"
+                  (input)="setWeek(field.classId, weekInput.valueAsNumber)" />
+              </div>
+            </div>
+          }
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="isLoading() || !areWeeksValid()">
+          {{ (isLoading() ? 'TIMETABLE.SUGGEST.LOADING' : 'TIMETABLE.SUGGEST.PREPARE') | translate }}
+        </button>
+        <button mat-button type="button" [disabled]="isLoading()" (click)="discard()">
+          {{ 'TIMETABLE.SUGGEST.CANCEL' | translate }}
+        </button>
+      </div>
+
+    </form>
+  }
+
+  @if (errorMessage()) {
+    <p class="field-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      {{ errorMessage() }}
+    </p>
+  }
+
+  @if (table(); as table) {
+
+    <!-- Scrolls sideways on a narrow screen -->
+    <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="'TIMETABLE.SUGGEST.TABLE' | translate">
+      <table>
+        <caption>{{ 'TIMETABLE.SUGGEST.TABLE' | translate }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'TIMETABLE.SUGGEST.CLASS' | translate }}</th>
+            @for (subject of table.subjects; track subject.id) {
+              <th scope="col">{{ subject.name }}</th>
+            }
+            <th scope="col">{{ 'TIMETABLE.SUGGEST.WEEK' | translate }}</th>
+            <th scope="col">{{ 'TIMETABLE.SUGGEST.DAYS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.rows; track row.classId) {
+            <tr>
+              <th scope="row">{{ row.name }}</th>
+              @for (subject of table.subjects; track subject.id) {
+                <td><bdi>{{ row.cells.get(subject.id) }}</bdi></td>
+              }
+              <td class="week">{{ row.week }}</td>
+              <td>{{ row.days }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="notes">
+      <li>{{ 'TIMETABLE.SUGGEST.BUSIEST' | translate: table.busiest }}</li>
+      @if (suggestion()!.unequalSubjects; as count) {
+        <li class="is-bad">{{ 'TIMETABLE.SUGGEST.UNEQUAL' | translate: { count } }}</li>
+      }
+      @if (suggestion()!.overloadedTeachers; as count) {
+        <li class="is-bad">{{ 'TIMETABLE.SUGGEST.OVERLOADED' | translate: { count } }}</li>
+      }
+      @if (suggestion()!.keptClasses; as count) {
+        <li>{{ 'TIMETABLE.SUGGEST.KEPT' | translate: { count } }}</li>
+      }
+      @if (suggestion()!.skippedClasses; as count) {
+        <li class="is-bad">{{ 'TIMETABLE.SUGGEST.SKIPPED' | translate: { count } }}</li>
+      }
+      <li>{{ 'TIMETABLE.SUGGEST.NOTE' | translate }}</li>
+    </ul>
+
+    <div class="actions">
+      <button mat-flat-button type="button" [disabled]="isApplying() || isLoading()" (click)="apply()">
+        <mat-icon aria-hidden="true">check</mat-icon>
+        {{ (isApplying() ? 'TIMETABLE.SUGGEST.APPLYING' : 'TIMETABLE.SUGGEST.APPLY') | translate }}
+      </button>
+
+      <button mat-stroked-button type="button" [disabled]="isApplying() || isLoading()" (click)="suggest()">
+        {{ (isLoading() ? 'TIMETABLE.SUGGEST.LOADING' : 'TIMETABLE.SUGGEST.AGAIN') | translate }}
+      </button>
+
+      <button mat-stroked-button type="button" [disabled]="isApplying() || isLoading()" (click)="ask()">
+        {{ 'TIMETABLE.SUGGEST.CHANGE_WEEKS' | translate }}
+      </button>
+
+      <button mat-button type="button" [disabled]="isApplying()" (click)="discard()">
+        {{ 'TIMETABLE.SUGGEST.DISCARD' | translate }}
+      </button>
+    </div>
+
+  }
+
+</section>

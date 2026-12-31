@@ -1,0 +1,148 @@
+.suggestion {
+  padding: var(--sp-4);
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--raised);
+
+  font-size: var(--fs-14);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.head-icon {
+  flex: none;
+
+  color: var(--mark);
+}
+
+.head-text {
+  flex: 1 1 260px;
+}
+
+.head-text h3,
+.head-text p {
+  margin: 0;
+}
+
+.head-text h3 {
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.head-text p {
+  color: var(--muted);
+}
+
+.weeks {
+  margin-block-start: var(--sp-4);
+}
+
+.weeks fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+}
+
+.weeks legend {
+  padding: 0;
+
+  font-weight: 700;
+}
+
+.weeks-hint {
+  margin: 0;
+
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.weeks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--sp-3);
+
+  margin-block-start: var(--sp-3);
+}
+
+.table-scroll {
+  overflow-x: auto;
+
+  margin-block-start: var(--sp-4);
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+
+caption {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+th,
+td {
+  padding: var(--sp-2) var(--sp-3);
+
+  border-block-end: 1px solid var(--rule);
+
+  text-align: center;
+}
+
+th:first-child {
+  text-align: start;
+}
+
+thead th {
+  background: var(--raised);
+  color: var(--muted);
+
+  font-weight: 600;
+}
+
+tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.week {
+  font-weight: 700;
+}
+
+.notes {
+  margin: var(--sp-3) 0 0;
+  padding-inline-start: 20px;
+
+  color: var(--muted);
+}
+
+.notes .is-bad {
+  color: var(--bad-ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+
+  margin-block-start: var(--sp-4);
+}

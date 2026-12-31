@@ -12,6 +12,13 @@
   margin-block-start: var(--sp-4);
 }
 
+/* Above the check, or above the drafts */
+.suggestion {
+  display: block;
+
+  margin-block-end: var(--sp-4);
+}
+
 /* Nothing above it */
 .block:first-child {
   margin-block-start: 0;

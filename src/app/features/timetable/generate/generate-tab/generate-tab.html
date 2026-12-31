@@ -1,3 +1,14 @@
+<!-- ===== The setup the AI assistant suggests (Admin) ===== -->
+@if (showsSuggestion()) {
+  <app-setup-suggestion
+    class="suggestion"
+    [inputs]="inputs()"
+    [replace]="store.readiness()!.isReady"
+    (applied)="generateSuggested()"
+  />
+}
+
+
 <!-- ===== The check of the inputs, and generating =====
      With drafts and nothing to fix, it is only a line in their bar. -->
 @if (showsCheck()) {
