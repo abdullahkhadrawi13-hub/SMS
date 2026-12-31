@@ -39,6 +39,29 @@
   color: var(--muted);
 }
 
+/* The setup is there already: a new one is only an offer, in one line */
+.suggestion.is-line {
+  padding: var(--sp-1) var(--sp-3);
+  padding-inline-start: var(--sp-4);
+}
+
+.is-line .head {
+  flex-wrap: nowrap;
+}
+
+.is-line .head-text {
+  flex-basis: 0;
+}
+
+.is-line .head-text h3 {
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.is-line .head-text p {
+  display: none;
+}
+
 .weeks {
   margin-block-start: var(--sp-4);
 }

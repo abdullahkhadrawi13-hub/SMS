@@ -144,6 +144,8 @@
 }
 
 .section-name {
+  white-space: nowrap;
+
   color: var(--text);
 
   font-size: var(--fs-14);

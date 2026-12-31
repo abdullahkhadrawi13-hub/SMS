@@ -12,7 +12,7 @@
 .term-field {
   position: relative;
 
-  width: 310px;
+  width: 272px;
 }
 
 /* Over the space under the field, so the page does not move
@@ -25,8 +25,13 @@
   margin-block-start: 2px;
 }
 
+/* Beside the title: no line across the page */
 .timetable-tabs {
-  margin-block-end: var(--sp-6);
+  --mat-tab-divider-color: transparent;
+
+  flex: none;
+
+  margin-inline-end: var(--sp-4);
 }
 
 
@@ -38,7 +43,7 @@
 
   gap: var(--sp-2);
 
-  margin: 0 0 var(--sp-6);
+  margin: 0 0 var(--sp-4);
   padding: 0;
 
   list-style: none;
@@ -55,7 +60,7 @@
   gap: var(--sp-3);
 
   width: 100%;
-  min-height: 60px;
+  min-height: 52px;
   box-sizing: border-box;
   padding: var(--sp-2) var(--sp-3);
 
@@ -181,9 +186,8 @@
     width: 100%;
   }
 
-  .timetable-tabs,
-  .steps {
-    margin-block-end: var(--sp-4);
+  .timetable-tabs {
+    margin-inline-end: 0;
   }
 
   /* The four steps in one line: the number over the name */

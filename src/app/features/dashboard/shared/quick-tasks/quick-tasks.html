@@ -1,0 +1,29 @@
+<ul [attr.aria-label]="'DASHBOARD.TASKS.TITLE' | translate">
+  @for (task of tasks(); track task.id) {
+    <li>
+      @if (task.route) {
+        <a class="task" [class.is-main]="$first" [routerLink]="task.route">
+          <ng-container [ngTemplateOutlet]="content" [ngTemplateOutletContext]="{ $implicit: task }" />
+        </a>
+      } @else {
+        <button type="button" class="task" (click)="addStudent.emit()">
+          <ng-container [ngTemplateOutlet]="content" [ngTemplateOutletContext]="{ $implicit: task }" />
+        </button>
+      }
+    </li>
+  }
+</ul>
+
+<ng-template #content let-task>
+  <mat-icon aria-hidden="true">{{ task.icon }}</mat-icon>
+
+  <span class="text">
+    <strong>{{ texts() + '.' + task.id + '.TITLE' | translate }}</strong>
+
+    @if (task.id === 'ATTENDANCE' && progress(); as today) {
+      <small>{{ 'DASHBOARD.TASKS.PROGRESS' | translate: today }}</small>
+    } @else {
+      <small>{{ texts() + '.' + task.id + '.HINT' | translate }}</small>
+    }
+  </span>
+</ng-template>

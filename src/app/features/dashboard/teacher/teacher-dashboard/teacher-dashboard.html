@@ -1,28 +1,6 @@
-<app-page-header
-  [title]="'DASHBOARD.TITLE' | translate"
-  [subtitle]="(isOfficer() ? 'DASHBOARD.TEACHER.SUBTITLE_OFFICER' : 'DASHBOARD.TEACHER.SUBTITLE') | translate"
->
-  <!-- One primary button: attendance for the officer, grades for the others. -->
-  @if (isOfficer()) {
-    <a actions mat-stroked-button class="secondary-action" routerLink="/grades">
-      <mat-icon>edit_note</mat-icon>
-      {{ 'DASHBOARD.TEACHER.ENTER_GRADES' | translate }}
-    </a>
-  }
+<app-page-header [title]="'DASHBOARD.TITLE' | translate" [subtitle]="todayText()" />
 
-  @if (isOfficer()) {
-    <a actions mat-flat-button routerLink="/attendance">
-      <mat-icon>fact_check</mat-icon>
-      {{ 'DASHBOARD.RECORD_ATTENDANCE' | translate }}
-    </a>
-  } @else {
-    <a actions mat-flat-button routerLink="/grades">
-      <mat-icon>edit_note</mat-icon>
-      {{ 'DASHBOARD.TEACHER.ENTER_GRADES' | translate }}
-    </a>
-  }
-</app-page-header>
-
+<app-quick-tasks [progress]="progress()" />
 
 @if (loader.errorMessage()) {
 

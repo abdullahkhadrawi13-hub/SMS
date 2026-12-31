@@ -162,6 +162,20 @@
 }
 
 
+/* A small computer screen keeps its width for the page */
+@media (max-width: 1239.98px) {
+
+  .dashboard-layout {
+    --sidebar-w: 212px;
+  }
+
+  .content-area {
+    padding-inline: var(--sp-6);
+  }
+
+}
+
+
 /* ==============================
    Phone (under 720px)
    ============================== */

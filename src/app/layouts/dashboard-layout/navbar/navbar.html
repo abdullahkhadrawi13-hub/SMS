@@ -1,8 +1,8 @@
 <mat-toolbar class="navbar" [class.phone]="phone()">
 
   <!-- The logo and the system name are in the sidebar.
-       Everything here sits at the end of the bar, in this order:
-       current term → theme → language → user.
+       At the start: finding a student, from any page.
+       At the end, in this order: current term → theme → language → user.
        On the phone (under 720px) the bar is navy: the menu button at the
        start, then the theme icon, the language icon and the avatar at the end. -->
 
@@ -16,6 +16,18 @@
     </button>
   }
 
+  @if (canSearch() && !phone()) {
+    <form class="find" role="search" (submit)="findStudent($event, find)">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        #find
+        type="search"
+        autocomplete="off"
+        [placeholder]="'NAVBAR.FIND_STUDENT' | translate"
+        [attr.aria-label]="'NAVBAR.FIND_STUDENT' | translate" />
+    </form>
+  }
+
   <span class="spacer"></span>
 
   <!-- Created only for Admin and AssistantPrincipal:
@@ -25,7 +37,7 @@
     <app-current-term-badge />
   }
 
-  <app-theme-switcher [compact]="phone()" />
+  <app-theme-switcher />
 
   <app-language-switcher [compact]="phone()" />
 

@@ -2,14 +2,46 @@
 
   <app-page-header
     [title]="'TIMETABLE.HEADER.TITLE' | translate"
-    [subtitle]="(canManage() ? 'TIMETABLE.HEADER.SUBTITLE' : 'TIMETABLE.HEADER.SUBTITLE_READ_ONLY') | translate"
   >
+
+    <!-- Two views: what everybody sees now, and the steps that build it -->
+    <nav
+      actions
+      mat-tab-nav-bar
+      mat-stretch-tabs="false"
+      [disablePagination]="true"
+      class="timetable-tabs"
+      [tabPanel]="tabPanel"
+    >
+
+      <a mat-tab-link [active]="isActive('published')" (click)="selectTab('published')">
+        <span class="tab-label">
+          <mat-icon aria-hidden="true">event_available</mat-icon>
+
+          <span>{{ 'TIMETABLE.TABS.PUBLISHED' | translate }}</span>
+        </span>
+      </a>
+
+      <a mat-tab-link [active]="isSetup()" (click)="openSetup()">
+        <span class="tab-label">
+          <mat-icon aria-hidden="true">tune</mat-icon>
+
+          <span>{{ 'TIMETABLE.TABS.SETUP' | translate }}</span>
+
+          @if (hasChanges()) {
+            <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
+            <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
+          }
+        </span>
+      </a>
+
+    </nav>
 
     <!-- Term (the current one by default). Locked while there are
          unsaved changes: another term would drop them. -->
     <div actions class="field term-field">
 
-      <label class="field-label" for="timetable-term">
+      <label class="visually-hidden" for="timetable-term">
         {{ 'TIMETABLE.HEADER.TERM' | translate }}
       </label>
 
@@ -46,39 +78,6 @@
 
   </app-page-header>
 
-
-  <!-- Two views: what everybody sees now, and the steps that build it -->
-  <nav
-    mat-tab-nav-bar
-    mat-stretch-tabs="false"
-    [disablePagination]="true"
-    class="timetable-tabs"
-    [tabPanel]="tabPanel"
-  >
-
-    <a mat-tab-link [active]="isActive('published')" (click)="selectTab('published')">
-      <span class="tab-label">
-        <mat-icon aria-hidden="true">event_available</mat-icon>
-
-        <span>{{ 'TIMETABLE.TABS.PUBLISHED' | translate }}</span>
-      </span>
-    </a>
-
-    <a mat-tab-link [active]="isSetup()" (click)="openSetup()">
-      <span class="tab-label">
-        <mat-icon aria-hidden="true">tune</mat-icon>
-
-        <span>{{ 'TIMETABLE.TABS.SETUP' | translate }}</span>
-
-        @if (hasChanges()) {
-          <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
-          <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
-        }
-      </span>
-    </a>
-
-  </nav>
-
   <mat-tab-nav-panel #tabPanel>
 
     <!-- [hidden], not @if: read here, before the tabs under it have their inputs -->
@@ -109,8 +108,6 @@
                 <small>{{ 'TIMETABLE.STEPS.UNSAVED' | translate }}</small>
               } @else if (step.errors > 0) {
                 <small>{{ pluralKey('TIMETABLE.PROBLEMS', step.errors) | translate: { count: step.errors } }}</small>
-              } @else if (step.isDone) {
-                <small>{{ (step.tab === 'generate' ? 'TIMETABLE.STEPS.PUBLISHED' : 'TIMETABLE.STEPS.DONE') | translate }}</small>
               }
             </span>
           </button>

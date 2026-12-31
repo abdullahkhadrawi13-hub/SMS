@@ -83,7 +83,7 @@
     "GROUP_RESULTS": "Results and reports",
     "GROUP_SCHOOL": "School setup",
     "COMING_SOON": "Soon",
-    "DASHBOARD": "Dashboard",
+    "DASHBOARD": "Home",
     "MY_CLASSES": "My Classes",
     "STUDENTS": "Students",
     "TEACHERS": "Teachers",
@@ -109,7 +109,10 @@
     "USER_MENU": "User menu",
     "OPEN_MENU": "Open menu",
     "CURRENT_TERM": "Current term",
-    "THEME_DARK": "Dark mode"
+    "THEME_DARK": "Dark mode",
+    "TO_DARK": "Dark mode",
+    "TO_LIGHT": "Light mode",
+    "FIND_STUDENT": "Find a student by name or number"
   },
 
   "PROFILE_DIALOG": {
@@ -141,10 +144,55 @@
   },
 
   "DASHBOARD": {
-    "TITLE": "Dashboard",
-    "SUBTITLE": "Today's attendance, what needs your attention, and the current term.",
-    "ADD_STUDENT": "Add Student",
-    "RECORD_ATTENDANCE": "Record attendance",
+    "TITLE": "Home",
+    "TASKS": {
+      "TITLE": "What do you want to do?",
+      "PROGRESS": "{{done}} of {{total}} sections done today",
+      "STAFF": {
+        "ATTENDANCE": {
+          "TITLE": "Attendance",
+          "HINT": "Record or review it"
+        },
+        "GRADES": {
+          "TITLE": "Grades",
+          "HINT": "Open the sheet of a subject"
+        },
+        "TIMETABLE": {
+          "TITLE": "Timetable",
+          "HINT": "The lessons of the week"
+        },
+        "ADD_STUDENT": {
+          "TITLE": "Add a student",
+          "HINT": "A new account, class and section"
+        },
+        "STUDENTS": {
+          "TITLE": "Students",
+          "HINT": "Find one and open their page"
+        },
+        "MY_CLASSES": {
+          "TITLE": "My classes",
+          "HINT": "Your subjects and assessments"
+        }
+      },
+      "READ": {
+        "GRADES": {
+          "TITLE": "Grades",
+          "HINT": "Every subject and its total"
+        },
+        "ATTENDANCE": {
+          "TITLE": "Attendance",
+          "HINT": "Days present and absent"
+        },
+        "TIMETABLE": {
+          "TITLE": "Timetable",
+          "HINT": "The lessons of the week"
+        },
+        "HISTORY": {
+          "TITLE": "Academic history",
+          "HINT": "The marks of earlier terms"
+        }
+      }
+    },
     "LOADING": "Loading the dashboard...",
     "TERM_SUBTITLE": "{{term}} · {{year}}",
     "NO_TERM": "There is no current term.",
@@ -195,12 +243,6 @@
       "ABSENT_CAPTION": "In the sections that recorded",
       "RATE_LABEL": "Attendance rate",
       "RATE_CAPTION": "{{present}} present of {{recorded}} recorded",
-      "LEGEND": {
-        "COMPLETE": "Complete",
-        "PARTIAL": "Partial",
-        "NOT_STARTED": "Not started"
-      },
-      "MAP_ARIA": "Today's attendance in each section",
       "CELL": {
         "ABSENT": "{{count}} absent",
         "NONE_ABSENT": "None absent",
@@ -283,9 +325,6 @@
     },
 
     "TEACHER": {
-      "SUBTITLE": "Your grades this term, what needs your attention, and the current term.",
-      "SUBTITLE_OFFICER": "Today's attendance, your grades this term, and what needs your attention.",
-      "ENTER_GRADES": "Enter grades",
       "GRADES": {
         "TITLE": "My grades this term",
         "SECTIONS": {
@@ -2890,8 +2929,6 @@
   "TIMETABLE": {
     "HEADER": {
       "TITLE": "Timetable",
-      "SUBTITLE": "The timetable of every section and teacher, and the steps to build it.",
-      "SUBTITLE_READ_ONLY": "The current timetable and its inputs, view only.",
       "TERM": "Academic term",
       "CURRENT": "(Current)",
       "TERM_LOCKED": "Save or undo your changes to pick another term."
@@ -2907,8 +2944,6 @@
       "UNSAVED": "(unsaved changes)"
     },
     "STEPS": {
-      "PUBLISHED": "Published",
-      "DONE": "Ready",
       "UNSAVED": "Not saved"
     },
     "STATE": {

@@ -53,10 +53,25 @@ section {
 
 /* One timetable only: nothing to choose */
 .drafts label:only-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+
   border: 0;
 
   background: none;
   cursor: default;
+}
+
+.drafts label:only-child input {
+  display: none;
+}
+
+.drafts label:only-child .numbers {
+  display: flex;
+
+  gap: var(--sp-4);
 }
 
 .drafts label:has(input:focus-visible) {
@@ -281,6 +296,10 @@ small {
     flex-basis: 100%;
   }
 
+  .drafts:has(label:only-child) {
+    flex-basis: auto;
+  }
+
   .drafts label:last-child {
     border-inline-end: 0;
   }
@@ -293,6 +312,12 @@ small {
     padding: 10px var(--sp-4);
 
     border-block-start: 1px solid var(--rule);
+  }
+
+  .drafts:has(label:only-child) + .again {
+    flex: none;
+
+    border: 0;
   }
 
 }

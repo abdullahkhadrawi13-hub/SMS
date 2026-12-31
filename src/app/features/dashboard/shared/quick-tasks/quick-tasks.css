@@ -1,0 +1,158 @@
+/* ================================
+   Home · the tasks of the user, four large buttons
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  margin-block-end: var(--sp-6);
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: var(--sp-4);
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  gap: var(--sp-4);
+
+  width: 100%;
+  height: 100%;
+  min-height: 136px;
+  box-sizing: border-box;
+  padding: 20px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: 400 var(--fs-14) / 1.5 var(--font);
+  text-align: start;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition: border-color var(--dur), background-color var(--dur);
+}
+
+.task:hover {
+  border-color: var(--accent);
+
+  background: var(--accent-soft);
+}
+
+.task mat-icon {
+  width: 32px;
+  height: 32px;
+
+  color: var(--mark);
+
+  font-size: 32px;
+}
+
+strong,
+small {
+  display: block;
+}
+
+strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+small {
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+/* The main task: the navy of the sidebar, in both themes */
+.task.is-main {
+  border-color: transparent;
+
+  background: var(--nav-hover);
+  color: var(--side-ink);
+}
+
+.task.is-main:hover {
+  border-color: var(--gold-light);
+}
+
+.task.is-main mat-icon {
+  color: var(--gold-light);
+}
+
+.task.is-main small {
+  color: var(--nav-ink);
+}
+
+
+/* Beside the sidebar on a small computer screen: two lines of two */
+@media (max-width: 1199.98px) {
+
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .task {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+
+    min-height: 88px;
+  }
+
+}
+
+@media (max-width: 719.98px) {
+
+  :host {
+    margin-block-end: var(--sp-4);
+  }
+
+  ul {
+    gap: var(--sp-2);
+  }
+
+  .task {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: var(--sp-2);
+
+    padding: var(--sp-3);
+  }
+
+  .task mat-icon {
+    width: 26px;
+    height: 26px;
+
+    font-size: 26px;
+  }
+
+  strong {
+    font-size: var(--fs-16);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .task {
+    transition: none;
+  }
+
+}

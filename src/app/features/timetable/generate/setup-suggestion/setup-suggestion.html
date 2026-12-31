@@ -1,4 +1,4 @@
-<section class="suggestion" aria-labelledby="setup-suggestion-title">
+<section class="suggestion" [class.is-line]="replace() && !isAsking() && !table()" aria-labelledby="setup-suggestion-title">
 
   <div class="head">
     <mat-icon class="head-icon" aria-hidden="true">auto_awesome</mat-icon>
@@ -9,9 +9,11 @@
     </div>
 
     @if (!table() && !isAsking()) {
-      <button mat-flat-button type="button" (click)="ask()">
-        {{ 'TIMETABLE.SUGGEST.START' | translate }}
-      </button>
+      @if (replace()) {
+        <button mat-button type="button" (click)="ask()">{{ 'TIMETABLE.SUGGEST.START' | translate }}</button>
+      } @else {
+        <button mat-flat-button type="button" (click)="ask()">{{ 'TIMETABLE.SUGGEST.START' | translate }}</button>
+      }
     }
   </div>
 

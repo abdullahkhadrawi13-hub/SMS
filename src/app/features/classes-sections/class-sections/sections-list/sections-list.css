@@ -18,7 +18,7 @@
 /* A plain table (not mat-table): four columns, so it needs less width
    than the people tables (960px). */
 .data-card .data-table table.sections-table {
-  min-width: 820px;
+  min-width: 680px;
 
   border-collapse: collapse;
 }
@@ -140,6 +140,19 @@
 
 .section-links a:hover {
   background: var(--accent-soft);
+}
+
+/* The number is enough */
+@media (max-width: 1239.98px) {
+
+  .bar {
+    display: none;
+  }
+
+  .sections-table th.col-students {
+    width: 90px;
+  }
+
 }
 
 @media (max-width: 719.98px) {

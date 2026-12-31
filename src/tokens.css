@@ -14,7 +14,7 @@
   --fs-20: 20px; --fs-24: 24px; --fs-28: 28px; --fs-36: 36px;
 
   /* size */
-  --r-card: 10px; --r-control: 8px; --r-pill: 6px;
+  --r-card: 14px; --r-control: 10px; --r-pill: 6px;
   --r-sheet: 20px; /* the form's sheet over the navy (sign-in on the phone) */
   --h-control: 40px; --h-touch: 44px; --row: 52px;
   --sidebar-w: 236px; --topbar-h: 56px;
@@ -38,7 +38,7 @@
   /* sidebar */
   --side-bg: #15213b; --side-ink: #ffffff; --side-muted: #a9b4cc;
   --nav-ink: #c9d1e2; --nav-icon: #98a5c0; --nav-hover: #1e2d4d;
-  --nav-active-bg: #263a63; --nav-active-ink: #ffffff; --nav-active-icon: #e0b961;
+  --nav-active-bg: #ffffff; --nav-active-ink: #15213b; --nav-active-icon: #c79a3c;
   --nav-group: #93a0bb; --nav-soon-ink: #8f9bb6; --soon-line: #33466e;
   --side-line: #2b3c62; /* a rule on the navy (the login panel's facts) */
 
@@ -136,14 +136,6 @@
      icon as Material Symbols — added 26 Nov 2026 */
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z'/%3E%3C/svg%3E");
 
-  /* theme switch in the navbar (shared theme-switcher): a sky with a sun
-     and two clouds in the light theme, a navy night with a moon and stars
-     in the dark. Flat colours only — added 25 Nov 2026 */
-  --tt-day: #cfe4f2;    --tt-day-line: #b3d2e8;
-  --tt-sun: #f7c948;    --tt-cloud: #ffffff;
-  --tt-night: #15213b;  --tt-night-line: #33466e;
-  --tt-night-line-on-navy: #4a5f8c;   /* the same switch on the navy phone navbar */
-  --tt-moon: #efe6cf;   --tt-crater: #d6c9a6;   --tt-star: #c9d1e2;
 
   /* the printed report: black on white, also from the dark theme
      (not repeated in the dark theme), in the naskh letters of school
@@ -154,7 +146,6 @@
 
   /* motion */
   --dur: 150ms;
-  --dur-switch: 350ms;   /* the theme switch: sun ↔ moon */
 
   /* View Transitions (styles.css, core/services/view-transitions.ts)
      — agreed 6 and 27 Nov 2026 */
@@ -270,6 +261,4 @@
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath fill='%238b93a1' d='M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E");
   --select-arrow-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath fill='%239ec2f2' d='M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E");
 
-  /* the theme switch's night pill on the night-navy phone navbar */
-  --tt-night-line-on-navy: #3a4c72;
 }

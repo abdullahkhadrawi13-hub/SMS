@@ -287,6 +287,22 @@ tr:has(.copy-button:is(:hover, :focus-visible)) app-periods-cell[data-copy]::aft
 }
 
 
+/* ---------- Small computer screens: only the school days ----------
+   So the total of the week is seen without scrolling sideways. */
+
+@media (min-width: 720px) and (max-width: 1239.98px) {
+
+  .days-table .day-col.is-off {
+    display: none;
+  }
+
+  .days-table .class-col {
+    min-width: 140px;
+  }
+
+}
+
+
 /* ---------- Phone (under 720px) ---------- */
 
 @media (max-width: 719.98px) {

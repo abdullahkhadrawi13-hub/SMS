@@ -20,6 +20,10 @@ export function sectionName(section: DashboardSectionRef, isArabic: boolean): st
 }
 
 
+// More sections than this are only counted: a long list of names is not read.
+export const MAX_NAMED_SECTIONS = 6;
+
+
 // The sections of one class together, the classes joined by " · ":
 // "السابع ب · التاسع ج · العاشر أ، ب، ج" / "Grade 7 B · Grade 9 C · Grade 10 A, B, C"
 export function groupSectionsByClass(sections: DashboardSectionRef[], isArabic: boolean): string {

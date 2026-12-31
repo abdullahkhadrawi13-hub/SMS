@@ -43,7 +43,7 @@ export const SIDEBAR_MENU: MenuItem[] = [
 
   {
     label: 'SIDEBAR.DASHBOARD',
-    icon: 'dashboard',
+    icon: 'home',
     route: '/dashboard',
     roles: [Admin, AssistantPrincipal, Teacher, Student, Parent]
   },

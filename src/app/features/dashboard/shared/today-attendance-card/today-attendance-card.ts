@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
-import { DashboardMapSection, TodayAttendance } from '../../../../core/models/dashboard';
+import { TodayAttendance } from '../../../../core/models/dashboard';
 import { Language } from '../../../../core/services/language';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { fromApiDateTime } from '../../../../shared/utils/date-time';
@@ -13,31 +13,10 @@ import { pluralKey } from '../../../../shared/utils/plural';
 
 
 
-// One square of the sections map, ready for the template.
-interface MapCell {
-  id: number;
-  letter: string;
-  queryParams: { classId: number; sectionId: number };
-  state: DashboardMapSection['state'];
-  captionKey: string;
-  captionParams: Record<string, number>;
-  ariaClass: string;
-}
-
-interface MapRow {
-  id: number;
-  className: string;
-  cells: MapCell[];
-}
-
-
 // "حضور اليوم" on the Admin and AssistantPrincipal dashboards, and on the
 // Teacher dashboard of the attendance officer:
-// how many sections finished today's sheet, the absentees and the rate,
-// then a map with one square per section (complete / partial / not started).
-// Spec: "SMS — مواصفات تصميم الكحلي والذهبي" → خريطة الشعب في لوحة التحكم.
-//
-// A square opens the attendance sheet of its section.
+// how many sections finished today's sheet, the absentees and the rate.
+// The sections one by one are on the attendance page (the pick board).
 // Instead of the numbers, one message:
 //   - on a day off (when nothing was recorded on it),
 //   - when no term covers today (data = null).
@@ -131,59 +110,4 @@ export class TodayAttendanceCard {
 
     return `${Math.round((data.presentCount / data.recordedCount) * 1000) / 10}%`;
   });
-
-  // The map fills its two columns top to bottom (the first classes on the
-  // start side, the rest on the end side), so it needs the number of lines.
-  readonly mapLines = computed(() =>
-    Math.max(1, Math.ceil((this.data()?.classes.length ?? 0) / 2))
-  );
-
-  readonly rows = computed<MapRow[]>(() => {
-    const isArabic = this.isArabic();
-
-    return (this.data()?.classes ?? []).map(cls => {
-      const className = isArabic ? cls.nameAr : cls.nameEn;
-
-      return {
-        id: cls.classId,
-        className,
-        cells: cls.sections.map(section => {
-          const letter = isArabic ? section.nameAr : section.nameEn;
-
-          return {
-            id: section.sectionId,
-            letter,
-            queryParams: { classId: cls.classId, sectionId: section.sectionId },
-            state: section.state,
-            ...this.caption(section),
-            ariaClass: `${className} ${letter}`,
-          };
-        }),
-      };
-    });
-  });
-
-  // The small line in a square: "غياب 2", "بلا غياب", "15 من 19", "لم تبدأ".
-  private caption(section: DashboardMapSection): Pick<MapCell, 'captionKey' | 'captionParams'> {
-
-    if (section.state === 'notStarted') {
-      return { captionKey: 'DASHBOARD.TODAY.CELL.NOT_STARTED', captionParams: {} };
-    }
-
-    if (section.state === 'partial') {
-      return {
-        captionKey: 'DASHBOARD.TODAY.CELL.PARTIAL',
-        captionParams: { recorded: section.recordedCount, total: section.studentCount },
-      };
-    }
-
-    if (section.absentCount === 0) {
-      return { captionKey: 'DASHBOARD.TODAY.CELL.NONE_ABSENT', captionParams: {} };
-    }
-
-    return {
-      captionKey: 'DASHBOARD.TODAY.CELL.ABSENT',
-      captionParams: { count: section.absentCount },
-    };
-  }
 }

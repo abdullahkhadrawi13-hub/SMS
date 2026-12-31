@@ -8,7 +8,7 @@ import { DashboardAttention } from '../../../../core/models/dashboard';
 import { Language } from '../../../../core/services/language';
 import { pluralKey } from '../../../../shared/utils/plural';
 
-import { groupSectionsByClass, sectionName } from '../dashboard-names';
+import { groupSectionsByClass, MAX_NAMED_SECTIONS, sectionName } from '../dashboard-names';
 
 
 // "يحتاج انتباهك" on the Admin and AssistantPrincipal dashboards:
@@ -42,9 +42,11 @@ export class AttentionCard {
   );
 
   // "السابع ب · التاسع ج · العاشر أ، ب، ج" / "Grade 7 B · Grade 9 C · Grade 10 A, B, C"
-  readonly notStartedList = computed(() =>
-    groupSectionsByClass(this.data().notStartedSections, this.isArabic())
-  );
+  readonly notStartedList = computed(() => {
+    const sections = this.data().notStartedSections;
+
+    return sections.length > MAX_NAMED_SECTIONS ? '' : groupSectionsByClass(sections, this.isArabic());
+  });
 
   // "الثامن ج: 15 من 19 طالبًا", one line per partial section.
   readonly partialLines = computed(() =>
