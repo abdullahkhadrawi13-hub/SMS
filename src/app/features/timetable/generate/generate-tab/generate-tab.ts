@@ -58,6 +58,7 @@ import { CompareDialog, CompareDialogData } from '../compare-dialog/compare-dial
 import { DraftCount } from '../draft-count/draft-count';
 import { DraftRow, DraftsBar } from '../drafts-bar/drafts-bar';
 import { ProblemsList } from '../problems-list/problems-list';
+import { SetupSuggestion } from '../setup-suggestion/setup-suggestion';
 
 
 // How often a running generation is asked about (the API suggests 2 to 3
@@ -108,6 +109,7 @@ const ADVICE: Partial<Record<TimetableJobResult, string>> = {
     DraftsBar,
     DraftView,
     ProblemsList,
+    SetupSuggestion,
     StateCard,
   ],
   templateUrl: './generate-tab.html',
@@ -499,6 +501,30 @@ export class GenerateTab implements OnInit {
 
   readonly showsWarnings = signal(false);
 
+  // The AI assistant can suggest the days and the periods that are missing
+  // (the period times come first: everything is counted from them).
+  readonly showsSuggestion = computed(() =>
+    this.canManage()
+    && !this.readOnly()
+    && !this.hasUnsavedInputs()
+    && !this.isRunning()
+    && !this.isStarting()
+    && this.inputs().periods.length > 0
+    && this.store.readiness() !== null
+    // A complete setup can be suggested again until a timetable is published.
+    && (!this.store.readiness()!.isReady || (this.versionsChecked() && this.publishedVersion() === null))
+  );
+
+  // The admin approved the suggestion: generate as soon as the check of the
+  // saved inputs says they are ready.
+  readonly generateWhenReady = signal(false);
+
+  generateSuggested(): void {
+    // One is enough to look at, and each one takes about a minute.
+    this.draftCount.set(1);
+    this.generateWhenReady.set(true);
+  }
+
 
   // ===== What will be generated =====
 
@@ -563,6 +589,23 @@ export class GenerateTab implements OnInit {
 
 
   constructor() {
+
+    effect(() => {
+      if (!this.generateWhenReady() || this.store.readinessLoading()) {
+        return;
+      }
+
+      const canGenerate = this.canGenerate();
+
+      untracked(() => {
+        this.generateWhenReady.set(false);
+
+        // Not ready: the list of the problems says why.
+        if (canGenerate) {
+          this.generate();
+        }
+      });
+    });
 
     // GET /api/timetable/versions/{id} and the list of the versions: when
     // another draft is chosen, and again after every save (the drafts may be

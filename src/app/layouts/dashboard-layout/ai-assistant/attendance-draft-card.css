@@ -1,0 +1,44 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+
+  padding: var(--sp-3);
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--raised);
+}
+
+.card p {
+  margin: 0;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.date {
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.absent {
+  margin: 0;
+  padding-inline-start: 20px;
+
+  color: var(--bad-ink);
+}
+
+.card button {
+  margin-block-start: var(--sp-2);
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+
+  color: var(--ok-ink);
+  font-weight: 600;
+}

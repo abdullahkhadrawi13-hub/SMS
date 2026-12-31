@@ -47,6 +47,20 @@ html[data-vt="nav"]::view-transition-new(page) {
   animation: vt-fade-in var(--dur-page-in) ease-out both;
 }
 
+/* The AI assistant floats over the page: it stays still, above it. */
+html[data-vt="nav"] app-ai-assistant {
+  view-transition-name: ai-assistant;
+}
+
+html[data-vt="nav"]::view-transition-group(ai-assistant),
+html[data-vt="nav"]::view-transition-new(ai-assistant) {
+  animation: none;
+}
+
+html[data-vt="nav"]::view-transition-old(ai-assistant) {
+  display: none;
+}
+
 
 /* ---------- lang: the navy fades here and appears there (option E; folds on the computer, option F below) ----------
    Nothing moves across the screen: the sidebar (computer) or the login

@@ -1,0 +1,41 @@
+<section class="card" [attr.aria-label]="'AI_ASSISTANT.ATTENDANCE.TITLE' | translate">
+
+  <p class="title">{{ 'SHARED.CLASS_SECTION' | translate: view().section }}</p>
+  <p class="date">{{ view().date }}</p>
+
+  <p>{{ 'AI_ASSISTANT.ATTENDANCE.PRESENT' | translate: { count: draft().present_count } }}</p>
+  <p>{{ 'AI_ASSISTANT.ATTENDANCE.ABSENT' | translate: { count: view().absent.length } }}</p>
+
+  @if (view().absent.length) {
+    <ul class="absent">
+      @for (name of view().absent; track $index) {
+        <li>{{ name }}</li>
+      }
+    </ul>
+  }
+
+  @if (draft().error; as error) {
+    <p class="field-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      {{ error }}
+    </p>
+  }
+
+  @if (draft().state === 'saved') {
+    <p class="saved" role="status">
+      <mat-icon aria-hidden="true">check_circle</mat-icon>
+      {{ 'AI_ASSISTANT.ATTENDANCE.SAVED' | translate }}
+    </p>
+  } @else if (canSave() || draft().state === 'saving') {
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="draft().state === 'saving'"
+      (click)="save.emit()">
+      {{ (draft().state === 'saving' ? 'AI_ASSISTANT.ATTENDANCE.SAVING' : 'AI_ASSISTANT.ATTENDANCE.SAVE') | translate }}
+    </button>
+  } @else {
+    <p class="date">{{ 'AI_ASSISTANT.ATTENDANCE.OLD' | translate }}</p>
+  }
+
+</section>

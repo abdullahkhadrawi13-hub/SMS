@@ -5,6 +5,7 @@ import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { Navbar } from './navbar/navbar';
 import { Sidebar } from './sidebar/sidebar';
+import { AiAssistant } from './ai-assistant/ai-assistant';
 import { Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -23,6 +24,7 @@ export const PHONE_QUERY = '(max-width: 719.98px)';
     MatSidenavModule,
     Navbar,
     Sidebar,
+    AiAssistant,
     RouterOutlet,
     TranslatePipe
   ],

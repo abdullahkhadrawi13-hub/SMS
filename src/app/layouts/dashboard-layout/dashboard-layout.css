@@ -150,6 +150,18 @@
 }
 
 
+/* The AI assistant's button floats over the end of the page: the last row
+   (a paginator, a form's buttons) can still be scrolled above it. */
+.content-area:not(:has(app-save-bar)) {
+  padding-block-end: 88px;
+}
+
+/* Over the unsaved-changes bar, never on its Save button. */
+.main-area:has(app-save-bar) {
+  --ai-bottom: 120px;
+}
+
+
 /* ==============================
    Phone (under 720px)
    ============================== */
@@ -164,6 +176,10 @@
 
   .content-area {
     padding: var(--sp-4);
+  }
+
+  .main-area:has(app-save-bar) {
+    --ai-bottom: 132px;
   }
 
 }

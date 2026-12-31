@@ -1,0 +1,229 @@
+/* The bottom corner away from the sidebar: left in Arabic, right in English.
+   --ai-bottom: dashboard-layout.css lifts it over the unsaved-changes bar. */
+:host {
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: var(--sp-6);
+  bottom: var(--ai-bottom, var(--sp-6));
+}
+
+
+/* ===== The button ===== */
+
+.open-button {
+  display: grid;
+  place-items: center;
+
+  width: 52px;
+  height: 52px;
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: var(--primary);
+  box-shadow: var(--shadow-pop);
+  color: var(--on-primary);
+
+  cursor: pointer;
+  transition: background-color var(--dur);
+}
+
+.open-button:hover {
+  background: var(--primary-hover);
+}
+
+
+/* ===== The chat ===== */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+
+  width: min(400px, 100vw - 2 * var(--sp-4));
+  height: min(600px, 100dvh - var(--topbar-h) - var(--ai-bottom, var(--sp-6)) - var(--sp-4));
+  box-sizing: border-box;
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--overlay);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  line-height: 1.7;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+
+  padding: var(--sp-2) var(--sp-4);
+  padding-inline-end: var(--sp-2);
+
+  border-block-end: 1px solid var(--border);
+}
+
+.head-icon {
+  color: var(--mark);
+}
+
+.title {
+  flex: 1;
+
+  margin: 0;
+  margin-inline-start: var(--sp-1);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+
+  padding: var(--sp-4);
+}
+
+.messages p {
+  margin: 0;
+}
+
+.messages .intro {
+  color: var(--muted);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+
+  margin-block-start: var(--sp-4);
+}
+
+.messages .question {
+  width: fit-content;
+  max-width: 85%;
+  box-sizing: border-box;
+  margin-inline-start: auto;
+  padding: var(--sp-2) var(--sp-3);
+
+  border-radius: var(--r-card);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+
+  margin-block: var(--sp-3) var(--sp-6);
+
+  overflow-wrap: anywhere;
+}
+
+.answer ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+}
+
+.answer table {
+  width: 100%;
+  border-collapse: collapse;
+
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+
+.answer th,
+.answer td {
+  padding: 6px 10px;
+
+  border-block-end: 1px solid var(--rule);
+
+  text-align: start;
+}
+
+.answer th {
+  background: var(--raised);
+  color: var(--muted);
+
+  font-weight: 600;
+}
+
+.answer tr:last-child td {
+  border-block-end: 0;
+}
+
+.messages .loading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+
+  margin-block-start: var(--sp-3);
+
+  color: var(--muted);
+}
+
+
+.messages .field-error {
+  margin-block-start: var(--sp-3);
+}
+
+
+/* ===== The question field ===== */
+
+.ask {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+
+  padding: var(--sp-3);
+
+  border-block-start: 1px solid var(--border);
+}
+
+.ask .field-box {
+  flex: 1;
+}
+
+.send:not(:disabled) {
+  color: var(--accent);
+}
+
+
+@media (max-width: 719.98px) {
+
+  :host {
+    inset-inline-end: var(--sp-4);
+    bottom: var(--ai-bottom, var(--sp-4));
+  }
+
+  /* 16px: a smaller field makes the iPhone zoom in */
+  .ask input {
+    font-size: var(--fs-16);
+  }
+
+}
+
+@media print {
+
+  :host {
+    display: none;
+  }
+
+}
