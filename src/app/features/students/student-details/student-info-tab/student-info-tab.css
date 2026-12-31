@@ -144,6 +144,20 @@
 }
 
 
+/* ---------- What the Admin can do ---------- */
+
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: var(--sp-2);
+
+  padding: var(--sp-3) 20px var(--sp-4);
+
+  border-block-start: 1px solid var(--rule);
+}
+
+
 /* ---------- Narrow screens ---------- */
 
 /* Not enough room for the side column: the account card goes under. */
@@ -178,6 +192,14 @@
 
   .info-note {
     margin-inline: var(--sp-4);
+  }
+
+  .card-foot {
+    padding-inline: var(--sp-4);
+  }
+
+  .card-foot button {
+    flex: 1 1 auto;
   }
 
 }

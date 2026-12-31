@@ -193,6 +193,7 @@
         <div [hidden]="activeTab() !== 'parents'">
           <app-student-parents-tab
             [studentId]="studentId()"
+            [studentName]="header()?.name ?? ''"
           ></app-student-parents-tab>
         </div>
       }
@@ -215,6 +216,10 @@
         <app-student-info-tab
           [student]="currentStudent"
           [canViewPrivateInfo]="canViewPrivateInfo()"
+          [canManage]="canManage()"
+          (changeStatus)="actions.changeStatus(currentStudent)"
+          (resetPassword)="actions.resetPassword(currentStudent)"
+          (toggleAccount)="actions.toggleAccount(currentStudent)"
         ></app-student-info-tab>
       }
 

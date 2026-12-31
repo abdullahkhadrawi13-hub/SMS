@@ -1,0 +1,75 @@
+/* The results of the search. The chosen parent is in parent-link-child.css.
+   Colours and sizes from src/tokens.css only. Logical properties only. */
+
+.results {
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+
+  overflow-y: auto;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+
+  list-style: none;
+}
+
+.results li + li {
+  border-block-start: 1px solid var(--rule);
+}
+
+.results button {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  width: 100%;
+  min-height: var(--row);
+  padding: var(--sp-1) var(--sp-3);
+
+  border: 0;
+
+  background: none;
+  color: var(--text);
+
+  font: 400 var(--fs-14) / 1.4 var(--font);
+  text-align: start;
+
+  cursor: pointer;
+}
+
+.results button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.results button:focus-visible {
+  outline-offset: -2px;
+}
+
+.results button:disabled {
+  cursor: default;
+}
+
+.results button:disabled .pl-picked-name,
+.results small {
+  color: var(--faint);
+}
+
+.hint {
+  margin: 0;
+
+  color: var(--muted);
+
+  font-size: var(--fs-13);
+}
+
+.hint.is-bad {
+  color: var(--bad-ink);
+}
+
+.hint a {
+  color: var(--accent-ink);
+
+  font-weight: 600;
+}

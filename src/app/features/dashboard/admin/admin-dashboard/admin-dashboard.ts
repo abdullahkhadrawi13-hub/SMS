@@ -15,6 +15,7 @@ import { ActionResult } from '../../../../shared/services/action-result';
 // Types only: they are gone after the build, so the form's code
 // is not in the dashboard's file (see openAddStudent).
 import type {
+  StudentFormDialogData,
   StudentFormResult,
   StudentsForm
 } from '../../../students/students-form/students-form';
@@ -107,12 +108,13 @@ export class AdminDashboard implements OnInit {
       }
 
       this.dialog
-        .open<StudentsForm, undefined, StudentFormResult>(StudentsForm, {
+        .open<StudentsForm, StudentFormDialogData, StudentFormResult>(StudentsForm, {
           // The same size as on the students page (shared/utils/form-in-url.ts)
           width: '880px',
           maxWidth: '95vw',
           maxHeight: '90vh',
-          panelClass: 'form-dialog'
+          panelClass: 'form-dialog',
+          data: { created: () => this.loader.refresh() }
         })
         .afterClosed()
         .subscribe(result => {

@@ -5,6 +5,13 @@
 
     @if (!isLoading() && !errorMessage()) {
       <span class="count tabular">{{ parents().length }}</span>
+
+      @if (canManage()) {
+        <button mat-stroked-button type="button" class="link-button" (click)="openLinkParent()">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          {{ 'PARENTS.LINK_PARENT.TITLE' | translate }}
+        </button>
+      }
     }
   </h2>
 
@@ -80,7 +87,11 @@
 
             <span class="parent-phone">
               <mat-icon aria-hidden="true">call</mat-icon>
-              <bdi dir="ltr" class="tabular">{{ row.parent.phoneNumber || '—' }}</bdi>
+              @if (row.parent.phoneNumber; as phone) {
+                <a class="tel-link tabular" dir="ltr" [href]="'tel:' + phone">{{ phone }}</a>
+              } @else {
+                —
+              }
             </span>
           </div>
 

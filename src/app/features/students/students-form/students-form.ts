@@ -74,6 +74,13 @@ import {
 
 export interface StudentFormDialogData {
   studentId?: number;
+
+  // Add: the class and section to start with (the filter of the list).
+  classId?: number;
+  sectionId?: number;
+
+  // Add: "Save and add another" saved a student, and the form is still open.
+  created?: () => void;
 }
 
 
@@ -315,7 +322,10 @@ export class StudentsForm {
         switchMap(classId => this.fetchSections(classId)),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(sections => this.applySections(sections));
+      .subscribe(sections => {
+        this.applySections(sections);
+        this.startWithSection();
+      });
 
     // Keep the error count up to date while the user fixes the fields.
     this.studentForm.statusChanges
@@ -433,6 +443,7 @@ export class StudentsForm {
         next: response => {
           this.classes.set(response.success ? response.data : []);
           this.isLoadingClasses.set(false);
+          this.startWithClass();
         },
 
         error: (error: HttpErrorResponse) => {
@@ -441,6 +452,32 @@ export class StudentsForm {
           this.isLoadingClasses.set(false);
         }
       });
+  }
+
+
+  // Add: the class the list is filtered on, when it is still active.
+  // Not dirty: closing an untouched form asks nothing.
+  private startWithClass(): void {
+
+    const classId = this.isEditMode() ? undefined : this.dialogData?.classId;
+
+    if (classId !== undefined && this.classes().some(c => c.schoolClassId === classId)) {
+      this.studentForm.controls.classId.setValue(classId);
+    }
+  }
+
+  // Its section, once the sections of that class are here.
+  private startWithSection(): void {
+
+    const { classId, sectionId } = this.dialogData ?? {};
+
+    if (
+      sectionId !== undefined
+      && this.selectedClassId() === classId
+      && this.sections().some(s => s.sectionId === sectionId)
+    ) {
+      this.studentForm.controls.sectionId.setValue(sectionId);
+    }
   }
 
 
@@ -626,7 +663,8 @@ export class StudentsForm {
   // Save
   // =========================
 
-  onSubmit(): void {
+  // addAnother: after saving, the form stays open for the next student.
+  onSubmit(addAnother = false): void {
     // The button keeps its colour while saving, so guard here instead.
     if (this.isSubmitting()) {
       return;
@@ -649,12 +687,12 @@ export class StudentsForm {
     if (this.isEditMode()) {
       this.updateStudent();
     } else {
-      this.createStudent();
+      this.createStudent(addAnother);
     }
   }
 
 
-  private createStudent(): void {
+  private createStudent(addAnother: boolean): void {
     const formValue = this.studentForm.getRawValue();
 
     const data: CreateStudentRequest = {
@@ -690,6 +728,13 @@ export class StudentsForm {
             return;
           }
 
+          if (addAnother) {
+            this.dialogData?.created?.();
+            this.actionResult.show('success', this.apiMessageService.getMessage(response));
+            this.startNextStudent();
+            return;
+          }
+
           // students-page shows the backend message once ?form / ?edit
           // is out of the URL: going "Back" over that step would close
           // a message opened now.
@@ -712,6 +757,23 @@ export class StudentsForm {
           this.actionResult.show('error', this.apiMessageService.getErrorMessage(error));
         }
       });
+  }
+
+
+  // Empty again, in the same class and section.
+  private startNextStudent(): void {
+
+    const { classId, sectionId } = this.studentForm.getRawValue();
+
+    // emitEvent: false so the class does not clear its section.
+    this.studentForm.reset({ classId, sectionId }, { emitEvent: false });
+
+    this.submitAttempted.set(false);
+
+    const firstField = this.host.nativeElement.querySelector<HTMLElement>('input');
+
+    firstField?.focus();
+    firstField?.scrollIntoView({ block: 'center' });
   }
 
 

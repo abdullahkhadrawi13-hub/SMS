@@ -68,3 +68,25 @@ button:focus-visible,
 [dir="rtl"] .flip {
   transform: scaleX(-1);
 }
+
+
+/* ---------- Names and phone numbers that open something ----------
+   name-link: a student's name in a sheet, opens their page.
+   tel-link: a phone number, calls it. */
+.name-link {
+  color: inherit;
+
+  text-decoration: none;
+}
+
+.tel-link {
+  color: var(--accent-ink);
+
+  text-decoration: none;
+}
+
+.name-link:hover,
+.tel-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

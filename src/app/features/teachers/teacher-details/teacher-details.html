@@ -91,7 +91,7 @@
           <dt>{{ 'TEACHERS.TABLE.PHONE' | translate }}</dt>
           <dd>
             @if (t.phoneNumber) {
-              <bdi dir="ltr" class="tabular">{{ t.phoneNumber }}</bdi>
+              <a class="tel-link tabular" dir="ltr" [href]="'tel:' + t.phoneNumber">{{ t.phoneNumber }}</a>
             } @else {
               <span class="dd-missing">—</span>
             }
@@ -147,4 +147,11 @@
   <button mat-stroked-button type="button" (click)="close()">
     {{ 'TEACHERS.DETAILS.CLOSE' | translate }}
   </button>
+
+  @if (canManage() && teacher()) {
+    <button mat-flat-button type="button" (click)="edit()">
+      <mat-icon aria-hidden="true">edit</mat-icon>
+      {{ 'TEACHERS.DETAILS.EDIT' | translate }}
+    </button>
+  }
 </footer>

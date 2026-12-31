@@ -427,11 +427,17 @@ export class ParentsPage {
           data: { parentId },
         }
       )
-      .afterClosed()
+      // beforeClosed: the form is in the URL before DialogHistory takes the
+      // step of this dialog out, as with a ⋮ menu item.
+      .beforeClosed()
       .subscribe((result) => {
 
         if (result?.changed) {
           this.loadParents();
+        }
+
+        if (result?.edit) {
+          this.openEditParent(parentId);
         }
       });
   }

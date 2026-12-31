@@ -34,7 +34,7 @@
               <span class="data-item-line2">
                 <span>{{ account.roleKey | translate }}</span>
                 <span aria-hidden="true">·</span>
-                <span class="tabular" dir="ltr">{{ account.phoneNumber }}</span>
+                <a class="tel-link tabular" dir="ltr" [href]="'tel:' + account.phoneNumber">{{ account.phoneNumber }}</a>
               </span>
             </div>
 
@@ -98,7 +98,7 @@
             </th>
 
             <td mat-cell *matCellDef="let account" class="data-muted">
-              <span dir="ltr">{{ account.phoneNumber }}</span>
+              <a class="tel-link" dir="ltr" [href]="'tel:' + account.phoneNumber">{{ account.phoneNumber }}</a>
             </td>
           </ng-container>
 

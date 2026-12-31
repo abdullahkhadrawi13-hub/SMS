@@ -33,7 +33,7 @@
           <dt>{{ 'STUDENT_DETAILS.INFO_TAB.PHONE' | translate }}</dt>
           <dd>
             @if (student().phoneNumber) {
-              <bdi dir="ltr" class="tabular">{{ student().phoneNumber }}</bdi>
+              <a class="tel-link tabular" dir="ltr" [href]="'tel:' + student().phoneNumber">{{ student().phoneNumber }}</a>
             } @else {
               <span class="missing">—</span>
             }
@@ -78,6 +78,16 @@
       </p>
     }
 
+    <!-- Not for a graduate: only the rollover changes that -->
+    @else if (canManage()) {
+      <div class="card-foot">
+        <button mat-stroked-button type="button" (click)="changeStatus.emit()">
+          <mat-icon aria-hidden="true">school</mat-icon>
+          {{ 'STUDENTS.CHANGE_STATUS' | translate }}
+        </button>
+      </div>
+    }
+
   </section>
 
   <!-- Account: Admin and Assistant Principal only -->
@@ -118,6 +128,22 @@
         </div>
 
       </dl>
+
+      @if (canManage()) {
+        <div class="card-foot">
+          <button mat-stroked-button type="button" (click)="resetPassword.emit()">
+            <mat-icon aria-hidden="true">lock_reset</mat-icon>
+            {{ 'STUDENTS.RESET_PASSWORD' | translate }}
+          </button>
+
+          <button mat-stroked-button type="button" (click)="toggleAccount.emit()">
+            <mat-icon aria-hidden="true">{{ student().isActive ? 'person_off' : 'person' }}</mat-icon>
+            {{ (student().isActive
+              ? 'STUDENT_DETAILS.INFO_TAB.DEACTIVATE'
+              : 'STUDENT_DETAILS.INFO_TAB.ACTIVATE') | translate }}
+          </button>
+        </div>
+      }
 
     </section>
   }

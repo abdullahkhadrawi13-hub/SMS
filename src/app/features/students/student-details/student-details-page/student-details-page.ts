@@ -39,6 +39,7 @@ import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { StudentStatusBadge } from '../../../../shared/components/student-status/student-status';
 
+import { studentActions } from '../../student-actions';
 import { StudentFormResult, StudentsForm } from '../../students-form/students-form';
 
 // The tabs of the page. The active one is in the URL: /students/5?tab=grades
@@ -145,11 +146,14 @@ export class StudentDetailsPage {
     canOpen: () => this.canManage() && this.studentId() > 0,
     closed: (result?: StudentFormResult) => {
       if (result?.success) {
-        this.loadStudent();
+        this.loadStudent(true);
         this.actionResult.show('success', result.message);
       }
     }
   });
+
+  // The account, the student's status and the password (the details tab).
+  readonly actions = studentActions(() => this.loadStudent(true));
 
   // true = the page was opened from the students list in this visit,
   // so "Back" returns to that list (same search, filter and page).
@@ -196,7 +200,8 @@ export class StudentDetailsPage {
       });
   }
 
-  loadStudent(): void {
+  // quiet: after a change. The page stays on the screen until the new data is here.
+  loadStudent(quiet = false): void {
     const studentId = this.studentId();
 
     if (!studentId) {
@@ -206,10 +211,13 @@ export class StudentDetailsPage {
       return;
     }
 
-    this.isLoading.set(true);
+    if (!quiet) {
+      this.isLoading.set(true);
+      this.student.set(null);
+    }
+
     this.errorMessage.set('');
     this.errorRetryable.set(true);
-    this.student.set(null);
 
     this.studentsService
       .getStudent(studentId)

@@ -174,7 +174,11 @@
                   <span class="changed-dot" aria-hidden="true"></span>
                 }
 
-                <span>{{ row.name }}</span>
+                @if (canOpenStudent) {
+                  <a class="name-link" [routerLink]="['/students', row.studentId]" [queryParams]="{ tab: 'attendance' }">{{ row.name }}</a>
+                } @else {
+                  <span>{{ row.name }}</span>
+                }
 
                 @if (row.changed) {
                   <span class="visually-hidden">

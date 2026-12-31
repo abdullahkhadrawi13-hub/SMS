@@ -57,7 +57,7 @@
     <li class="student">
 
       <div class="student-text">
-        <span class="student-name">{{ row.name }}</span>
+        <a class="student-name name-link" [routerLink]="['/students', row.studentId]" [queryParams]="{ tab: 'grades' }">{{ row.name }}</a>
 
         <!-- The saved total and result (they change after saving) -->
         <span class="student-total">

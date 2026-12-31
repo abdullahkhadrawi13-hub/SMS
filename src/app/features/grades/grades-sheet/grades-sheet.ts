@@ -14,6 +14,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { RouterLink } from '@angular/router';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -112,6 +114,7 @@ const NARROW_SCREEN = '(max-width: 719.98px)';
 @Component({
   selector: 'app-grades-sheet',
   imports: [
+    RouterLink,
     MatIconModule,
     MatMenuModule,
     MenuBackClose,

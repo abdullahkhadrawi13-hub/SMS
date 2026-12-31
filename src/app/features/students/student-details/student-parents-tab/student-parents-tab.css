@@ -45,6 +45,11 @@
 }
 
 
+.link-button {
+  margin-inline-start: auto;
+}
+
+
 /* ---------- List ---------- */
 
 .list-head,

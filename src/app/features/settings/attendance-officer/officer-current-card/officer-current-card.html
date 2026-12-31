@@ -33,7 +33,7 @@
             <span>{{ v.teacher.teacherNumber }}</span>
             <span aria-hidden="true">·</span>
             <!-- dir="ltr" keeps the phone number readable in Arabic. -->
-            <span dir="ltr">{{ v.teacher.phoneNumber }}</span>
+            <a class="tel-link" dir="ltr" [href]="'tel:' + v.teacher.phoneNumber">{{ v.teacher.phoneNumber }}</a>
           </span>
 
         </div>

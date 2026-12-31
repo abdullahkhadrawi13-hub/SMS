@@ -576,6 +576,8 @@
       "PARENTS": "Parents"
     },
     "INFO_TAB": {
+      "DEACTIVATE": "Deactivate the account",
+      "ACTIVATE": "Activate the account",
       "STUDENT_CARD": "Student details",
       "ACCOUNT_CARD": "Account",
       "NAME_AR": "Name in Arabic",
@@ -657,6 +659,7 @@
       "GRADUATED_NOTE": "This student graduated from this class and section, so they cannot be changed. You can edit the personal details only."
     },
     "CANCEL": "Cancel",
+    "CREATE_ANOTHER": "Save and add another",
     "CREATE": "Add student",
     "UPDATE": "Save changes",
     "SAVING": "Saving…",
@@ -1090,6 +1093,7 @@
     },
 
     "DETAILS": {
+      "EDIT": "Edit details",
       "TITLE": "Teacher Details",
       "LOADING": "Loading teacher...",
       "ERROR_TITLE": "Unable to load teacher",
@@ -1269,6 +1273,7 @@
       "MOTHER_TAKEN": "Already has a mother: {{name}}"
     },
     "DETAILS": {
+      "EDIT": "Edit details",
       "TITLE": "Parent Details",
       "LOADING": "Loading parent...",
       "ERROR_TITLE": "Unable to load parent",
@@ -1289,6 +1294,15 @@
       "MUST_CHANGE_PASSWORD": "Must be changed at first login",
       "PASSWORD_NORMAL": "Changed",
       "CLOSE": "Close"
+    },
+    "LINK_PARENT": {
+      "TITLE": "Link a parent",
+      "FOR": "Student:",
+      "SEARCH": "Find the parent",
+      "PLACEHOLDER": "Name or phone number",
+      "NONE": "No parent has this name or number.",
+      "LINKED": "Linked",
+      "NEW_HINT": "No account yet?"
     },
     "LINK": {
       "TITLE": "Link a child",
