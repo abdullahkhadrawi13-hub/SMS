@@ -15,18 +15,12 @@
   gap: var(--sp-3);
 
   margin-block-end: var(--sp-4);
-  padding: 14px 20px;
 }
 
 .status > div {
   flex: 1;
 
   min-width: 220px;
-}
-
-/* In one line with the box of the choice, not with its label */
-app-timetable-choice:not(:empty) + .edit {
-  align-self: flex-end;
 }
 
 .none-actions {
@@ -46,16 +40,6 @@ app-timetable-choice:not(:empty) + .edit {
   color: var(--ok-ink);
 }
 
-h2 {
-  margin: 0;
-
-  color: var(--text);
-
-  font-size: var(--fs-16);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
 p {
   margin: 0;
 }
@@ -63,7 +47,7 @@ p {
 .status p {
   color: var(--muted);
 
-  font-size: var(--fs-13);
+  font-size: var(--fs-14);
 }
 
 /* A copy that is not published yet */
@@ -114,7 +98,6 @@ p {
 
 @media (max-width: 719.98px) {
 
-  .status,
   .review {
     padding: var(--sp-3) var(--sp-4);
   }

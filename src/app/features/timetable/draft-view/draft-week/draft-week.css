@@ -33,7 +33,7 @@ tr > * + * {
 }
 
 thead > tr > * {
-  height: 52px;
+  height: 56px;
 
   border-block-end-color: var(--border);
 }
@@ -55,7 +55,7 @@ thead bdi {
 
   color: var(--text);
 
-  font-size: var(--fs-13);
+  font-size: var(--fs-14);
   font-weight: 600;
 }
 

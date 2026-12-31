@@ -16,7 +16,7 @@
   /* size */
   --r-card: 10px; --r-control: 8px; --r-pill: 6px;
   --r-sheet: 20px; /* the form's sheet over the navy (sign-in on the phone) */
-  --h-control: 36px; --h-touch: 44px; --row: 52px;
+  --h-control: 40px; --h-touch: 44px; --row: 52px;
   --sidebar-w: 236px; --topbar-h: 56px;
   --topbar-h-phone: 52px; /* the navy navbar under 720px */
 
@@ -167,6 +167,12 @@
   --dur-theme-fade: 200ms;  /* light ↔ dark: the whole screen fades */
   --dur-drawer: 200ms;      /* the phone sidebar closes before a page opens */
   --ease-move: cubic-bezier(.4, 0, .2, 1);  /* something that moves or resizes */
+}
+
+/* Arabic letters look smaller than Latin ones at the same size:
+   every text size is one step larger in Arabic. */
+:root:lang(ar) {
+  --fs-11: 12px; --fs-12: 13px; --fs-13: 14px; --fs-14: 15px; --fs-16: 17px;
 }
 
 /* ==========================================================

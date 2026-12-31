@@ -18,7 +18,7 @@
 /* A plain table (not mat-table): four columns, so it needs less width
    than the people tables (960px). */
 .data-card .data-table table.sections-table {
-  min-width: 560px;
+  min-width: 820px;
 
   border-collapse: collapse;
 }
@@ -110,6 +110,54 @@
   line-height: 1.4;
 
   unicode-bidi: isolate;
+}
+
+
+/* ---------- The pages of a section ---------- */
+
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: var(--sp-1);
+}
+
+.section-links a {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 32px;
+  padding-inline: var(--sp-2);
+
+  border-radius: var(--r-pill);
+
+  color: var(--accent-ink);
+
+  font-size: var(--fs-14);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.section-links a:hover {
+  background: var(--accent-soft);
+}
+
+@media (max-width: 719.98px) {
+
+  /* The four in one line */
+  .section-links {
+    gap: 0;
+
+    margin-inline-start: -6px;
+  }
+
+  .section-links a {
+    min-height: var(--h-touch);
+    padding-inline: 6px;
+
+    font-size: var(--fs-13);
+  }
+
 }
 
 

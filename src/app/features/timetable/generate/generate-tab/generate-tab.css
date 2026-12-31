@@ -188,7 +188,6 @@
 
 /* The copy of the current timetable */
 .bar-line.copy-line {
-  background: var(--accent-soft);
   color: var(--accent-ink);
 }
 

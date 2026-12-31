@@ -84,6 +84,8 @@
                     {{ row.studentsKey | translate: { count: row.section.studentCount } }}
                   }
                 </span>
+
+                <ng-container [ngTemplateOutlet]="sectionLinks" [ngTemplateOutletContext]="{ $implicit: row }" />
               </div>
 
               <ng-container [ngTemplateOutlet]="actionsMenu" [ngTemplateOutletContext]="{ $implicit: row }" />
@@ -103,6 +105,7 @@
                 <th scope="col">{{ 'CLASS_SECTIONS.LIST.SECTION' | translate }}</th>
                 <th scope="col" class="col-students">{{ 'CLASS_SECTIONS.LIST.STUDENTS' | translate }}</th>
                 <th scope="col">{{ 'CLASS_SECTIONS.LIST.STATUS' | translate }}</th>
+                <th scope="col">{{ 'CLASS_SECTIONS.ROW.LINKS' | translate }}</th>
                 <th scope="col" class="col-actions">
                   <span class="visually-hidden">{{ 'CLASS_SECTIONS.LIST.ACTIONS' | translate }}</span>
                 </th>
@@ -152,6 +155,10 @@
                     </app-status-badge>
                   </td>
 
+                  <td>
+                    <ng-container [ngTemplateOutlet]="sectionLinks" [ngTemplateOutletContext]="{ $implicit: row }" />
+                  </td>
+
                   <!-- ⋮ (Admin only) -->
                   <td class="col-actions">
                     <ng-container [ngTemplateOutlet]="actionsMenu" [ngTemplateOutletContext]="{ $implicit: row }" />
@@ -181,6 +188,18 @@
     [attr.aria-label]="'CLASS_SECTIONS.ROW.OPEN_STUDENTS' | translate: { name: (nameKey() | translate: { name: row.name }) }"
     [title]="'CLASS_SECTIONS.ROW.OPEN_STUDENTS' | translate: { name: (nameKey() | translate: { name: row.name }) }"
   >{{ nameKey() | translate: { name: row.name } }}</a>
+</ng-template>
+
+
+<!-- The pages of a section, with the class and section already chosen -->
+<ng-template #sectionLinks let-row>
+  @if (row.section.isActive) {
+    <div class="section-links">
+      @for (link of links; track link.route) {
+        <a [routerLink]="link.route" [queryParams]="row.studentsQuery">{{ link.label | translate }}</a>
+      }
+    </div>
+  }
 </ng-template>
 
 

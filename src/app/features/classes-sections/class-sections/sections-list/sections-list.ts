@@ -37,7 +37,7 @@ interface SectionRowView {
   barWidth: number;
   isEmpty: boolean;
   studentsKey: string;
-  // /students?classId=..&sectionId=.. : the students of this section.
+  // ?classId=..&sectionId=.. : this section, in the pages that open from it.
   studentsQuery: { classId: number; sectionId: number };
 }
 
@@ -164,6 +164,14 @@ export class SectionsList {
       studentsQuery: { classId, sectionId: section.sectionId }
     }));
   });
+
+  // Opened from a section, with nothing left to choose.
+  readonly links = [
+    { route: '/students', label: 'CLASS_SECTIONS.ROW.STUDENTS' },
+    { route: '/attendance', label: 'CLASS_SECTIONS.ROW.ATTENDANCE' },
+    { route: '/grades', label: 'CLASS_SECTIONS.ROW.GRADES' },
+    { route: '/results', label: 'CLASS_SECTIONS.ROW.RESULTS' },
+  ];
 
   // "شعبة أ" in the UI language, "Section A" in the other one.
   readonly nameKey = computed(() =>

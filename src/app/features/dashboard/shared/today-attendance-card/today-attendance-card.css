@@ -207,7 +207,7 @@
   display: flex;
   flex-wrap: wrap;
 
-  gap: var(--sp-2);
+  gap: var(--sp-1);
 
   min-width: 0;
 }
@@ -229,15 +229,15 @@
   align-items: center;
   justify-content: center;
 
-  inline-size: 64px;
-  block-size: 36px;
+  inline-size: 66px;
+  block-size: 48px;
   padding: 0;
 
   border: 1px solid transparent;
   border-radius: var(--r-pill);
 
   font-family: var(--font);
-  line-height: 1.1;
+  line-height: 1.35;
   text-decoration: none;
 
   cursor: pointer;
@@ -245,12 +245,12 @@
 }
 
 .map-letter {
-  font-size: var(--fs-13);
+  font-size: var(--fs-14);
   font-weight: 700;
 }
 
 .map-cell small {
-  font-size: var(--fs-11);
+  font-size: var(--fs-12);
   font-weight: 400;
 }
 
@@ -275,7 +275,7 @@
 }
 
 .notStarted {
-  border: 1px dashed var(--control);
+  border: 1px solid var(--border);
 
   background: var(--surface);
   color: var(--muted);
@@ -340,10 +340,6 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-auto-flow: row;
-  }
-
-  .map-cell {
-    block-size: 44px;
   }
 
   .text-link {

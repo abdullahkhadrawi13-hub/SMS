@@ -450,3 +450,14 @@
     height: var(--h-touch);
   }
 }
+
+
+/* ---------- Beside the pick board ----------
+   The board chooses the class and the section, so their lists wait until
+   one is open. What it does not choose stays: the term (first), or the
+   date (last). On the host of the selector:
+     <app-results-selector [class.only-first]="board().length > 0" …> */
+.only-first .field:not(:first-child),
+.only-last .field:not(:last-child) {
+  display: none;
+}

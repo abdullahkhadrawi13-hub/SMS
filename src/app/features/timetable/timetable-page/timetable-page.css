@@ -30,24 +30,118 @@
 }
 
 
-/* What stops the generation in a tab */
-.tab-errors {
+/* ---------- The steps of "Setup" ---------- */
+
+.steps {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: var(--sp-2);
+
+  margin: 0 0 var(--sp-6);
+  padding: 0;
+
+  list-style: none;
+}
+
+.steps[hidden] {
+  display: none;
+}
+
+.steps button {
+  display: flex;
+  align-items: center;
+
+  gap: var(--sp-3);
+
+  width: 100%;
+  min-height: 60px;
+  box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-3);
+
+  border: 1px solid transparent;
+  border-radius: var(--r-card);
+
+  background: transparent;
+  color: var(--muted);
+
+  font: 400 var(--fs-14) / 1.4 var(--font);
+  text-align: start;
+
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+
+.steps button:hover {
+  background: var(--track);
+}
+
+.steps button[aria-current] {
+  border-color: var(--border);
+
+  background: var(--surface);
+  color: var(--text);
+}
+
+.step-mark {
+  display: grid;
+  flex: none;
   place-items: center;
 
-  min-width: 20px;
-  height: 20px;
-  box-sizing: border-box;
-  padding-inline: 5px;
+  width: 32px;
+  height: 32px;
 
-  border-radius: var(--r-pill);
+  border-radius: 50%;
 
+  background: var(--track);
+  color: var(--muted);
+
+  font-weight: 700;
+}
+
+.step-mark mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.is-done .step-mark {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+[aria-current] .step-mark {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.has-errors .step-mark {
   background: var(--bad-bg);
   color: var(--bad-ink);
+}
+
+.step-text {
+  min-width: 0;
+}
+
+.step-text strong,
+.step-text small {
+  display: block;
+}
+
+.step-text strong {
+  font-weight: 600;
+}
+
+.step-text small {
+  color: var(--muted);
 
   font-size: var(--fs-12);
-  font-weight: 700;
-  line-height: 1;
+}
+
+.has-errors .step-text small {
+  color: var(--bad-ink);
 }
 
 
@@ -87,8 +181,42 @@
     width: 100%;
   }
 
-  .timetable-tabs {
+  .timetable-tabs,
+  .steps {
     margin-block-end: var(--sp-4);
+  }
+
+  /* The four steps in one line: the number over the name */
+  .steps {
+    gap: 2px;
+  }
+
+  .steps button {
+    flex-direction: column;
+    justify-content: flex-start;
+
+    gap: 6px;
+
+    height: 100%;
+    padding-inline: 2px;
+
+    text-align: center;
+  }
+
+  .step-text strong {
+    font-size: var(--fs-12);
+  }
+
+  .step-text small {
+    display: none;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .steps button {
+    transition: none;
   }
 
 }

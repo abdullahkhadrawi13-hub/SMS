@@ -74,25 +74,34 @@ button[aria-pressed='true'] {
 .classes {
   display: grid;
 
-  gap: var(--sp-3);
+  gap: var(--sp-1);
+}
+
+/* One line for a class, so 12 classes fit beside the week */
+.classes > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: var(--sp-2);
 }
 
 .class-name {
-  display: block;
-
-  margin-block-end: var(--sp-1);
-
-  color: var(--muted);
+  color: var(--text);
 
   font-size: var(--fs-13);
-  font-weight: 600;
+  line-height: var(--h-control);
 }
 
 .letters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 36px);
 
-  gap: 6px;
+  gap: var(--sp-1);
+}
+
+.letters button {
+  padding-inline: 0;
 }
 
 
@@ -172,7 +181,9 @@ button[aria-pressed='true'] {
 @media (max-width: 1099.98px) {
 
   .classes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+
+    column-gap: var(--sp-6);
   }
 
   .teachers {

@@ -78,10 +78,10 @@
     "MENU": "Main Menu",
     "BRAND_NAME": "Noesis",
     "BRAND_SUBTITLE": "School Management System",
-    "GROUP_TODAY": "Today",
-    "GROUP_RECORDS": "Records",
-    "GROUP_ACADEMIC": "Academic",
-    "GROUP_SYSTEM": "System",
+    "GROUP_DAILY": "Daily work",
+    "GROUP_PEOPLE": "People",
+    "GROUP_RESULTS": "Results and reports",
+    "GROUP_SCHOOL": "School setup",
     "COMING_SOON": "Soon",
     "DASHBOARD": "Dashboard",
     "MY_CLASSES": "My Classes",
@@ -95,7 +95,7 @@
     "GRADES": "Grades",
     "RESULTS": "Results",
     "ACADEMIC_HISTORY": "Academic History",
-    "REPORTS": "Reports",
+    "REPORTS": "Attendance report",
     "SETTINGS": "Settings"
   },
 
@@ -812,6 +812,11 @@
       "ACTIVE": "Active",
       "INACTIVE": "Inactive",
       "EMPTY": "No students",
+      "LINKS": "Open",
+      "STUDENTS": "Students",
+      "ATTENDANCE": "Attendance",
+      "GRADES": "Grades",
+      "RESULTS": "Results",
       "OPEN_STUDENTS": "{{name}}: view students",
       "ACTIONS": "Actions for {{name}}",
       "EDIT": "Edit section",
@@ -2535,6 +2540,10 @@
     }
   },
   "GRADES": {
+    "BOARD": {
+      "SECTION": "Choose a section",
+      "SUBJECT": "Choose a subject"
+    },
     "PHONE": {
       "ASSESSMENT": "Assessment",
       "PREVIOUS": "Previous assessment",
@@ -2881,7 +2890,7 @@
   "TIMETABLE": {
     "HEADER": {
       "TITLE": "Timetable",
-      "SUBTITLE": "Enter the period times, school days and subject periods, then the system places them with no conflicts.",
+      "SUBTITLE": "The timetable of every section and teacher, and the steps to build it.",
       "SUBTITLE_READ_ONLY": "The current timetable and its inputs, view only.",
       "TERM": "Academic term",
       "CURRENT": "(Current)",
@@ -2889,12 +2898,18 @@
     },
     "TABS": {
       "PUBLISHED": "Current timetable",
+      "SETUP": "Set up the timetable",
       "PERIODS": "Period times",
       "DAYS": "School days",
       "SUBJECTS": "Subject periods",
       "GENERATE": "Generate and timetables",
       "READINESS": "Readiness",
       "UNSAVED": "(unsaved changes)"
+    },
+    "STEPS": {
+      "PUBLISHED": "Published",
+      "DONE": "Ready",
+      "UNSAVED": "Not saved"
     },
     "STATE": {
       "LOADING": "Loading the timetable inputs…",

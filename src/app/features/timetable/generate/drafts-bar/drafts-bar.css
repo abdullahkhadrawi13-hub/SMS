@@ -51,6 +51,14 @@ section {
   background: var(--accent-soft);
 }
 
+/* One timetable only: nothing to choose */
+.drafts label:only-child {
+  border: 0;
+
+  background: none;
+  cursor: default;
+}
+
 .drafts label:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: -2px;

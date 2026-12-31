@@ -17,12 +17,16 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 
 import { MatDialog } from '@angular/material/dialog';
 
-import { TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, forkJoin, map, Observable, of, Subscription } from 'rxjs';
 
 import { RecordProgress } from '../record-progress/record-progress';
 import { RecordSelector } from '../record-selector/record-selector';
 import { RecordSheet } from '../record-sheet/record-sheet';
+import {
+  PickBoard,
+  toSectionGroups
+} from '../../../../shared/components/pick-board/pick-board';
 import { DayOffCard } from '../../shared/day-off-card/day-off-card';
 
 import {
@@ -100,7 +104,9 @@ interface AttendanceSaveResult {
     RecordProgress,
     RecordSelector,
     RecordSheet,
-    DayOffCard
+    DayOffCard,
+    PickBoard,
+    TranslatePipe
   ],
   templateUrl: './record-tab.html',
   styleUrl: './record-tab.css',
@@ -280,6 +286,43 @@ export class RecordTab implements OnInit {
   // null = not loaded, or it failed: the tab then works without the
   // progress line, and Save stays on the same section.
   readonly daySummary = signal<AttendanceDaySections | null>(null);
+
+  // Nothing is open yet: every section of the day, to open one.
+  // Empty = the summary is not here (the card "Choose a class" shows then).
+  readonly board = computed(() => {
+
+    if (this.sectionId() !== null || this.sheetError()) {
+      return [];
+    }
+
+    return toSectionGroups(this.daySummary()?.sections ?? [], this.isArabic(), [], s => {
+
+      if (s.recordedCount === 0) {
+        return { noteKey: 'DASHBOARD.TODAY.CELL.NOT_STARTED' };
+      }
+
+      if (!s.isComplete) {
+        return {
+          tone: 'warn',
+          noteKey: 'DASHBOARD.TODAY.CELL.PARTIAL',
+          noteParams: { recorded: s.recordedCount, total: s.studentCount }
+        };
+      }
+
+      return s.absentCount === 0
+        ? { tone: 'ok', noteKey: 'DASHBOARD.TODAY.CELL.NONE_ABSENT' }
+        : { tone: 'ok', noteKey: 'DASHBOARD.TODAY.CELL.ABSENT', noteParams: { count: s.absentCount } };
+    });
+  });
+
+  openFromBoard(sectionId: number): void {
+
+    const section = this.daySummary()?.sections.find(s => s.sectionId === sectionId);
+
+    if (section) {
+      this.openSheet({ classId: section.classId, sectionId, date: this.date() });
+    }
+  }
 
   // The next section to record after the open one, in the order of the daily
   // summary. After the last one it starts again from the first.

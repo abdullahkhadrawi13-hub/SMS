@@ -78,15 +78,15 @@
     "MENU": "القائمة الرئيسية",
     "BRAND_NAME": "Noesis",
     "BRAND_SUBTITLE": "نظام إدارة المدرسة",
-    "GROUP_TODAY": "اليوم",
-    "GROUP_RECORDS": "السجلات",
-    "GROUP_ACADEMIC": "الأكاديمي",
-    "GROUP_SYSTEM": "النظام",
+    "GROUP_DAILY": "العمل اليومي",
+    "GROUP_PEOPLE": "الأشخاص",
+    "GROUP_RESULTS": "النتائج والتقارير",
+    "GROUP_SCHOOL": "إعداد المدرسة",
     "COMING_SOON": "قريبًا",
     "DASHBOARD": "لوحة التحكم",
     "MY_CLASSES": "صفوفي",
     "STUDENTS": "الطلاب",
-    "TEACHERS": "المعلمين",
+    "TEACHERS": "المعلمون",
     "PARENTS": "أولياء الأمور",
     "CLASSES_SECTIONS": "الصفوف والشعب",
     "SUBJECTS": "المواد الدراسية",
@@ -95,7 +95,7 @@
     "GRADES": "العلامات",
     "RESULTS": "النتائج",
     "ACADEMIC_HISTORY": "السجل الأكاديمي",
-    "REPORTS": "التقارير",
+    "REPORTS": "تقرير الحضور",
     "SETTINGS": "الإعدادات"
   },
 
@@ -811,6 +811,11 @@
       "ACTIVE": "فعالة",
       "INACTIVE": "غير فعالة",
       "EMPTY": "بلا طلاب",
+      "LINKS": "فتح",
+      "STUDENTS": "الطلاب",
+      "ATTENDANCE": "الحضور",
+      "GRADES": "العلامات",
+      "RESULTS": "النتائج",
       "OPEN_STUDENTS": "{{name}}: عرض الطلاب",
       "ACTIONS": "عمليات {{name}}",
       "EDIT": "تعديل الشعبة",
@@ -2534,6 +2539,10 @@
     }
   },
   "GRADES": {
+    "BOARD": {
+      "SECTION": "اختر الشعبة",
+      "SUBJECT": "اختر المادة"
+    },
     "PHONE": {
       "ASSESSMENT": "التقييم",
       "PREVIOUS": "التقييم السابق",
@@ -2880,7 +2889,7 @@
   "TIMETABLE": {
     "HEADER": {
       "TITLE": "الجدول الدراسي",
-      "SUBTITLE": "أدخل أوقات الحصص ودوام الصفوف وحصص المواد، ثم يوزّعها النظام بلا تعارض.",
+      "SUBTITLE": "جدول الشعب والمعلمين، وخطوات إعداده.",
       "SUBTITLE_READ_ONLY": "الجدول الحالي ومدخلاته، للعرض فقط.",
       "TERM": "الفصل الأكاديمي",
       "CURRENT": "(الحالي)",
@@ -2888,12 +2897,18 @@
     },
     "TABS": {
       "PUBLISHED": "الجدول الحالي",
+      "SETUP": "إعداد الجدول",
       "PERIODS": "أوقات الحصص",
       "DAYS": "أيام الدوام",
       "SUBJECTS": "حصص المواد",
       "GENERATE": "التوليد والجداول",
       "READINESS": "فحص الجاهزية",
       "UNSAVED": "(تغييرات غير محفوظة)"
+    },
+    "STEPS": {
+      "PUBLISHED": "منشور",
+      "DONE": "جاهز",
+      "UNSAVED": "غير محفوظ"
     },
     "STATE": {
       "LOADING": "جاري تحميل مدخلات الجدول…",

@@ -1,5 +1,6 @@
 <!-- Term / Class (shared with the plans tab) / Section -->
 <app-term-class-selector
+  [class.only-first]="board().length > 0 && selection.classId() === null"
   [terms]="selection.terms()"
   [termsLoading]="selection.isLoading()"
   [termId]="selection.termId()"
@@ -13,21 +14,34 @@
   (sectionChange)="onSectionChange($event)"
 ></app-term-class-selector>
 
-<!-- Subjects of the section (error / loading / select / empty / table) -->
-<app-subject-assignments-table
-  [rows]="rows()"
-  [missingSubjects]="missingSubjects()"
-  [hasSelection]="hasSelection()"
-  [isLoading]="assignmentsLoading()"
-  [errorMessage]="selection.errorMessage() || errorMessage()"
-  [className]="selection.selectedClassName()"
-  [sectionName]="selectedSectionName()"
-  [termLabel]="selection.selectedTermLabel()"
-  [canManage]="canManage()"
-  [openingForm]="openingForm()"
-  (retry)="retry()"
-  (addSubject)="openAddAssignment($event)"
-  (editSubject)="openEditAssignment($event)"
-  (viewPlan)="viewPlan($event)"
-  (toggleStatus)="toggleAssignmentStatus($event)"
-></app-subject-assignments-table>
+<!-- Nothing chosen yet: one click away -->
+@if (board().length > 0 && !selection.errorMessage() && !errorMessage()) {
+
+  <app-pick-board
+    [title]="(selection.classId() === null ? 'SUBJECTS.PLANS_TAB.SELECT_TITLE' : 'GRADES.BOARD.SECTION') | translate"
+    [groups]="board()"
+    (pick)="onBoardPick($event)"
+  />
+
+} @else {
+
+  <!-- Subjects of the section (error / loading / select / empty / table) -->
+  <app-subject-assignments-table
+    [rows]="rows()"
+    [missingSubjects]="missingSubjects()"
+    [hasSelection]="hasSelection()"
+    [isLoading]="assignmentsLoading()"
+    [errorMessage]="selection.errorMessage() || errorMessage()"
+    [className]="selection.selectedClassName()"
+    [sectionName]="selectedSectionName()"
+    [termLabel]="selection.selectedTermLabel()"
+    [canManage]="canManage()"
+    [openingForm]="openingForm()"
+    (retry)="retry()"
+    (addSubject)="openAddAssignment($event)"
+    (editSubject)="openEditAssignment($event)"
+    (viewPlan)="viewPlan($event)"
+    (toggleStatus)="toggleAssignmentStatus($event)"
+  ></app-subject-assignments-table>
+
+}

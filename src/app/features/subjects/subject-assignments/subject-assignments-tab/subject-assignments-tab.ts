@@ -15,6 +15,8 @@ import { Router } from '@angular/router';
 
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { Subscription } from 'rxjs';
 
 import { ApiMessageService } from '../../../../core/services/api-message';
@@ -23,6 +25,7 @@ import { SectionsService } from '../../../../core/services/sections';
 import { SubjectPlansService } from '../../../../core/services/subject-plans';
 import { SubjectsService } from '../../../../core/services/subjects';
 import { TeacherAssignmentsService } from '../../../../core/services/teacher-assignments';
+import { PickBoard, PickGroup, toClassGroups } from '../../../../shared/components/pick-board/pick-board';
 import { ActionResult } from '../../../../shared/services/action-result';
 import { SubjectDto } from '../../../../core/models/subject';
 import { SubjectPlan } from '../../../../core/models/subject-plan';
@@ -69,6 +72,8 @@ import { TeacherAssignment } from '../../../../core/models/teacher-assignment';
     TermClassSelector,
     SubjectAssignmentsTable,
     MatDialogModule,
+    PickBoard,
+    TranslatePipe,
   ],
   templateUrl: './subject-assignments-tab.html',
   styleUrl: './subject-assignments-tab.css',
@@ -141,6 +146,32 @@ export class SubjectAssignmentsTab {
   // =========================
 
   // true when a section is chosen (the table is shown).
+  // Nothing chosen yet: the classes, then the sections of the chosen one.
+  readonly board = computed<PickGroup[]>(() => {
+
+    const isArabic = this.isArabic();
+
+    if (this.hasSelection() || this.selection.termId() === null || this.sectionsLoading()) {
+      return [];
+    }
+
+    if (this.selection.classId() === null) {
+      return toClassGroups(this.selection.classes(), isArabic);
+    }
+
+    const items = this.sections().map(section => ({ id: section.sectionId, label: isArabic ? section.sectionAr : section.sectionEn }));
+
+    return items.length === 0 ? [] : [{ id: 0, label: '', items }];
+  });
+
+  onBoardPick(id: number): void {
+    if (this.selection.classId() === null) {
+      this.onClassChange(id);
+    } else {
+      this.onSectionChange(id);
+    }
+  }
+
   readonly hasSelection = computed(
     () => this.selection.termId() !== null
       && this.selection.classId() !== null

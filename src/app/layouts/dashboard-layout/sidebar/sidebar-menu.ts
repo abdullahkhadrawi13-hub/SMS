@@ -2,7 +2,7 @@ import { UserRole } from '../../../core/models/user-role';
 
 // The groups of the sidebar, in the order they appear.
 // An item with no group goes at the top, under no heading (the dashboard).
-export type MenuGroup = 'today' | 'records' | 'academic' | 'system';
+export type MenuGroup = 'daily' | 'people' | 'results' | 'school';
 
 export interface MenuItem {
   label: string;
@@ -29,10 +29,10 @@ export interface MenuGroupInfo {
 
 export const SIDEBAR_GROUPS: MenuGroupInfo[] = [
   { id: null,       label: null },
-  { id: 'today',    label: 'SIDEBAR.GROUP_TODAY' },
-  { id: 'records',  label: 'SIDEBAR.GROUP_RECORDS' },
-  { id: 'academic', label: 'SIDEBAR.GROUP_ACADEMIC' },
-  { id: 'system',   label: 'SIDEBAR.GROUP_SYSTEM' }
+  { id: 'daily',    label: 'SIDEBAR.GROUP_DAILY' },
+  { id: 'people',   label: 'SIDEBAR.GROUP_PEOPLE' },
+  { id: 'results',  label: 'SIDEBAR.GROUP_RESULTS' },
+  { id: 'school',   label: 'SIDEBAR.GROUP_SCHOOL' }
 ];
 
 // Short names for the roles, so the lists below stay easy to read.
@@ -49,7 +49,7 @@ export const SIDEBAR_MENU: MenuItem[] = [
   },
 
 
-  // ===== Today =====
+  // ===== Daily work: what is opened every day =====
 
   // "My classes": the teacher's own classes and subjects
   // (GET /api/teacherassignments/mine). It replaces Classes, Sections
@@ -59,7 +59,7 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'co_present',
     route: '/my-classes',
     roles: [Teacher],
-    group: 'today'
+    group: 'daily'
   },
 
   // Student: «حضوري», Parent: «حضور أبنائي» (attendance.routes.ts).
@@ -68,7 +68,7 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'fact_check',
     route: '/attendance',
     roles: [Admin, AssistantPrincipal, Teacher, Student, Parent],
-    group: 'today'
+    group: 'daily'
   },
 
   {
@@ -76,54 +76,7 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'grade',
     route: '/grades',
     roles: [Admin, AssistantPrincipal, Teacher, Student, Parent],
-    group: 'today'
-  },
-
-
-  // ===== Records =====
-
-  {
-    label: 'SIDEBAR.STUDENTS',
-    icon: 'school',
-    route: '/students',
-    roles: [Admin, AssistantPrincipal, Teacher],
-    group: 'records'
-  },
-
-  {
-    label: 'SIDEBAR.TEACHERS',
-    icon: 'person',
-    route: '/teachers',
-    roles: [Admin, AssistantPrincipal],
-    group: 'records'
-  },
-
-  {
-    label: 'SIDEBAR.PARENTS',
-    icon: 'family_restroom',
-    route: '/parents',
-    roles: [Admin, AssistantPrincipal],
-    group: 'records'
-  },
-
-
-  // ===== Academic =====
-
-  // Classes and their sections (one section: /classes-sections).
-  {
-    label: 'SIDEBAR.CLASSES_SECTIONS',
-    icon: 'class',
-    route: '/classes-sections',
-    roles: [Admin, AssistantPrincipal],
-    group: 'academic'
-  },
-
-  {
-    label: 'SIDEBAR.SUBJECTS',
-    icon: 'menu_book',
-    route: '/subjects',
-    roles: [Admin, AssistantPrincipal],
-    group: 'academic'
+    group: 'daily'
   },
 
   // Admin and AssistantPrincipal: the inputs, the drafts and the published
@@ -133,8 +86,38 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'schedule',
     route: '/timetable',
     roles: [Admin, AssistantPrincipal, Teacher, Student, Parent],
-    group: 'academic'
+    group: 'daily'
   },
+
+
+  // ===== People =====
+
+  {
+    label: 'SIDEBAR.STUDENTS',
+    icon: 'school',
+    route: '/students',
+    roles: [Admin, AssistantPrincipal, Teacher],
+    group: 'people'
+  },
+
+  {
+    label: 'SIDEBAR.TEACHERS',
+    icon: 'person',
+    route: '/teachers',
+    roles: [Admin, AssistantPrincipal],
+    group: 'people'
+  },
+
+  {
+    label: 'SIDEBAR.PARENTS',
+    icon: 'family_restroom',
+    route: '/parents',
+    roles: [Admin, AssistantPrincipal],
+    group: 'people'
+  },
+
+
+  // ===== Results and reports =====
 
   // The totals of a section. Student and Parent: their term average is
   // above the marks in /grades.
@@ -143,7 +126,15 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'assessment',
     route: '/results',
     roles: [Admin, AssistantPrincipal, Teacher],
-    group: 'academic'
+    group: 'results'
+  },
+
+  {
+    label: 'SIDEBAR.REPORTS',
+    icon: 'description',
+    route: '/reports',
+    roles: [Admin, AssistantPrincipal],
+    group: 'results'
   },
 
   // The staff open a student's history from the student's page (a tab).
@@ -152,18 +143,27 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'history_edu',
     route: '/academic-history',
     roles: [Student, Parent],
-    group: 'academic'
+    group: 'results'
   },
 
 
-  // ===== System =====
+  // ===== The school: set up once, changed from time to time =====
+
+  // Classes and their sections (one section: /classes-sections).
+  {
+    label: 'SIDEBAR.CLASSES_SECTIONS',
+    icon: 'class',
+    route: '/classes-sections',
+    roles: [Admin, AssistantPrincipal],
+    group: 'school'
+  },
 
   {
-    label: 'SIDEBAR.REPORTS',
-    icon: 'description',
-    route: '/reports',
+    label: 'SIDEBAR.SUBJECTS',
+    icon: 'menu_book',
+    route: '/subjects',
     roles: [Admin, AssistantPrincipal],
-    group: 'system'
+    group: 'school'
   },
 
   // AssistantPrincipal: only the academic years option (read only).
@@ -172,7 +172,7 @@ export const SIDEBAR_MENU: MenuItem[] = [
     icon: 'settings',
     route: '/settings',
     roles: [Admin, AssistantPrincipal],
-    group: 'system'
+    group: 'school'
   }
 
 ];

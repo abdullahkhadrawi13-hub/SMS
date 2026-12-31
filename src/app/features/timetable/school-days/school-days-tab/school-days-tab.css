@@ -282,7 +282,6 @@ tr:has(.copy-button:is(:hover, :focus-visible)) app-periods-cell[data-copy]::aft
 
 .next-row {
   display: flex;
-  justify-content: flex-end;
 
   margin-block-start: var(--sp-4);
 }
