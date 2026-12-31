@@ -559,6 +559,7 @@
   },
   "STUDENT_DETAILS": {
     "PAGE": {
+      "EDIT": "Edit details",
       "BACK": "Back to Students",
       "LOADING": "Loading student...",
       "ERROR_TITLE": "Unable to load student",

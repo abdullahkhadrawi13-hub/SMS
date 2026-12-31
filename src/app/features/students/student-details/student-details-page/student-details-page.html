@@ -71,6 +71,13 @@
           </span>
         </span>
 
+        @if (canManage()) {
+          <button actions mat-flat-button type="button" (click)="openEdit()">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            {{ 'STUDENT_DETAILS.PAGE.EDIT' | translate }}
+          </button>
+        }
+
       </app-page-header>
     }
 

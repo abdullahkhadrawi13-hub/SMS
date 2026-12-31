@@ -31,11 +31,15 @@ import {
   getStudentSectionName
 } from '../student-details';
 import { getFullName, getInitials, getAvatarTone } from '../../../../shared/utils/person-name';
+import { ActionResult } from '../../../../shared/services/action-result';
+import { formInUrl } from '../../../../shared/utils/form-in-url';
 import { StudentHistory } from '../../../academic-history/student-history/student-history';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { StudentStatusBadge } from '../../../../shared/components/student-status/student-status';
+
+import { StudentFormResult, StudentsForm } from '../../students-form/students-form';
 
 // The tabs of the page. The active one is in the URL: /students/5?tab=grades
 // (no ?tab = the details tab).
@@ -82,6 +86,7 @@ export class StudentDetailsPage {
   private readonly attendanceAccess = inject(AttendanceAccessService);
   private readonly permissions = inject(Permissions);
   private readonly language = inject(Language);
+  private readonly actionResult = inject(ActionResult);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly route = inject(ActivatedRoute);
@@ -126,6 +131,26 @@ export class StudentDetailsPage {
   // Passed to the details tab (student-info-tab).
   readonly canViewPrivateInfo = this.permissions.canViewStudentPrivateInfo;
 
+  // Only the Admin edits a student.
+  readonly canManage = this.permissions.canManageStudents;
+
+  // The edit form of this student, the same one as in the students list:
+  // /students/5?edit=5 (shared/utils/form-in-url.ts).
+  private readonly form = formInUrl({
+    component: StudentsForm,
+    historyId: 'students-form',
+    stepKey: 'studentForm',
+    // Always the student of the page, whatever id the address has.
+    data: () => ({ studentId: this.studentId() }),
+    canOpen: () => this.canManage() && this.studentId() > 0,
+    closed: (result?: StudentFormResult) => {
+      if (result?.success) {
+        this.loadStudent();
+        this.actionResult.show('success', result.message);
+      }
+    }
+  });
+
   // true = the page was opened from the students list in this visit,
   // so "Back" returns to that list (same search, filter and page).
   private readonly fromStudentsList =
@@ -167,6 +192,7 @@ export class StudentDetailsPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(params => {
         this.showTab(this.toAllowedTab(params.get('tab')));
+        this.form.syncWithUrl(params);
       });
   }
 
@@ -297,6 +323,10 @@ export class StudentDetailsPage {
     } else {
       this.router.navigate(['/students']);
     }
+  }
+
+  openEdit(): void {
+    this.form.openEdit(this.studentId());
   }
 
   retry(): void {
