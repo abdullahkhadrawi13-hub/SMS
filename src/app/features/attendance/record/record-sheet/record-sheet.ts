@@ -1,11 +1,14 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Language } from '../../../../core/services/language';
+import { Permissions } from '../../../../core/services/permissions';
 import {
   AttendanceDraft,
   AttendanceSheetStats,
@@ -51,6 +54,7 @@ interface AttendanceSheetRow {
 @Component({
   selector: 'app-record-sheet',
   imports: [
+    RouterLink,
     MatButtonModule,
     MatIconModule,
     TranslatePipe,
@@ -63,6 +67,9 @@ interface AttendanceSheetRow {
 export class RecordSheet {
 
   private readonly language = inject(Language);
+
+  // Not the attendance officer: a teacher may open only their own students.
+  readonly canOpenStudent = !inject(Permissions).isTeacher();
 
   // ===== Inputs (all data is owned and loaded by the record tab) =====
 

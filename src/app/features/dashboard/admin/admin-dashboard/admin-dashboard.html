@@ -1,19 +1,6 @@
-<app-page-header
-  [title]="'DASHBOARD.TITLE' | translate"
-  [subtitle]="'DASHBOARD.SUBTITLE' | translate"
->
-  <!-- Opens the form here, over the dashboard (its code loads on the click) -->
-  <button actions mat-stroked-button type="button" class="add-student" (click)="openAddStudent()">
-    <mat-icon>person_add</mat-icon>
-    {{ 'DASHBOARD.ADD_STUDENT' | translate }}
-  </button>
+<app-page-header [title]="'DASHBOARD.TITLE' | translate" [subtitle]="todayText()" />
 
-  <a actions mat-flat-button routerLink="/attendance">
-    <mat-icon>fact_check</mat-icon>
-    {{ 'DASHBOARD.RECORD_ATTENDANCE' | translate }}
-  </a>
-</app-page-header>
-
+<app-quick-tasks [progress]="progress()" (addStudent)="openAddStudent()" />
 
 @if (loader.errorMessage()) {
 

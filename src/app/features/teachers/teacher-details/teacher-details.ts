@@ -16,6 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { TeachersService } from '../../../core/services/teachers';
 import { ApiMessageService } from '../../../core/services/api-message';
 import { Language } from '../../../core/services/language';
+import { Permissions } from '../../../core/services/permissions';
 import { TeacherListDto } from '../../../core/models/teacher';
 import {
   getArabicName,
@@ -33,6 +34,11 @@ export interface TeacherDetailsDialogData {
   teacherId: number;
 }
 
+// edit: "Edit details" was pressed (the page opens the form).
+export interface TeacherDetailsResult {
+  edit: boolean;
+}
+
 
 
 
@@ -40,7 +46,7 @@ export interface TeacherDetailsDialogData {
 // Header: the avatar, the name in the language of the page, the account
 // badge and the teacher number. Body: "Teacher details" and "Account",
 // two label / value lists with a rule between them (no inner cards).
-// Read-only: editing is from ⋮ in the teachers list.
+// "Edit details" (Admin) closes it, and the page opens the form.
 //
 // The look is shared, in styles.css: the dialog layout (.fd, .fd-head,
 // .fd-body, .fd-foot) and the "Details dialog" (.dd-head, .dd-list…),
@@ -74,12 +80,14 @@ export class TeacherDetails {
 
   // Reference used to close the details dialog.
   private readonly dialogRef =
-    inject(MatDialogRef<TeacherDetails>);
+    inject(MatDialogRef<TeacherDetails, TeacherDetailsResult>);
 
   // Id of the teacher to display.
   private readonly data =
     inject<TeacherDetailsDialogData>(MAT_DIALOG_DATA);
 
+
+  readonly canManage = inject(Permissions).canManageTeachers;
 
   // The teacher returned by the API.
   readonly teacher = signal<TeacherListDto | null>(null);
@@ -176,6 +184,11 @@ export class TeacherDetails {
   // Closes the dialog.
   close(): void {
     this.dialogRef.close();
+  }
+
+
+  edit(): void {
+    this.dialogRef.close({ edit: true });
   }
 
 

@@ -22,7 +22,7 @@
         {{ 'PARENTS.TABLE.PHONE' | translate }}
 
         @if (p.phoneNumber) {
-          <bdi class="tabular" dir="ltr">{{ p.phoneNumber }}</bdi>
+          <a class="tel-link tabular" dir="ltr" [href]="'tel:' + p.phoneNumber">{{ p.phoneNumber }}</a>
         } @else {
           —
         }
@@ -195,7 +195,7 @@
           <dt>{{ 'PARENTS.TABLE.PHONE' | translate }}</dt>
           <dd>
             @if (p.phoneNumber) {
-              <bdi dir="ltr" class="tabular">{{ p.phoneNumber }}</bdi>
+              <a class="tel-link tabular" dir="ltr" [href]="'tel:' + p.phoneNumber">{{ p.phoneNumber }}</a>
             } @else {
               <span class="dd-missing">—</span>
             }
@@ -256,4 +256,11 @@
   <button mat-stroked-button type="button" (click)="close()">
     {{ 'PARENTS.DETAILS.CLOSE' | translate }}
   </button>
+
+  @if (canManage() && parent()) {
+    <button mat-flat-button type="button" (click)="edit()">
+      <mat-icon aria-hidden="true">edit</mat-icon>
+      {{ 'PARENTS.DETAILS.EDIT' | translate }}
+    </button>
+  }
 </footer>

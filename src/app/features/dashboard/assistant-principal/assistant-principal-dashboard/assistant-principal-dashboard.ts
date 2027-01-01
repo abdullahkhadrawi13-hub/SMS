@@ -1,9 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 
 import { DashboardService } from '../../../../core/services/dashboard';
 import { Language } from '../../../../core/services/language';
@@ -14,6 +11,8 @@ import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { TodayAttendanceCard } from '../../shared/today-attendance-card/today-attendance-card';
 import { AttentionCard } from '../../shared/attention-card/attention-card';
 import { CurrentTermCard } from '../../shared/current-term-card/current-term-card';
+import { attendanceProgress, todayText } from '../../shared/today';
+import { QuickTasks } from '../../shared/quick-tasks/quick-tasks';
 import { adminNumbers } from '../../shared/admin-numbers';
 import { dashboardLoader } from '../../shared/dashboard-loader';
 
@@ -29,11 +28,9 @@ import { dashboardLoader } from '../../shared/dashboard-loader';
 @Component({
   selector: 'app-assistant-principal-dashboard',
   imports: [
-    RouterLink,
     TranslatePipe,
-    MatButtonModule,
-    MatIconModule,
     PageHeader,
+    QuickTasks,
     StateCard,
     TodayAttendanceCard,
     NumbersStrip,
@@ -49,6 +46,12 @@ export class AssistantPrincipalDashboard implements OnInit {
   private readonly language = inject(Language);
 
   readonly loader = dashboardLoader(() => this.dashboardService.getSchool());
+
+  // "الخميس، 31/12/2026"
+  readonly todayText = computed(() => todayText(this.language.currentDirection() === 'rtl'));
+
+  // Today's attendance, on its task.
+  readonly progress = computed(() => attendanceProgress(this.loader.data()?.today ?? null));
 
   // Students, teachers, parents and classes (app-numbers-strip).
   readonly numbers = computed(() => {

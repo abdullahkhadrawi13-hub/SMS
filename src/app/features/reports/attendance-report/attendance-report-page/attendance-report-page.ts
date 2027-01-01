@@ -23,6 +23,7 @@ import { SchoolSettingsService } from '../../../../core/services/school-settings
 import { SectionsService } from '../../../../core/services/sections';
 import { NumbersStrip } from '../../../../shared/components/numbers-strip/numbers-strip';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
+import { PickBoard, toClassGroups } from '../../../../shared/components/pick-board/pick-board';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { AttendanceDaysOff } from '../../../attendance/shared/attendance-days-off';
 import {
@@ -59,6 +60,7 @@ import { ReportStudents } from '../report-students/report-students';
     TranslatePipe,
     PageHeader,
     NumbersStrip,
+    PickBoard,
     StateCard,
     ReportFilters,
     ReportSections,
@@ -114,6 +116,10 @@ export class AttendanceReportPage implements OnInit {
       term ? { from: term.startDate.slice(0, 10), to: term.endDate.slice(0, 10) } : null
     );
   });
+
+
+  // No class yet: every class, to open one.
+  readonly board = computed(() => toClassGroups(this.classes(), this.isArabic()));
 
 
   // ===== The choice =====

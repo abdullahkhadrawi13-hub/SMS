@@ -74,25 +74,34 @@ button[aria-pressed='true'] {
 .classes {
   display: grid;
 
-  gap: var(--sp-3);
+  gap: var(--sp-1);
+}
+
+/* One line for a class, so 12 classes fit beside the week */
+.classes > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: var(--sp-2);
 }
 
 .class-name {
-  display: block;
-
-  margin-block-end: var(--sp-1);
-
-  color: var(--muted);
+  color: var(--text);
 
   font-size: var(--fs-13);
-  font-weight: 600;
+  line-height: var(--h-control);
 }
 
 .letters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 36px);
 
-  gap: 6px;
+  gap: var(--sp-1);
+}
+
+.letters button {
+  padding-inline: 0;
 }
 
 
@@ -167,27 +176,31 @@ button[aria-pressed='true'] {
 }
 
 
-/* ---------- Narrow screens: above the week ---------- */
+/* ---------- Narrow screens: the switch, above the week ---------- */
 
 @media (max-width: 1099.98px) {
 
-  .classes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The page has a list for the sections and the teachers */
+  .classes,
+  .search,
+  p,
+  .teachers {
+    display: none;
   }
 
-  .teachers {
-    display: grid;
-    flex: none;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  .choice-switch {
+    width: 100%;
+    max-width: 360px;
+  }
 
-    min-height: 0;
-    max-height: 180px;
+  :host(:not(.is-day)) {
+    padding: var(--sp-3) var(--sp-4) 0;
   }
 
 }
 
 
-/* ---------- Phone: the page has a list for the sections and teachers ---------- */
+/* ---------- Phone ---------- */
 
 @media (max-width: 719.98px) {
 
@@ -196,11 +209,8 @@ button[aria-pressed='true'] {
     padding: var(--sp-3) var(--sp-4);
   }
 
-  .classes,
-  .search,
-  p,
-  .teachers {
-    display: none;
+  .choice-switch {
+    max-width: none;
   }
 
   :host(.is-day) .choice-switch,

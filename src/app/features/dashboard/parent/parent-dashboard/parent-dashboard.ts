@@ -10,6 +10,7 @@ import { StudentStatus } from '../../../../core/models/student';
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { DashboardService } from '../../../../core/services/dashboard';
 import { Language } from '../../../../core/services/language';
+import { QuickTasks } from '../../shared/quick-tasks/quick-tasks';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 
@@ -27,7 +28,7 @@ import { isAbsentToday } from '../../shared/attendance-numbers';
 // The current term is in the page subtitle.
 @Component({
   selector: 'app-parent-dashboard',
-  imports: [TranslatePipe, MatIconModule, PageHeader, StateCard, NoticesCard, ChildCard],
+  imports: [TranslatePipe, MatIconModule, PageHeader, QuickTasks, StateCard, NoticesCard, ChildCard],
   templateUrl: './parent-dashboard.html',
   styleUrl: '../../shared/dashboard-page.css',
 })

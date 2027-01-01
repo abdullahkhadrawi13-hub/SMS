@@ -1,0 +1,27 @@
+<h2>{{ title() }}</h2>
+
+<div class="groups" [class.is-flat]="!groups()[0]?.label">
+  @for (group of groups(); track group.id) {
+    <div class="group" role="group" [attr.aria-label]="group.label || title()">
+
+      @if (group.label) {
+        <span class="group-label" aria-hidden="true">{{ group.label }}</span>
+      }
+
+      <div class="items">
+        @for (item of group.items; track item.id) {
+          <button type="button" [attr.data-tone]="item.tone" (click)="pick.emit(item.id)">
+            <strong>{{ item.label }}</strong>
+
+            @if (item.noteKey) {
+              <small>{{ item.noteKey | translate: item.noteParams }}</small>
+            } @else if (item.note) {
+              <small>{{ item.note }}</small>
+            }
+          </button>
+        }
+      </div>
+
+    </div>
+  }
+</div>

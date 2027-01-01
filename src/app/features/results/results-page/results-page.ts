@@ -8,7 +8,7 @@ import { forkJoin, Subscription } from 'rxjs';
 import { ApiResponse } from '../../../core/models/api-response';
 import { SectionResults } from '../../../core/models/results';
 import { SchoolClassSimpleDto } from '../../../core/models/school-class';
-import { ActiveSectionDto } from '../../../core/models/section';
+import { ActiveSectionDto, Section } from '../../../core/models/section';
 import { TeacherAssignment } from '../../../core/models/teacher-assignment';
 import { AcademicTermsService } from '../../../core/services/academic-terms';
 import { AcademicYearsService } from '../../../core/services/academic-years';
@@ -21,6 +21,7 @@ import { SectionsService } from '../../../core/services/sections';
 import { TeacherAssignmentsService } from '../../../core/services/teacher-assignments';
 import { NumbersStrip } from '../../../shared/components/numbers-strip/numbers-strip';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { PickBoard, SectionRow, toSectionGroups } from '../../../shared/components/pick-board/pick-board';
 import { StateCard } from '../../../shared/components/state-card/state-card';
 import { TermOption } from '../../subjects/shared/subjects-shared';
 
@@ -45,6 +46,7 @@ import { ResultsSelector } from '../results-selector/results-selector';
     TranslatePipe,
     PageHeader,
     NumbersStrip,
+    PickBoard,
     StateCard,
     ResultsCard,
     ResultsSelector,
@@ -153,6 +155,27 @@ export class ResultsPage implements OnInit {
       }
       : { key: 'RESULTS.SUBTITLE_TEACHER', params: {} };
   });
+
+  // Staff: the active sections of the school, for the board.
+  private readonly allSections = signal<Section[]>([]);
+
+  // Nothing is chosen yet: every section, to open one.
+  private readonly boardRows = computed<SectionRow[]>(
+    () => this.mode() === 'teacher' ? this.assignments() : this.allSections()
+  );
+
+  readonly board = computed(() =>
+    toSectionGroups(this.boardRows(), this.isArabic(), this.classes().map(c => c.schoolClassId))
+  );
+
+  onBoardPick(sectionId: number): void {
+
+    const row = this.boardRows().find(r => r.sectionId === sectionId);
+
+    if (row) {
+      this.changeUrl({ classId: row.classId, sectionId });
+    }
+  }
 
   // Nothing to show yet: what to do.
   readonly emptyKey = computed(() => {
@@ -268,8 +291,22 @@ export class ResultsPage implements OnInit {
           this.classes.set(classes.data);
           this.isReady.set(true);
           this.applyUrl();
+          this.loadAllSections();
         },
         error: (error: HttpErrorResponse) => this.onRequestError('terms and classes', error),
+      });
+  }
+
+
+  // GET /api/sections?isActive=true
+  // If it fails, the lists above still choose a section.
+  private loadAllSections(): void {
+    this.sectionsService
+      .getAllSections({ isActive: true })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: response => this.allSections.set(response.success ? response.data : []),
+        error: (error: HttpErrorResponse) => console.error('Failed to load all sections:', error),
       });
   }
 

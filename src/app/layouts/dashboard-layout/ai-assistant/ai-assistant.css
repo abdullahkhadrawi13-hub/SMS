@@ -3,8 +3,8 @@
 :host {
   position: absolute;
   z-index: 5;
-  inset-inline-end: var(--sp-6);
-  bottom: var(--ai-bottom, var(--sp-6));
+  inset-inline-end: var(--sp-2);
+  bottom: var(--ai-bottom, var(--sp-3));
 }
 
 
@@ -14,8 +14,8 @@
   display: grid;
   place-items: center;
 
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   padding: 0;
 
   border: 0;
@@ -41,7 +41,7 @@
   flex-direction: column;
 
   width: min(400px, 100vw - 2 * var(--sp-4));
-  height: min(600px, 100dvh - var(--topbar-h) - var(--ai-bottom, var(--sp-6)) - var(--sp-4));
+  height: min(600px, 100dvh - var(--topbar-h) - var(--ai-bottom, var(--sp-3)) - var(--sp-4));
   box-sizing: border-box;
   overflow: hidden;
 

@@ -59,8 +59,10 @@ export interface ParentDetailsDialogData {
 }
 
 // changed: a child was linked or unlinked (the page reloads the list).
+// edit: "Edit details" was pressed (the page opens the form).
 export interface ParentDetailsResult {
   changed: boolean;
+  edit?: boolean;
 }
 
 
@@ -80,7 +82,7 @@ interface ChildView extends ParentChildDto {
 // important part of a parent), then "Parent details" and "Account", two
 // label / value lists, with a rule between the sections (no inner cards).
 // Admin links and unlinks children here; AssistantPrincipal only reads.
-// Editing the parent is from ⋮ in the parents list.
+// "Edit details" (Admin) closes it, and the page opens the form.
 //
 // The look is shared, in styles.css: the dialog layout (.fd, .fd-head,
 // .fd-body, .fd-foot) and the "Details dialog" (.dd-head, .dd-list…),
@@ -376,6 +378,10 @@ export class ParentDetails {
 
   close(): void {
     this.dialogRef.close({ changed: this.changed });
+  }
+
+  edit(): void {
+    this.dialogRef.close({ changed: this.changed, edit: true });
   }
 
   retry(): void {

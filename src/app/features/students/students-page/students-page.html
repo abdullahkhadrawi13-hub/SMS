@@ -97,9 +97,9 @@
       (pageChange)="onPageChange($event)"
       (viewStudent)="openStudentDetails($event)"
       (editStudent)="openEditStudent($event)"
-      (toggleStatus)="toggleStudentStatus($event)"
-      (resetPassword)="openResetPassword($event)"
-      (changeStudentStatus)="openStudentStatus($event)"
+      (toggleStatus)="actions.toggleAccount($event)"
+      (resetPassword)="actions.resetPassword($event)"
+      (changeStudentStatus)="actions.changeStatus($event)"
     ></app-students-table>
 
   </div>

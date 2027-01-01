@@ -56,7 +56,7 @@ header {
 .title {
   flex: 1;
 
-  min-width: 200px;
+  min-width: 180px;
 }
 
 h2 {
@@ -131,8 +131,28 @@ p mat-icon {
   }
 
   app-draft-picker {
-    border-block-end: 1px solid var(--rule);
     border-inline-end: 0;
+  }
+
+  .is-day app-draft-picker {
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .phone-list {
+    display: flex;
+
+    width: 240px;
+  }
+
+  /* The list above already says it */
+  section:not(.is-day) h2 {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
 }
@@ -143,8 +163,6 @@ p mat-icon {
 @media (max-width: 719.98px) {
 
   .phone-list {
-    display: flex;
-
     width: 100%;
   }
 
@@ -162,17 +180,6 @@ p mat-icon {
 
   .open-help {
     display: inline;
-  }
-
-  /* The list above already says it */
-  section:not(.is-day) h2 {
-    position: absolute;
-
-    width: 1px;
-    height: 1px;
-
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   /* Nothing is marked on the phone, but in a whole day */

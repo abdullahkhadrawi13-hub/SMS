@@ -1,5 +1,6 @@
 <!-- Term / Class (shared with the assignments tab), on the page background -->
 <app-term-class-selector
+  [class.only-first]="board().length > 0 && !hasSelection()"
   [terms]="selection.terms()"
   [termsLoading]="selection.isLoading()"
   [termId]="selection.termId()"
@@ -22,7 +23,17 @@
 
 }
 
-<!-- No class chosen yet -->
+<!-- No class chosen yet: every class, one click away -->
+@else if (!hasSelection() && board().length > 0) {
+
+  <app-pick-board
+    [title]="'SUBJECTS.PLANS_TAB.SELECT_TITLE' | translate"
+    [groups]="board()"
+    (pick)="onClassChange($event)"
+  />
+
+}
+
 @else if (!hasSelection()) {
 
   <app-state-card

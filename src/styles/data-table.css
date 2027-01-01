@@ -392,3 +392,23 @@ button.data-link {
   }
 
 }
+
+
+/* ---------- Small computer screens ----------
+   The sidebar takes its part of 1024px: the login ID and the phone number
+   (they are on the person's page) give their place to the rest. */
+@media (max-width: 1239.98px) {
+
+  .data-card .data-table table {
+    min-width: 640px;
+  }
+
+  .data-card .data-table :is(.mat-column-loginId, .mat-column-phoneNumber) {
+    display: none;
+  }
+
+  .data-person {
+    min-width: 200px;
+  }
+
+}

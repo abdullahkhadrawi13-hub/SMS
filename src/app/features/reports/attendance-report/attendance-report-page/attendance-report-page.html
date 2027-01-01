@@ -89,6 +89,14 @@
 
   }
 
+} @else if (board().length > 0) {
+
+  <app-pick-board
+    [title]="'ATTENDANCE_REPORT.EMPTY.SELECT_TITLE' | translate"
+    [groups]="board()"
+    (pick)="onClassChange($event)"
+  />
+
 } @else {
 
   <app-state-card

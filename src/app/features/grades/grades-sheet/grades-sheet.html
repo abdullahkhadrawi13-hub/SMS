@@ -183,7 +183,7 @@
 
                 <!-- Student (stays visible while scrolling sideways) -->
                 <th class="student-col" scope="row">
-                  <span class="student-name">{{ row.name }}</span>
+                  <a class="student-name name-link" [routerLink]="['/students', row.student.studentId]" [queryParams]="{ tab: 'grades' }">{{ row.name }}</a>
                   <span class="student-number tabular">{{ row.student.studentNumber }}</span>
                 </th>
 

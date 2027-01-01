@@ -1,13 +1,6 @@
-<app-page-header
-  [title]="'DASHBOARD.TITLE' | translate"
-  [subtitle]="'DASHBOARD.SUBTITLE' | translate"
->
-  <a actions mat-flat-button routerLink="/attendance">
-    <mat-icon>fact_check</mat-icon>
-    {{ 'DASHBOARD.RECORD_ATTENDANCE' | translate }}
-  </a>
-</app-page-header>
+<app-page-header [title]="'DASHBOARD.TITLE' | translate" [subtitle]="todayText()" />
 
+<app-quick-tasks [progress]="progress()" />
 
 @if (loader.errorMessage()) {
 

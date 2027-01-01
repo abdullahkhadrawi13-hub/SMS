@@ -7,6 +7,8 @@ import {
   output,
 } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 import { MatIconModule } from '@angular/material/icon';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -30,6 +32,7 @@ import {
 @Component({
   selector: 'app-grades-sheet-phone',
   imports: [
+    RouterLink,
     MatIconModule,
     TranslatePipe,
   ],

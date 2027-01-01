@@ -29,6 +29,7 @@ import { SectionsService } from '../../../core/services/sections';
 import { StudentGradesService } from '../../../core/services/student-grades';
 import { TeacherAssignmentsService } from '../../../core/services/teacher-assignments';
 import { ActionResult } from '../../../shared/services/action-result';
+import { PickBoard, PickGroup, toSectionGroups } from '../../../shared/components/pick-board/pick-board';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { SaveBar } from '../../../shared/components/save-bar/save-bar';
 import { LeaveConfirmation } from '../../../core/guards/unsaved-changes-guard';
@@ -106,6 +107,7 @@ import { GradeHistoryCache } from '../grade-history-cache';
     GradesSelector,
     GradesSheet,
     PageHeader,
+    PickBoard,
     SaveBar,
     TranslatePipe,
   ],
@@ -309,6 +311,52 @@ export class GradesPage implements OnInit, LeaveConfirmation {
         ? 'no-assignments'
         : 'select'
   );
+
+  // Nothing is open yet. Staff: the sections that have subjects, then the
+  // subjects of the chosen one. Teacher: their own subjects.
+  readonly board = computed<PickGroup[]>(() => {
+
+    if (this.assignmentId() !== null || this.errorMessage() || this.assignmentsLoading()) {
+      return [];
+    }
+
+    if (this.mode() === 'staff' && this.sectionId() === null) {
+      return toSectionGroups(
+        this.assignments(),
+        this.isArabic(),
+        this.classes().map(c => c.schoolClassId),
+      );
+    }
+
+    const options = this.assignmentOptions();
+
+    return options.length === 0 ? [] : [{
+      id: 0,
+      label: '',
+      items: options.map(o => ({ id: o.teacherAssignmentId, label: o.label, note: o.teacherName })),
+    }];
+  });
+
+  readonly boardTitleKey = computed(() =>
+    this.mode() === 'staff' && this.sectionId() === null
+      ? 'GRADES.BOARD.SECTION'
+      : 'GRADES.BOARD.SUBJECT'
+  );
+
+  onBoardPick(id: number): void {
+
+    if (this.mode() === 'teacher' || this.sectionId() !== null) {
+      this.onAssignmentChange(id);
+      return;
+    }
+
+    const classId = this.assignments().find(a => a.sectionId === id)?.classId;
+
+    if (classId !== undefined) {
+      this.onClassChange(classId);
+      this.onSectionChange(id);
+    }
+  }
 
   // The saved mark and the max mark of each cell, to check the draft.
   private readonly savedMarks = computed(() => {

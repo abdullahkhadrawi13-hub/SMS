@@ -41,7 +41,7 @@ import {
 } from '../teacher-filter/teacher-filter';
 import { TeacherTable } from '../teacher-table/teacher-table';
 import { TeacherForm, TeacherFormResult } from '../teacher-form/teacher-form';
-import { TeacherDetails } from '../teacher-details/teacher-details';
+import { TeacherDetails, TeacherDetailsDialogData, TeacherDetailsResult } from '../teacher-details/teacher-details';
 import { getAvatarTone } from '../../../shared/utils/person-name';
 
 
@@ -389,14 +389,23 @@ export class TeachersPage {
   // Opens the teacher details dialog (GET /api/teachers/{teacherId}).
   openTeacherDetails(teacherId: number): void {
 
-    this.dialog.open(TeacherDetails, {
-      width: '760px',
-      maxWidth: '95vw',
-      maxHeight: '90vh',
-      // Shared dialog panel (styles.css): full screen on the phone
-      panelClass: 'form-dialog',
-      data: { teacherId },
-    });
+    this.dialog
+      .open<TeacherDetails, TeacherDetailsDialogData, TeacherDetailsResult>(TeacherDetails, {
+        width: '760px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+        // Shared dialog panel (styles.css): full screen on the phone
+        panelClass: 'form-dialog',
+        data: { teacherId },
+      })
+      // beforeClosed: the form is in the URL before DialogHistory takes the
+      // step of this dialog out, as with a ⋮ menu item.
+      .beforeClosed()
+      .subscribe(result => {
+        if (result?.edit) {
+          this.openEditTeacher(teacherId);
+        }
+      });
   }
 
 

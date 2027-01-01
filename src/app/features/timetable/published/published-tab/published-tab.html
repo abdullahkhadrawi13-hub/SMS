@@ -84,11 +84,10 @@
 
 } @else if (timetable(); as current) {
 
-  <section class="data-card status">
+  <div class="status">
     <mat-icon aria-hidden="true">check_circle</mat-icon>
 
     <div>
-      <h2>{{ 'TIMETABLE.PUBLISHED.TITLE' | translate }}</h2>
       <p>{{ 'TIMETABLE.PUBLISHED.SINCE' | translate: { time: publishedAt() } }}</p>
 
       @if (showEdit() && hasWaitingCopy()) {
@@ -98,7 +97,7 @@
 
     <ng-container [ngTemplateOutlet]="choice" />
     <ng-container [ngTemplateOutlet]="editButton" />
-  </section>
+  </div>
 
   <app-draft-view
     [lessons]="lessons()"

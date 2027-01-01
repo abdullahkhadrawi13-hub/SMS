@@ -16,6 +16,7 @@
 
   <!-- Which sheet: teacher (class and subject) or staff (term → class → section → subject) -->
   <app-grades-selector
+    [class.only-first]="mode() === 'staff' && sectionId() === null && board().length > 0"
     [mode]="mode()"
     [terms]="terms()"
     [termsLoading]="termsLoading()"
@@ -36,22 +37,35 @@
   ></app-grades-selector>
 
 
-  <!-- The sheet (loading / error / empty / table) -->
-  <app-grades-sheet
-    [sheet]="sheet()"
-    [draft]="draft()"
-    [editable]="editable()"
-    [viewer]="viewer()"
-    [termName]="sheetTermName()"
-    [teacherName]="sheetTeacherName()"
-    [loading]="sheetLoading()"
-    [saving]="saving()"
-    [errorMessage]="errorMessage()"
-    [canRetry]="errorRetryable()"
-    [emptyState]="emptyState()"
-    (markChange)="onMarkChange($event)"
-    (retry)="retry()"
-  ></app-grades-sheet>
+  <!-- Nothing chosen yet: the sections, then the subjects, one click away -->
+  @if (board().length > 0) {
+
+    <app-pick-board
+      [title]="boardTitleKey() | translate"
+      [groups]="board()"
+      (pick)="onBoardPick($event)"
+    />
+
+  } @else {
+
+    <!-- The sheet (loading / error / empty / table) -->
+    <app-grades-sheet
+      [sheet]="sheet()"
+      [draft]="draft()"
+      [editable]="editable()"
+      [viewer]="viewer()"
+      [termName]="sheetTermName()"
+      [teacherName]="sheetTeacherName()"
+      [loading]="sheetLoading()"
+      [saving]="saving()"
+      [errorMessage]="errorMessage()"
+      [canRetry]="errorRetryable()"
+      [emptyState]="emptyState()"
+      (markChange)="onMarkChange($event)"
+      (retry)="retry()"
+    ></app-grades-sheet>
+
+  }
 
 
   <!-- Unsaved marks: Undo / Save sheet (shared save bar) -->

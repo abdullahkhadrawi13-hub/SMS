@@ -1,0 +1,163 @@
+/* ================================
+   Pick board (shared): a line for every class, a button for every section
+   Colours and sizes from src/tokens.css only. Logical properties only.
+   ================================ */
+
+:host {
+  display: block;
+
+  padding: 20px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+
+  background: var(--surface);
+}
+
+h2 {
+  margin: 0 0 var(--sp-4);
+
+  color: var(--text);
+
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+
+  gap: var(--sp-3) var(--sp-8);
+}
+
+.groups.is-flat {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.group {
+  display: flex;
+  align-items: flex-start;
+
+  gap: var(--sp-3);
+}
+
+.group-label {
+  flex: none;
+
+  width: 112px;
+  padding-block-start: 14px;
+
+  color: var(--text);
+
+  font-size: var(--fs-14);
+  line-height: 1.4;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: var(--sp-2);
+
+  min-width: 0;
+}
+
+button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+
+  min-width: 72px;
+  min-height: 48px;
+  padding: var(--sp-1) var(--sp-3);
+
+  border: 1px solid var(--control);
+  border-radius: var(--r-control);
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: 400 var(--fs-14) / 1.4 var(--font);
+
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+
+.is-flat button {
+  min-width: 160px;
+  min-height: 56px;
+}
+
+button:hover {
+  border-color: var(--accent);
+
+  background: var(--accent-soft);
+}
+
+strong {
+  font-weight: 600;
+}
+
+small {
+  color: var(--muted);
+
+  font-size: var(--fs-12);
+}
+
+button[data-tone='ok'] {
+  border-color: var(--ok-line);
+
+  background: var(--ok-bg);
+}
+
+button[data-tone='warn'] {
+  border-color: var(--warn-line);
+
+  background: var(--warn-bg);
+}
+
+button[data-tone='ok'] :is(strong, small) {
+  color: var(--ok-ink);
+}
+
+button[data-tone='warn'] :is(strong, small) {
+  color: var(--warn-ink);
+}
+
+
+/* ---------- Phone (under 720px) ---------- */
+
+@media (max-width: 719.98px) {
+
+  :host {
+    padding: var(--sp-4);
+  }
+
+  .group-label {
+    width: 84px;
+  }
+
+  /* Three sections in one line */
+  .groups:not(.is-flat) .items {
+    gap: var(--sp-1);
+  }
+
+  .groups:not(.is-flat) button {
+    min-width: 66px;
+    padding-inline: var(--sp-1);
+  }
+
+  .is-flat button {
+    flex: 1 1 140px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  button {
+    transition: none;
+  }
+
+}

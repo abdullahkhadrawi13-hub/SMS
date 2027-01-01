@@ -63,7 +63,7 @@
 
                   <span class="data-item-line2">
                     @if (parent.phoneNumber) {
-                      <span class="tabular" dir="ltr">{{ parent.phoneNumber }}</span>
+                      <a class="tel-link tabular" dir="ltr" [href]="'tel:' + parent.phoneNumber">{{ parent.phoneNumber }}</a>
                       <span aria-hidden="true">·</span>
                     }
 
@@ -126,7 +126,7 @@
 
                 <td mat-cell *matCellDef="let parent" class="data-muted">
                   @if (parent.phoneNumber) {
-                    <span dir="ltr">{{ parent.phoneNumber }}</span>
+                    <a class="tel-link" dir="ltr" [href]="'tel:' + parent.phoneNumber">{{ parent.phoneNumber }}</a>
                   } @else {
                     —
                   }

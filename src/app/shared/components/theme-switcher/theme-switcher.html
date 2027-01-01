@@ -1,36 +1,14 @@
-<!-- A switch (role="switch"): aria-checked says whether the dark theme is on,
-     and the CSS draws the sky or the night from that same attribute.
-     The label stays "الوضع الداكن"; the state is read from aria-checked. -->
+<!-- A switch (role="switch"): aria-checked says whether the dark theme is on.
+     The icon is the theme of now: a sun, or a moon. -->
 <button
+  mat-icon-button
   type="button"
   role="switch"
-  class="theme-button"
-  [class.compact]="compact()"
   [attr.aria-checked]="isDark()"
   (click)="switchTheme()"
   [attr.aria-label]="'NAVBAR.THEME_DARK' | translate"
-  [matTooltip]="'NAVBAR.THEME_DARK' | translate">
+  [matTooltip]="(isDark() ? 'NAVBAR.TO_LIGHT' : 'NAVBAR.TO_DARK') | translate">
 
-  <!-- The drawing: decoration only, hidden from screen readers -->
-  <span class="pill" aria-hidden="true">
-
-    <!-- light theme: two clouds -->
-    <span class="cloud cloud-a"></span>
-    <span class="cloud cloud-b"></span>
-
-    <!-- dark theme: four stars -->
-    <span class="star star-1"></span>
-    <span class="star star-2"></span>
-    <span class="star star-3"></span>
-    <span class="star star-4"></span>
-
-    <!-- the sun in the light theme, the moon (with its craters) in the dark -->
-    <span class="knob">
-      <span class="crater crater-a"></span>
-      <span class="crater crater-b"></span>
-      <span class="crater crater-c"></span>
-    </span>
-
-  </span>
+  <mat-icon aria-hidden="true">{{ isDark() ? 'dark_mode' : 'light_mode' }}</mat-icon>
 
 </button>

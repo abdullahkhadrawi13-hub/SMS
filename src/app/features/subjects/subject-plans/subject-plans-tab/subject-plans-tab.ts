@@ -37,6 +37,7 @@ import { TermClassSelector } from '../../shared/term-class-selector/term-class-s
 import { PlanCard } from '../plan-card/plan-card';
 import { PlanForm, PlanFormData } from '../plan-form/plan-form';
 import { CopyPlansData, CopyPlansDialog } from '../copy-plans-dialog/copy-plans-dialog';
+import { PickBoard, toClassGroups } from '../../../../shared/components/pick-board/pick-board';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 
 
@@ -59,6 +60,7 @@ import { StateCard } from '../../../../shared/components/state-card/state-card';
     MatDialogModule,
     MatIconModule,
     MatProgressBarModule,
+    PickBoard,
     PlanCard,
     TranslatePipe,
     StateCard,
@@ -113,6 +115,11 @@ export class SubjectPlansTab {
   // true when a term and a class are chosen.
   readonly hasSelection = computed(
     () => this.selection.termId() !== null && this.selection.classId() !== null
+  );
+
+  // No class yet: every class, to open one.
+  readonly board = computed(() =>
+    this.selection.termId() === null ? [] : toClassGroups(this.selection.classes(), this.isArabic())
   );
 
   // The active subjects that have no plan for the class yet, sorted by name.

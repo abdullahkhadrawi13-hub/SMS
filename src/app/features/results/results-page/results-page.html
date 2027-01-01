@@ -5,6 +5,7 @@
 
 @if (isReady()) {
   <app-results-selector
+    [class.only-first]="mode() === 'staff' && sectionId() === null && board().length > 0"
     [mode]="mode()"
     [terms]="terms()"
     [classes]="classes()"
@@ -41,6 +42,14 @@
   }
 
   <app-results-card [results]="results" [mode]="mode()" [isAdmin]="isAdmin()" />
+
+} @else if (board().length > 0) {
+
+  <app-pick-board
+    [title]="'RESULTS.EMPTY.SELECT_TITLE' | translate"
+    [groups]="board()"
+    (pick)="onBoardPick($event)"
+  />
 
 } @else {
 

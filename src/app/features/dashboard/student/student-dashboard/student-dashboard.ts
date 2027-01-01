@@ -8,6 +8,7 @@ import { ApiMessageService } from '../../../../core/services/api-message';
 import { DashboardService } from '../../../../core/services/dashboard';
 import { Language } from '../../../../core/services/language';
 import { NumbersStrip, NumbersStripItem } from '../../../../shared/components/numbers-strip/numbers-strip';
+import { QuickTasks } from '../../shared/quick-tasks/quick-tasks';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 
@@ -29,6 +30,7 @@ import { getTermSubtitle } from '../../shared/term-subtitle';
   imports: [
     TranslatePipe,
     PageHeader,
+    QuickTasks,
     StateCard,
     NumbersStrip,
     StudentMarksCard,

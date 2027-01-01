@@ -2,14 +2,46 @@
 
   <app-page-header
     [title]="'TIMETABLE.HEADER.TITLE' | translate"
-    [subtitle]="(canManage() ? 'TIMETABLE.HEADER.SUBTITLE' : 'TIMETABLE.HEADER.SUBTITLE_READ_ONLY') | translate"
   >
+
+    <!-- Two views: what everybody sees now, and the steps that build it -->
+    <nav
+      actions
+      mat-tab-nav-bar
+      mat-stretch-tabs="false"
+      [disablePagination]="true"
+      class="timetable-tabs"
+      [tabPanel]="tabPanel"
+    >
+
+      <a mat-tab-link [active]="isActive('published')" (click)="selectTab('published')">
+        <span class="tab-label">
+          <mat-icon aria-hidden="true">event_available</mat-icon>
+
+          <span>{{ 'TIMETABLE.TABS.PUBLISHED' | translate }}</span>
+        </span>
+      </a>
+
+      <a mat-tab-link [active]="isSetup()" (click)="openSetup()">
+        <span class="tab-label">
+          <mat-icon aria-hidden="true">tune</mat-icon>
+
+          <span>{{ 'TIMETABLE.TABS.SETUP' | translate }}</span>
+
+          @if (hasChanges()) {
+            <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
+            <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
+          }
+        </span>
+      </a>
+
+    </nav>
 
     <!-- Term (the current one by default). Locked while there are
          unsaved changes: another term would drop them. -->
     <div actions class="field term-field">
 
-      <label class="field-label" for="timetable-term">
+      <label class="visually-hidden" for="timetable-term">
         {{ 'TIMETABLE.HEADER.TERM' | translate }}
       </label>
 
@@ -46,115 +78,42 @@
 
   </app-page-header>
 
-
-  <!-- Tabs: the published timetable, then the steps in their order -->
-  <nav
-    mat-tab-nav-bar
-    mat-stretch-tabs="false"
-    [disablePagination]="true"
-    class="timetable-tabs"
-    [tabPanel]="tabPanel"
-  >
-
-    <a
-      mat-tab-link
-      [active]="isActive('published')"
-      (click)="selectTab('published')"
-    >
-      <span class="tab-label">
-        <mat-icon aria-hidden="true">event_available</mat-icon>
-
-        <span>{{ 'TIMETABLE.TABS.PUBLISHED' | translate }}</span>
-      </span>
-    </a>
-
-    <a
-      mat-tab-link
-      [active]="isActive('periods')"
-      (click)="selectTab('periods')"
-    >
-      <span class="tab-label">
-        <mat-icon aria-hidden="true">schedule</mat-icon>
-
-        <span>{{ 'TIMETABLE.TABS.PERIODS' | translate }}</span>
-
-        @if (tabErrors().periods; as count) {
-          <span class="tab-errors" aria-hidden="true">{{ count }}</span>
-          <span class="visually-hidden">
-            {{ pluralKey('TIMETABLE.PROBLEMS', count) | translate: { count } }}
-          </span>
-        }
-
-        @if (periodsChanged()) {
-          <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
-          <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
-        }
-      </span>
-    </a>
-
-    <a
-      mat-tab-link
-      [active]="isActive('days')"
-      (click)="selectTab('days')"
-    >
-      <span class="tab-label">
-        <mat-icon aria-hidden="true">date_range</mat-icon>
-
-        <span>{{ 'TIMETABLE.TABS.DAYS' | translate }}</span>
-
-        @if (tabErrors().days; as count) {
-          <span class="tab-errors" aria-hidden="true">{{ count }}</span>
-          <span class="visually-hidden">
-            {{ pluralKey('TIMETABLE.PROBLEMS', count) | translate: { count } }}
-          </span>
-        }
-
-        @if (daysChanged()) {
-          <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
-          <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
-        }
-      </span>
-    </a>
-
-    <a
-      mat-tab-link
-      [active]="isActive('subjects')"
-      (click)="selectTab('subjects')"
-    >
-      <span class="tab-label">
-        <mat-icon aria-hidden="true">playlist_add_check</mat-icon>
-
-        <span>{{ 'TIMETABLE.TABS.SUBJECTS' | translate }}</span>
-
-        @if (tabErrors().subjects; as count) {
-          <span class="tab-errors" aria-hidden="true">{{ count }}</span>
-          <span class="visually-hidden">
-            {{ pluralKey('TIMETABLE.PROBLEMS', count) | translate: { count } }}
-          </span>
-        }
-
-        @if (subjectsChanged()) {
-          <span class="tone-dot" data-tone="warn" aria-hidden="true"></span>
-          <span class="visually-hidden">{{ 'TIMETABLE.TABS.UNSAVED' | translate }}</span>
-        }
-      </span>
-    </a>
-
-    <a
-      mat-tab-link
-      [active]="isActive('generate')"
-      (click)="selectTab('generate')"
-    >
-      <span class="tab-label">
-        <mat-icon aria-hidden="true">{{ canManage() ? 'calendar_view_week' : 'fact_check' }}</mat-icon>
-
-        <span>{{ generateLabel() | translate }}</span>
-      </span>
-    </a>
-
-  </nav>
-
   <mat-tab-nav-panel #tabPanel>
+
+    <!-- [hidden], not @if: read here, before the tabs under it have their inputs -->
+    <ol class="steps" [hidden]="!isSetup()">
+      @for (step of steps(); track step.tab) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-current]="isActive(step.tab) ? 'step' : null"
+            [class.is-done]="step.isDone"
+            [class.has-errors]="step.errors > 0"
+            (click)="selectTab(step.tab)"
+          >
+            <span class="step-mark" aria-hidden="true">
+              @if (step.errors > 0) {
+                <mat-icon>priority_high</mat-icon>
+              } @else if (step.isDone) {
+                <mat-icon>check</mat-icon>
+              } @else {
+                {{ $index + 1 }}
+              }
+            </span>
+
+            <span class="step-text">
+              <strong>{{ step.label | translate }}</strong>
+
+              @if (step.isChanged) {
+                <small>{{ 'TIMETABLE.STEPS.UNSAVED' | translate }}</small>
+              } @else if (step.errors > 0) {
+                <small>{{ pluralKey('TIMETABLE.PROBLEMS', step.errors) | translate: { count: step.errors } }}</small>
+              }
+            </span>
+          </button>
+        </li>
+      }
+    </ol>
 
     @if (store.isLoading()) {
 

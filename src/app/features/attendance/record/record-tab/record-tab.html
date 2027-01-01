@@ -12,6 +12,7 @@
 
 <!-- Class / Section / Date -->
 <app-record-selector
+  [class.only-last]="board().length > 0 && !showDayOffCard()"
   [classes]="classes()"
   [sections]="sections()"
   [sectionsLoading]="sectionsLoading()"
@@ -29,6 +30,15 @@
 <!-- A day off, with nothing to correct in the chosen section -->
 @if (showDayOffCard()) {
   <app-day-off-card [dayOff]="dayOff()!" [hasRecords]="dayOffHasRecords()" />
+}
+
+<!-- Nothing chosen yet: every section, one click away -->
+@else if (board().length > 0) {
+  <app-pick-board
+    [title]="'ATTENDANCE.RECORD_SHEET.EMPTY.SELECT_TITLE' | translate"
+    [groups]="board()"
+    (pick)="openFromBoard($event)"
+  />
 }
 
 <!-- Attendance Sheet (error / loading / empty state / table) -->

@@ -216,45 +216,38 @@
           </p>
         }
 
-        <div class="bar-foot" [class.has-button]="comparable().length > 1">
+        @if (isRunning() || hasUnsavedInputs() || comparable().length > 1 || !store.readiness()?.isReady) {
+          <div class="bar-foot" [class.has-button]="comparable().length > 1">
 
-          <p class="bar-line" [class.is-info]="isRunning() || hasUnsavedInputs()" role="status">
+            <p class="bar-line" [class.is-info]="isRunning() || hasUnsavedInputs()" role="status">
 
-            @if (isRunning()) {
+              @if (isRunning()) {
 
-              {{ jobMessage() }}
-              {{ 'TIMETABLE.GENERATE.RUNNING_KEEPS' | translate }}
+                {{ jobMessage() }}
+                {{ 'TIMETABLE.GENERATE.RUNNING_KEEPS' | translate }}
 
-            } @else if (hasUnsavedInputs()) {
+              } @else if (hasUnsavedInputs()) {
 
-              <mat-icon aria-hidden="true">info</mat-icon>
-              <span>{{ 'TIMETABLE.GENERATE.UNSAVED' | translate }}</span>
+                <mat-icon aria-hidden="true">info</mat-icon>
+                <span>{{ 'TIMETABLE.GENERATE.UNSAVED' | translate }}</span>
 
-            } @else {
-
-              @if (store.readiness()?.isReady) {
-                <mat-icon class="is-ok" aria-hidden="true">check_circle</mat-icon>
-                <span>
-                  {{ 'TIMETABLE.GENERATE.READY' | translate }}:
-                  {{ 'TIMETABLE.GENERATE.SUMMARY' | translate: summaryTexts() }}
-                  {{ generatedText() }}
-                </span>
               } @else {
+
                 <span>{{ generatedText() }}</span>
+
               }
 
+            </p>
+
+            @if (comparable().length > 1) {
+              <button mat-button type="button" (click)="compare()">
+                <mat-icon aria-hidden="true">compare_arrows</mat-icon>
+                {{ 'TIMETABLE.COMPARE.TITLE' | translate }}
+              </button>
             }
 
-          </p>
-
-          @if (comparable().length > 1) {
-            <button mat-button type="button" (click)="compare()">
-              <mat-icon aria-hidden="true">compare_arrows</mat-icon>
-              {{ 'TIMETABLE.COMPARE.TITLE' | translate }}
-            </button>
-          }
-
-        </div>
+          </div>
+        }
 
         @if (isOtherTerm() && !readOnly()) {
           <p class="bar-line is-info">

@@ -48,11 +48,6 @@
   .dashboard-side {
     gap: var(--sp-4);
   }
-
-  /* Only the primary button stays in the header on the phone */
-  .secondary-action {
-    display: none;
-  }
 }
 
 

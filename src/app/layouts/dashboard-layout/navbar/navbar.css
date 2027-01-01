@@ -46,6 +46,74 @@
 
 
 /* ==============================
+   Find a student
+   ============================== */
+
+.find {
+  display: flex;
+  align-items: center;
+  flex: 0 1 340px;
+
+  gap: var(--sp-2);
+
+  min-width: 0;
+  height: var(--h-control);
+  box-sizing: border-box;
+  padding-inline: var(--sp-3);
+
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+
+  background: var(--ground);
+}
+
+.find:focus-within {
+  border-color: var(--accent);
+
+  background: var(--surface);
+}
+
+.find mat-icon {
+  flex: none;
+
+  width: 20px;
+  height: 20px;
+
+  color: var(--faint);
+
+  font-size: 20px;
+}
+
+.find input {
+  flex: 1;
+
+  min-width: 0;
+  padding: 0;
+
+  border: 0;
+  outline: 0;
+
+  background: none;
+  color: var(--text);
+
+  font: 400 var(--fs-14) / 1.4 var(--font);
+}
+
+.find input::placeholder {
+  color: var(--faint);
+}
+
+/* No room beside the search: the term is on the pages that use it */
+@media (max-width: 1199.98px) {
+
+  app-current-term-badge {
+    display: none;
+  }
+
+}
+
+
+/* ==============================
    User button
    avatar + name + role + arrow
    ============================== */
@@ -252,11 +320,7 @@
   --lang-btn-hover-ink: var(--side-ink);
   --lang-btn-focus: var(--gold-light);
 
-  /* the theme switch on navy: the same hover and focus as the language
-     button, and a lighter edge so the night switch shows on the navy bar */
-  --theme-btn-hover-bg: var(--nav-hover);
-  --theme-btn-focus: var(--gold-light);
-  --theme-btn-night-line: var(--tt-night-line-on-navy);
+  --theme-btn-ink: var(--gold-light);
 
   height: var(--topbar-h-phone);
   gap: var(--sp-1);

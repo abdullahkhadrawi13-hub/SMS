@@ -144,6 +144,8 @@
 }
 
 .section-name {
+  white-space: nowrap;
+
   color: var(--text);
 
   font-size: var(--fs-14);
@@ -235,7 +237,6 @@
 
 .next-row {
   display: flex;
-  justify-content: flex-end;
 
   margin-block-start: var(--sp-4);
 }

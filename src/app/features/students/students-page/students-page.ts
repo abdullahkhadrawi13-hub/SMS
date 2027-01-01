@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { PageEvent } from '@angular/material/paginator';
 
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialogModule } from '@angular/material/dialog';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -28,7 +28,7 @@ import { ActionResult } from '../../../shared/services/action-result';
 
 import { Student } from '../../../core/models/student';
 
-import { StudentsForm, StudentFormResult } from '../students-form/students-form';
+import { StudentsForm, StudentFormDialogData, StudentFormResult } from '../students-form/students-form';
 
 import {
   StudentsFilter,
@@ -46,18 +46,7 @@ const SEARCH_DEBOUNCE_MS = 400;
 import { StudentsHeader } from '../students-header/students-header';
 import { SearchField } from '../../../shared/components/search-field/search-field';
 import { StudentsTable } from '../students-table/students-table';
-
-import {
-  ResetPasswordDialog,
-  ResetPasswordDialogData,
-  ResetPasswordResult
-} from '../../../shared/components/reset-password-dialog/reset-password-dialog';
-import {
-  StudentStatusDialog,
-  StudentStatusDialogData,
-  StudentStatusDialogResult
-} from '../student-status-dialog/student-status-dialog';
-import { getAvatarTone } from '../../../shared/utils/person-name';
+import { studentActions } from '../student-actions';
 
 
 
@@ -85,9 +74,6 @@ export class StudentsPage {
 
   private readonly destroyRef =
     inject(DestroyRef);
-
-  private readonly dialog =
-    inject(MatDialog);
 
   private readonly router = inject(Router);
 
@@ -196,23 +182,42 @@ export class StudentsPage {
   private loadSubscription?: Subscription;
 
 
+  // ⋮ of a row: the account, the student's status and the password.
+  readonly actions = studentActions(() => this.loadStudents());
+
+
   // ===== Add / edit form in the URL =====
   // /students?form=new   the add form
   // /students?edit=12    the edit form of student 12
   // "Back" closes it (after "Discard changes?"), a refresh or a link
   // opens it again (shared/utils/form-in-url.ts).
 
+  // "Save and add another" added students, and the form is still open.
+  private addedFromForm = false;
+
   private readonly form = formInUrl({
     component: StudentsForm,
     historyId: 'students-form',
     stepKey: 'studentForm',
-    data: studentId => studentId !== undefined ? { studentId } : undefined,
+    // The add form starts with the class and section the list shows.
+    data: (studentId): StudentFormDialogData => studentId !== undefined
+      ? { studentId }
+      : {
+        classId: this.classFilter(),
+        sectionId: this.sectionFilter(),
+        created: () => { this.addedFromForm = true; }
+      },
     canOpen: () => this.canManage(),
 
     // Saved: reload the list and show the backend message.
     closed: (result?: StudentFormResult) => {
-      if (result?.success) {
+
+      if (result?.success || this.addedFromForm) {
+        this.addedFromForm = false;
         this.loadStudents();
+      }
+
+      if (result?.success) {
         this.actionResult.show('success', result.message);
       }
     }
@@ -467,125 +472,6 @@ export class StudentsPage {
   toggleFilters(): void {
 
     this.filtersOpen.update(open => !open);
-
-  }
-
-
-  toggleStudentStatus(
-  student: Student
-): void {
-
-  const newStatus =
-    !student.isActive;
-
-
-  this.studentsService
-    .updateStudentStatus(
-      student.studentId,
-      newStatus
-    )
-    .pipe(
-      takeUntilDestroyed(this.destroyRef)
-    )
-    .subscribe({
-
-      next: response => {
-
-        if (!response.success) {
-
-          this.actionResult.show(
-            'error',
-            this.apiMessageService.getMessage(response)
-          );
-
-          return;
-        }
-
-
-        this.loadStudents();
-
-        this.actionResult.show(
-          'success',
-          this.apiMessageService.getMessage(response)
-        );
-
-      },
-
-
-      error: (error: HttpErrorResponse) => {
-
-        console.error(
-          'Failed to update student status:',
-          error
-        );
-
-
-        this.actionResult.show(
-          'error',
-          this.apiMessageService.getErrorMessage(error)
-        );
-
-      }
-
-    });
-
-}
-
-  // Opens "Change student status" (regular / withdrawn / transferred).
-  // The list reloads after a save: the badge changes, and with a status
-  // filter the student may leave the list.
-  openStudentStatus(
-    student: Student
-  ): void {
-
-    this.dialog
-      .open<StudentStatusDialog, StudentStatusDialogData, StudentStatusDialogResult>(
-        StudentStatusDialog,
-        {
-          width: '460px',
-          maxWidth: '95vw',
-          maxHeight: '90vh',
-          // Shared dialog panel (styles.css): full screen on the phone
-          panelClass: 'form-dialog',
-          data: { student }
-        }
-      )
-      .afterClosed()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(result => {
-        if (result?.changed) {
-          this.loadStudents();
-        }
-      });
-
-  }
-
-
-  // Opens "Reset password" (POST /api/users/{userId}/reset-password).
-  // Nothing in the list changes, so no reload after it.
-  openResetPassword(
-    student: Student
-  ): void {
-
-    this.dialog.open<ResetPasswordDialog, ResetPasswordDialogData, ResetPasswordResult>(
-      ResetPasswordDialog,
-      {
-        width: '520px',
-        maxWidth: '95vw',
-        maxHeight: '90vh',
-        // Shared dialog panel (styles.css): full screen on the phone
-        panelClass: 'form-dialog',
-        data: {
-          user: student,
-          // The same avatar colour as the table row
-          avatarTone: getAvatarTone(student.studentId),
-          detail: {
-            labelKey: 'STUDENTS.STUDENT_NUMBER',
-            value: student.studentNumber
-          }
-        }
-      }
-    );
 
   }
 

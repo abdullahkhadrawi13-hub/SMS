@@ -96,6 +96,24 @@ export class Navbar {
   // so the badge is not created and no request is sent.
   readonly showCurrentTerm = this.permissions.canViewAcademicYears;
 
+  // Who has the students page.
+  readonly canSearch = computed(() =>
+    this.permissions.isAdmin() || this.permissions.isAssistantPrincipal() || this.permissions.isTeacher()
+  );
+
+  // Enter: the students page with this name or number in its search.
+  findStudent(event: Event, field: HTMLInputElement): void {
+
+    event.preventDefault();
+
+    const search = field.value.trim();
+
+    if (search) {
+      this.router.navigate(['/students'], { queryParams: { search } });
+      field.value = '';
+    }
+  }
+
 
   logout(): void {
     // الانتقال إلى صفحة الدخول أولًا، ثم حذف رمز الدخول وبيانات المستخدم معًا.

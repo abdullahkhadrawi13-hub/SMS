@@ -1,11 +1,8 @@
 import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 
 import { ApiMessageService } from '../../../../core/services/api-message';
 import { DashboardService } from '../../../../core/services/dashboard';
@@ -18,6 +15,7 @@ import { ActionResult } from '../../../../shared/services/action-result';
 // Types only: they are gone after the build, so the form's code
 // is not in the dashboard's file (see openAddStudent).
 import type {
+  StudentFormDialogData,
   StudentFormResult,
   StudentsForm
 } from '../../../students/students-form/students-form';
@@ -25,23 +23,24 @@ import type {
 import { TodayAttendanceCard } from '../../shared/today-attendance-card/today-attendance-card';
 import { AttentionCard } from '../../shared/attention-card/attention-card';
 import { CurrentTermCard } from '../../shared/current-term-card/current-term-card';
+import { attendanceProgress, todayText } from '../../shared/today';
+import { QuickTasks } from '../../shared/quick-tasks/quick-tasks';
 import { adminNumbers } from '../../shared/admin-numbers';
 import { dashboardLoader } from '../../shared/dashboard-loader';
 
 
 // The Admin dashboard (spec: "SMS — مواصفات تصميم الكحلي والذهبي" → لوحة التحكم):
-// main column  = today's attendance with the sections map, then the numbers strip;
+// the tasks of the user first, then
+// main column  = today's attendance, then the numbers strip;
 // side column  = needs your attention, then the current term.
 //
 // Everything comes from one request: GET /api/dashboard/school.
 @Component({
   selector: 'app-admin-dashboard',
   imports: [
-    RouterLink,
     TranslatePipe,
-    MatButtonModule,
-    MatIconModule,
     PageHeader,
+    QuickTasks,
     StateCard,
     TodayAttendanceCard,
     NumbersStrip,
@@ -61,6 +60,12 @@ export class AdminDashboard implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly loader = dashboardLoader(() => this.dashboardService.getSchool());
+
+  // "الخميس، 31/12/2026"
+  readonly todayText = computed(() => todayText(this.language.currentDirection() === 'rtl'));
+
+  // Today's attendance, on its task.
+  readonly progress = computed(() => attendanceProgress(this.loader.data()?.today ?? null));
 
   // Students, teachers, parents and classes (app-numbers-strip).
   readonly numbers = computed(() => {
@@ -103,12 +108,13 @@ export class AdminDashboard implements OnInit {
       }
 
       this.dialog
-        .open<StudentsForm, undefined, StudentFormResult>(StudentsForm, {
+        .open<StudentsForm, StudentFormDialogData, StudentFormResult>(StudentsForm, {
           // The same size as on the students page (shared/utils/form-in-url.ts)
           width: '880px',
           maxWidth: '95vw',
           maxHeight: '90vh',
-          panelClass: 'form-dialog'
+          panelClass: 'form-dialog',
+          data: { created: () => this.loader.refresh() }
         })
         .afterClosed()
         .subscribe(result => {

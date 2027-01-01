@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  afterRenderEffect,
   Component,
   computed,
   effect,
@@ -58,7 +57,8 @@ import { getProblemPlace, TIMETABLE_TABS, TimetableTab } from '../shared/timetab
 //   4. Generate        -> generate/generate-tab (the Assistant Principal
 //                         sees only the check of the inputs there)
 //
-// The page holds the header (with the term), the tabs and the leave
+// 0 is one view of the page, and 1 to 4 are the steps of the other ("Setup").
+// The page holds the header (with the term), the steps and the leave
 // question. The saved inputs are in TimetableInputsStore, and each tab owns
 // its unsaved changes. The tabs stay alive while switching ([hidden], not
 // @if), so those changes are not lost.
@@ -147,7 +147,7 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     () => this.periodsChanged() || this.daysChanged() || this.subjectsChanged()
   );
 
-  // The red number on a tab: what stops the generation and is fixed there.
+  // What stops the generation and is fixed there.
   // Not before the first period: everything is still missing then.
   readonly tabErrors = computed(() => {
 
@@ -184,6 +184,38 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
     () => this.canManage() ? 'TIMETABLE.TABS.GENERATE' : 'TIMETABLE.TABS.READINESS'
   );
 
+  // The four steps of "Setup", with what is ready and what is not.
+  readonly steps = computed(() => {
+
+    const errors = this.tabErrors();
+    const isChecked = !!this.store.inputs()?.periods.length && this.store.readiness() !== null;
+
+    return [
+      { tab: 'periods' as const, label: 'TIMETABLE.TABS.PERIODS', errors: errors.periods, isChanged: this.periodsChanged() },
+      { tab: 'days' as const, label: 'TIMETABLE.TABS.DAYS', errors: errors.days, isChanged: this.daysChanged() },
+      { tab: 'subjects' as const, label: 'TIMETABLE.TABS.SUBJECTS', errors: errors.subjects, isChanged: this.subjectsChanged() },
+      { tab: 'generate' as const, label: this.generateLabel(), errors: 0, isChanged: false },
+    ].map(step => ({
+      ...step,
+      isDone: step.tab === 'generate'
+        ? this.hasPublished() === true
+        : isChecked && step.errors === 0 && !step.isChanged,
+    }));
+  });
+
+  readonly isSetup = computed(
+    () => this.activeTab() !== 'published' && !this.isChoosingTab()
+  );
+
+  // "Setup" opens the step that was open last.
+  private lastStep: TimetableTab | null = null;
+
+  openSetup(): void {
+    if (!this.isSetup()) {
+      this.selectTab(this.lastStep ?? (this.hasDrafts() ? 'generate' : 'periods'));
+    }
+  }
+
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
   );
@@ -210,18 +242,6 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
       this.wroteUrl = true;
     });
 
-    // On the phone the tabs scroll sideways: the open one stays in sight.
-    // After the render, so the tab is already the active one.
-    // Again when the inputs load: the icons and texts have their width then.
-    afterRenderEffect(() => {
-      this.activeTab();
-      this.store.inputs();
-
-      this.element.nativeElement
-        .querySelector('.timetable-tabs .mdc-tab--active')
-        ?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    });
-
     // "Back" / "Forward": the tab, term and class of that step.
     this.route.queryParamMap
       .pipe(takeUntilDestroyed())
@@ -240,6 +260,11 @@ export class TimetablePage implements OnInit, LeaveConfirmation {
 
 
   selectTab(tab: TimetableTab): void {
+
+    if (tab === 'published' && this.isSetup()) {
+      this.lastStep = this.activeTab();
+    }
+
     this.isTabPending.set(false);
     this.activeTab.set(tab);
   }

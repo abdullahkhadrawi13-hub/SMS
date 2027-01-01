@@ -1,0 +1,145 @@
+<!-- ================= Header (fixed) ================= -->
+<header class="fd-head">
+
+  <div class="fd-head-text">
+    <h2 mat-dialog-title>{{ 'PARENTS.LINK_PARENT.TITLE' | translate }}</h2>
+
+    <p class="fd-head-sub">
+      {{ 'PARENTS.LINK_PARENT.FOR' | translate }}
+      <strong>{{ data.studentName }}</strong>
+    </p>
+  </div>
+
+  <button
+    mat-icon-button
+    type="button"
+    mat-dialog-close
+    [attr.aria-label]="'PARENTS.LINK.CLOSE' | translate"
+    [disabled]="isSubmitting()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+</header>
+
+
+<!-- ================= Body ================= -->
+<div class="fd-body pl-body">
+
+  @if (chosen(); as current) {
+
+    <div class="pl-picked">
+
+      <span class="data-avatar" [attr.data-tone]="current.avatarTone" aria-hidden="true">{{ current.initials }}</span>
+
+      <div class="pl-picked-text">
+        <span class="pl-picked-name">{{ current.name }}</span>
+        <span class="pl-picked-meta"><bdi class="tabular" dir="ltr">{{ current.parent.phoneNumber }}</bdi></span>
+      </div>
+
+      <button mat-button type="button" [disabled]="isSubmitting()" (click)="change()">
+        {{ 'PARENTS.LINK.CHANGE' | translate }}
+      </button>
+
+    </div>
+
+    <div class="field">
+      <span class="field-label">{{ 'PARENTS.RELATIONSHIP.LABEL' | translate }}</span>
+
+      <app-relationship-toggle
+        [large]="true"
+        [value]="relationship()"
+        [taken]="taken()"
+        [disabled]="isSubmitting()"
+        (valueChange)="setRelationship($event)"
+      />
+    </div>
+
+  } @else {
+
+    <div class="field">
+      <label class="field-label" for="link-parent-search">{{ 'PARENTS.LINK_PARENT.SEARCH' | translate }}</label>
+
+      <div class="field-box">
+        <mat-icon class="field-icon" aria-hidden="true">search</mat-icon>
+        <input
+          id="link-parent-search"
+          type="search"
+          autocomplete="off"
+          [value]="search()"
+          [placeholder]="'PARENTS.LINK_PARENT.PLACEHOLDER' | translate"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div role="status">
+      @if (hasError()) {
+        <p class="hint is-bad">{{ 'STUDENT_DETAILS.PARENTS_TAB.LOAD_FAILED' | translate }}</p>
+      } @else if (search().length < minLength) {
+        <p class="hint">{{ 'PARENTS.PICKER.MIN_CHARS' | translate: { count: minLength } }}</p>
+      } @else if (rows() === null) {
+        <p class="hint">{{ 'PARENTS.PICKER.SEARCHING' | translate }}</p>
+      } @else if (rows()!.length === 0) {
+        <p class="hint">{{ 'PARENTS.LINK_PARENT.NONE' | translate }}</p>
+      }
+    </div>
+
+    @if (rows()?.length) {
+      <ul class="results">
+        @for (row of rows(); track row.parent.parentId) {
+          <li>
+            <button type="button" [disabled]="row.isLinked" (click)="choose(row.parent)">
+              <span class="data-avatar" [attr.data-tone]="row.avatarTone" aria-hidden="true">{{ row.initials }}</span>
+
+              <span class="pl-picked-text">
+                <span class="pl-picked-name">{{ row.name }}</span>
+                <span class="pl-picked-meta"><bdi class="tabular" dir="ltr">{{ row.parent.phoneNumber }}</bdi></span>
+              </span>
+
+              @if (row.isLinked) {
+                <small>{{ 'PARENTS.LINK_PARENT.LINKED' | translate }}</small>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <!-- Their account does not exist yet: the add form links the children too -->
+    <p class="hint">
+      {{ 'PARENTS.LINK_PARENT.NEW_HINT' | translate }}
+      <a routerLink="/parents" [queryParams]="{ form: 'new' }" mat-dialog-close>{{ 'PARENTS.HEADER.ADD' | translate }}</a>
+    </p>
+
+  }
+
+</div>
+
+
+<!-- ================= Footer (fixed) ================= -->
+<footer class="fd-foot dd-foot">
+
+  <button mat-stroked-button type="button" mat-dialog-close [disabled]="isSubmitting()">
+    {{ 'PARENTS.LINK.CANCEL' | translate }}
+  </button>
+
+  <button
+    mat-flat-button
+    type="button"
+    class="fd-submit"
+    [class.is-busy]="isSubmitting()"
+    [disabled]="!chosen() || relationship() === null"
+    [attr.aria-disabled]="isSubmitting() ? 'true' : null"
+    (click)="link()"
+  >
+    <mat-icon aria-hidden="true" [class.fd-hidden]="isSubmitting()">link</mat-icon>
+
+    @if (isSubmitting()) {
+      <mat-spinner class="fd-submit-spinner" diameter="18" aria-hidden="true" />
+    }
+
+    {{ (isSubmitting() ? 'PARENTS.LINK.LINKING' : 'PARENTS.LINK.CONFIRM') | translate }}
+  </button>
+
+</footer>

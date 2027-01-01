@@ -1,5 +1,6 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -15,7 +16,7 @@ import {
 } from '../student-details';
 
 // The "Details" tab of the student page (/students/:id, no ?tab).
-// Two cards, read only:
+// Two cards, with what the Admin can change about the student and the account:
 //   "Student details": the names, the student number, the phone,
 //                      the class and the section
 //   "Account":         login ID, account status, password status
@@ -24,6 +25,7 @@ import {
 @Component({
   selector: 'app-student-info-tab',
   imports: [
+    MatButtonModule,
     MatIconModule,
     TranslatePipe,
     StatusBadge,
@@ -41,6 +43,13 @@ export class StudentInfoTab {
   // Admin and AssistantPrincipal only (hidden from a teacher).
   // Given by the page, which takes it from the Permissions service.
   readonly canViewPrivateInfo = input(false);
+
+  // The buttons under the cards: Admin only.
+  readonly canManage = input(false);
+
+  readonly changeStatus = output<void>();
+  readonly resetPassword = output<void>();
+  readonly toggleAccount = output<void>();
 
   // The names, class and section shown in the card
   // (class and section in the language of the page).

@@ -1,9 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 
 import { TeacherGradesRow } from '../../../../core/models/dashboard';
 import { AttendanceAccessService } from '../../../../core/services/attendance-access';
@@ -14,6 +11,8 @@ import { PageHeader } from '../../../../shared/components/page-header/page-heade
 import { StateCard } from '../../../../shared/components/state-card/state-card';
 import { pluralKey } from '../../../../shared/utils/plural';
 
+import { QuickTasks } from '../../shared/quick-tasks/quick-tasks';
+import { attendanceProgress, todayText } from '../../shared/today';
 import { TodayAttendanceCard } from '../../shared/today-attendance-card/today-attendance-card';
 import { NoticesCard } from '../../shared/notices-card/notices-card';
 import { CurrentTermCard } from '../../shared/current-term-card/current-term-card';
@@ -22,6 +21,7 @@ import { DashboardNotice, NoticePart } from '../../shared/dashboard.models';
 import { dashboardLoader } from '../../shared/dashboard-loader';
 import {
   groupSectionsByClass,
+  MAX_NAMED_SECTIONS,
   joinNames,
   sectionName,
   uniqueSections,
@@ -49,15 +49,13 @@ const MAX_MISSING_LINES = 3;
 @Component({
   selector: 'app-teacher-dashboard',
   imports: [
-    RouterLink,
     TranslatePipe,
-    MatButtonModule,
-    MatIconModule,
     PageHeader,
     StateCard,
     TodayAttendanceCard,
     NumbersStrip,
     NoticesCard,
+    QuickTasks,
     CurrentTermCard,
     TeacherGradesCard,
   ],
@@ -85,6 +83,12 @@ export class TeacherDashboard implements OnInit {
   private readonly isArabic = computed(
     () => this.language.currentDirection() === 'rtl'
   );
+
+
+  // "الخميس، 31/12/2026"
+  readonly todayText = computed(() => todayText(this.isArabic()));
+
+  readonly progress = computed(() => attendanceProgress(this.loader.data()?.today ?? null));
 
 
   // ===== The numbers strip =====
@@ -146,7 +150,9 @@ export class TeacherDashboard implements OnInit {
           tone: 'warn',
           titleKey: pluralKey('DASHBOARD.ATTENTION.NOT_STARTED', notStartedSections.length),
           titleParams: { count: notStartedSections.length },
-          parts: [{ text: groupSectionsByClass(notStartedSections, isArabic) }],
+          parts: notStartedSections.length > MAX_NAMED_SECTIONS
+            ? []
+            : [{ text: groupSectionsByClass(notStartedSections, isArabic) }],
           link: { labelKey: 'DASHBOARD.ATTENTION.RECORD_NOW', route: '/attendance' },
         });
       }
